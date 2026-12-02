@@ -169,21 +169,77 @@ def test_missing_or_duplicate_preparations_and_votes_cannot_complete_barrier(jou
         run.gate.call("decision")
     other_vote = run.members[1].call("vote", {"round": round_record}, fresh=True)
     run.gate.call("vote", {"vote": other_vote})
-    run.gate.call("decision")
-    with pytest.raises(ContractError, match=r"certificate|mint"):
-        run.gate.call("round", {"to_phase": "quiescent"}, fresh=True)
-    run.gate.call(
-        "certificate", {"owner": run.members[0].target.owner, "round_id": round_record["id"]}
-    )
-    with pytest.raises(ContractError, match=r"certificate|mint"):
-        run.gate.call("round", {"to_phase": "quiescent"}, fresh=True)
-    run.gate.call(
-        "certificate", {"owner": run.members[1].target.owner, "round_id": round_record["id"]}
-    )
-    assert (
-        run.gate.call("round", {"to_phase": "quiescent"}, fresh=True)["body"]["to_phase"]
-        == "quiescent"
-    )
+    decision = run.gate.call("decision")
+    following = run.gate.call("round", {"to_phase": "quiescent"}, fresh=True)
+    assert following["body"]["to_phase"] == "quiescent"
+    for member in run.members:
+        with pytest.raises(ContractError, match="phase or term"):
+            member.call("vote", {"round": following}, fresh=True)
+        certificate = run.gate.call(
+            "certificate", {"owner": member.target.owner, "round_id": round_record["id"]}
+        )
+        assert certificate["body"]["decision"] == decision
+
+
+def test_lazy_certificate_retains_committed_source_without_renewing_authority(
+    tmp_path, monkeypatch
+):
+    meter, workload = WorkMeter(), LogicalWorkload()
+    run = WorkflowRun(tmp_path, workload, meter)
+    try:
+        run.prepare()
+        original = run.gate.call("round", {"to_phase": "draining"}, fresh=True)
+        for member in run.members:
+            vote = member.call("vote", {"round": original}, fresh=True)
+            run.gate.call("vote", {"vote": vote})
+        decision = run.gate.call("decision")
+        before = meter.values["frames_appended"]
+        refreshed = run.gate.call("round", {"to_phase": "draining"}, fresh=True)
+        assert meter.values["frames_appended"] == before + 1
+        assert not run.gate.target._round_sources[original["id"]]["certificates"]
+    finally:
+        run.close()
+
+    restored = WorkflowRun(tmp_path, workload, meter, restore=True)
+    try:
+        member = restored.members[0]
+        command = restored.gate.command(
+            "certificate", {"owner": member.target.owner, "round_id": original["id"]}
+        )
+        certificate = restored.gate.submit(command, lost_reply=True)
+        assert certificate["body"]["decision"] == decision
+        before = member.target.journal.head
+        with monkeypatch.context() as scoped:
+            scoped.setattr(member.target, "clock", lambda: decision["body"]["expires_at"])
+            with pytest.raises(ContractError, match="expired"):
+                member.call("apply", {"certificate": certificate}, fresh=True)
+        assert member.target.journal.head == before
+        member.call("apply", {"certificate": certificate}, fresh=True)
+        assert member.target.phase == "draining"
+
+        for endpoint in restored.members:
+            vote = endpoint.call("vote", {"round": refreshed}, fresh=True)
+            restored.gate.call("vote", {"vote": vote})
+        restored.gate.call("decision")
+        before = member.target.journal.head
+        with pytest.raises(ContractError, match="reservation or generation"):
+            member.call("apply", {"certificate": certificate}, fresh=True)
+        assert member.target.journal.head == before
+        before = meter.values["frames_appended"]
+        assert restored.gate.submit(command) == certificate
+        assert meter.values["frames_appended"] == before
+        with pytest.raises(ContractError, match="already retained"):
+            restored.gate.call(
+                "certificate", {"owner": member.target.owner, "round_id": original["id"]}
+            )
+        late = restored.gate.call(
+            "certificate",
+            {"owner": restored.members[1].target.owner, "round_id": original["id"]},
+        )
+        assert late["body"]["decision"] == decision
+        assert not any(actor.admissions for actor in restored.native)
+    finally:
+        restored.close()
 
 
 def test_unapproved_gate_signature_never_creates_native_reservation(journal_run):

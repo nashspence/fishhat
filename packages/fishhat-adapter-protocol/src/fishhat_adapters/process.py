@@ -277,6 +277,10 @@ def verify_process_inputs(
     typed request; one input file per digest supplies bytes to every reference.
     The callback confines its deterministic path and returns a stable read-only
     regular-file stream. Repeated references never cause repeated file reads.
+    This raw-stream entry point verifies every byte on each call; it does not
+    establish the native lifetime needed to reuse an earlier verification.
+    Owners may separately qualify continuous immutable custody under the process
+    contract, while retaining current authorization and exact closure checks.
     """
     validate("adapter.schema.json", identity, "Artifact")
     _require(stream.tell() == 0, "process input manifest does not begin at byte zero")
@@ -333,10 +337,12 @@ def verify_process_outputs(
     opening or hashing a still-mutable adapter output does not establish custody.
 
     A retained_artifact callback may return independently retained stable bytes
-    for a digest, never a historical metadata assertion. Each complete digest and
-    size is still verified. Otherwise open_artifact opens the fixed output path.
-    Every supplied stream is closed after verification. Missing or changed bytes
-    fail this separate gate; the original ProcessReceipt and confirmed native
+    for a digest, never a historical metadata assertion. This raw-stream entry
+    point still verifies each complete digest and size; it does not certify
+    continuous immutable custody or accept cached verification assertions.
+    Otherwise open_artifact opens the fixed output path. Every supplied stream
+    is closed after verification. Missing or changed bytes fail this separate
+    gate; the original ProcessReceipt and confirmed native
     effects stay retained, and the mutation must not be redispatched. The owner
     cannot claim materialization or success before complete custody is committed.
     """

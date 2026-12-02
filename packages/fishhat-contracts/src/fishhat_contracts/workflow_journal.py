@@ -1053,7 +1053,6 @@ class WorkflowGate(_JournalTarget):
         self._agreement: JSON | None = None
         self._round: JSON | None = None
         self._votes: dict[bytes, JSON] = {}
-        self._certificates: dict[bytes, JSON] = {}
         self._round_sources: dict[str, JSON] = {}
         self._decision: JSON | None = None
         self._remaining = len(self._members)
@@ -1145,11 +1144,6 @@ class WorkflowGate(_JournalTarget):
                 _require(
                     payload.get("supersedes") == self._round["body"]["round_id"],
                     "workflow open round requires exact supersession",
-                )
-            if action != "settle" and self._decision is not None:
-                _require(
-                    len(self._certificates) == len(self._members),
-                    "workflow decision lacks durably minted member certificates",
                 )
             return self._outcome(
                 command,
@@ -1364,12 +1358,11 @@ class WorkflowGate(_JournalTarget):
         elif action in {"round", "settle"}:
             self._round, self._decision = outcome, None
             self._votes = {}
-            self._certificates = {}
             self._round_sources[outcome["id"]] = {
                 "round": outcome,
                 "votes": self._votes,
                 "decision": None,
-                "certificates": self._certificates,
+                "certificates": {},
             }
             self._remaining = len(self._members)
             self._evidence_digest = digest([])
