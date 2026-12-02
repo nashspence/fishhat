@@ -1,0 +1,100 @@
+{
+  "method": "Candidate environment and schema set; substitute only the two edited documents from exact git revisions in process memory.",
+  "scope": "Reference schema identities only; no journal mutation, deployment migration or native qualification.",
+  "revisions": {
+    "baseline": "84f633f7d79f49ad109a5a79015ecbe161392a47",
+    "candidate": "320e31af3b6cb96a8b74936d170b4e742e495aa5"
+  },
+  "edited_documents": [
+    "workflow-journal.schema.json",
+    "adapter-process.schema.json"
+  ],
+  "baseline": {
+    "selected": {
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json",
+        "digest": "sha256:ec173fb9e134fecaee8417aeb94c10e26c234bb2a5a1e2be446f64e0da874127"
+      },
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/Command": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/Command",
+        "digest": "sha256:371f15faa62e05468268ef2d511bde90fb69ff6b605dd78354ea353e0d15facf"
+      },
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/JournalRecord": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/JournalRecord",
+        "digest": "sha256:02224c0a7ab833550b2eebe96e3af197e36e982ecbb8ef3cd30be380ff7acfed"
+      },
+      "https://fishhat.invalid/contracts/adapter-process.schema.json": {
+        "uri": "https://fishhat.invalid/contracts/adapter-process.schema.json",
+        "digest": "sha256:4ee8ae43a9bf4ba6a8ef107126e0762c351193836f10a027c95a0e705b2fb1c0"
+      }
+    },
+    "owner_contract_schemas": {
+      "request": {
+        "uri": "https://fishhat.invalid/contracts/ssh-request.schema.json",
+        "digest": "sha256:65ecb30942683bfbf240b0d38e37769f53f4c9362ab72a849e7526fb525db911"
+      },
+      "response": {
+        "uri": "https://fishhat.invalid/contracts/ssh-response.schema.json",
+        "digest": "sha256:a4f4357250ac347727ab764121aeef6419818a641c30058c4bb76459f2cf3996"
+      },
+      "cli": {
+        "uri": "https://fishhat.invalid/contracts/cli-output.schema.json",
+        "digest": "sha256:f17eff29b2ac22bb9b3b9a10c3e7f15fc90af592f083f4cb22ef1a5ecc6762da"
+      },
+      "source": {
+        "uri": "https://fishhat.invalid/contracts/source.schema.json",
+        "digest": "sha256:edb91d74416948dce106289c5e32352bd1f85d6e450eb9fe9fa1cb5342c09266"
+      }
+    },
+    "admission_contract": "sha256:31b70b523b286ed7d3e02b9ea07eaf29cdadba3678a9d1972fbbde6dfd3f7b8e",
+    "protected_v1_decision_reader": "unchanged-compatible"
+  },
+  "candidate": {
+    "selected": {
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json",
+        "digest": "sha256:93c4741d07f18177daf69d9f87750bea8bd69c184a081d93909afd378d63d1ef"
+      },
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/Command": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/Command",
+        "digest": "sha256:9c36c7ca7f5d7dfb077b5071afb03fae890f7ea617035cdcded5a9b27ec45acc"
+      },
+      "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/JournalRecord": {
+        "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/JournalRecord",
+        "digest": "sha256:041ddf4346d7a7e4d371ce95e7bf8fb2479b27058afcfddf8551b3b323141844"
+      },
+      "https://fishhat.invalid/contracts/adapter-process.schema.json": {
+        "uri": "https://fishhat.invalid/contracts/adapter-process.schema.json",
+        "digest": "sha256:01dcd59830db5f26ab1e88be826bd3925af44933313e9eb883158fae7368adc6"
+      }
+    },
+    "owner_contract_schemas": {
+      "request": {
+        "uri": "https://fishhat.invalid/contracts/ssh-request.schema.json",
+        "digest": "sha256:0e25e944da48ac7a2072e2bcfafba5dfdbe7f67f5f0bd6c904536eb9facc6c14"
+      },
+      "response": {
+        "uri": "https://fishhat.invalid/contracts/ssh-response.schema.json",
+        "digest": "sha256:5aefe12cfe7f1cf0538af23a2c36b0b82ad2139252ef7c475c6ea1fb2937d90b"
+      },
+      "cli": {
+        "uri": "https://fishhat.invalid/contracts/cli-output.schema.json",
+        "digest": "sha256:4c7716e0c1ccb3ba08514c941469a2a692a159477efd590a6dfcde1f0f43941e"
+      },
+      "source": {
+        "uri": "https://fishhat.invalid/contracts/source.schema.json",
+        "digest": "sha256:edb91d74416948dce106289c5e32352bd1f85d6e450eb9fe9fa1cb5342c09266"
+      }
+    },
+    "admission_contract": "sha256:370c5fcdeddfa29d6174a4a16bd0237ade1ac77308dae579cb71171d12205afa",
+    "protected_v1_decision_reader": "unchanged-compatible"
+  },
+  "owner_boundaries_changed_by_each_document": {
+    "workflow-journal.schema.json": [
+      "request",
+      "response",
+      "cli"
+    ],
+    "adapter-process.schema.json": []
+  }
+}

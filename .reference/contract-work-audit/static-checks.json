@@ -1,0 +1,60 @@
+{
+  "kind": "observed command-result summary; not complete validation or native qualification",
+  "checks": [
+    {
+      "command": ".venv/bin/python -m scripts.check_contracts",
+      "exit_status": 0,
+      "result": {
+        "schemas": 72,
+        "fixture_bindings": 64,
+        "actions": 35,
+        "owner_methods": 38
+      }
+    },
+    {
+      "command": ".venv/bin/python -m scripts.project_policy --history",
+      "exit_status": 0,
+      "result": {
+        "components": 48,
+        "state_owners": 2
+      }
+    },
+    {
+      "command": ".venv/bin/python -m scripts.engineering check",
+      "exit_status": 0,
+      "result": {
+        "operations": 182,
+        "state_owners": 2
+      }
+    },
+    {
+      "command": ".venv/bin/python -m scripts.operation_qualification check",
+      "exit_status": 0,
+      "result": {
+        "operations": 164,
+        "implemented": 7,
+        "unimplemented": 157
+      }
+    },
+    {
+      "command": ".venv/bin/python -m ruff check packages/fishhat-contracts/src/fishhat_contracts/workflow_journal.py packages/fishhat-adapter-protocol/src/fishhat_adapters/process.py tests/test_workflow_journal.py",
+      "exit_status": 0,
+      "result": "All checks passed"
+    },
+    {
+      "command": ".venv/bin/python -m ruff format --check packages/fishhat-contracts/src/fishhat_contracts/workflow_journal.py packages/fishhat-adapter-protocol/src/fishhat_adapters/process.py tests/test_workflow_journal.py",
+      "exit_status": 0,
+      "result": "3 files already formatted"
+    },
+    {
+      "command": ".venv/bin/python -m mypy packages/fishhat-contracts/src/fishhat_contracts/workflow_journal.py packages/fishhat-adapter-protocol/src/fishhat_adapters/process.py",
+      "exit_status": 0,
+      "result": "Success: no issues found in 2 source files"
+    },
+    {
+      "command": "git diff --check",
+      "exit_status": 0,
+      "result": "No whitespace errors"
+    }
+  ]
+}

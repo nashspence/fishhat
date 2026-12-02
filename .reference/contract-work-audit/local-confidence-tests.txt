@@ -1,0 +1,7 @@
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+...............................................                          [100%]
+Non-contractual test stats: artifacts/test-stats/4e23d577fe724ce8ac7d40592933709b.json
+Check purposes/scopes (not native qualification): {"assertion_groups": 192, "candidate_associations": 28, "executed_groups": 192, "passed_groups": 192, "production_qualified": false, "purposes": {"implementation": 5, "public-contract": 164, "repository-policy": 19, "validation-tooling": 4}, "relationships": {"candidate": 166, "no-product-claim": 23, "scoped-witness": 3}, "selected_checks": 191, "unestablished_public_groups": 163}
+191 passed in 209.22s (0:03:29)
+{"receipt": "artifacts/validation/69ccb8fb0004415bac738f9fe2ae06f0.json", "exit_status": 0, "full_check_passed": false}

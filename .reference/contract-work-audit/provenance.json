@@ -1,0 +1,9 @@
+{
+  "baseline_commit": "84f633f7d79f49ad109a5a79015ecbe161392a47",
+  "locally_tested_commit": "320e31af3b6cb96a8b74936d170b4e742e495aa5",
+  "published_commit": "be8e2c0f5669163d18f017b2b00f2330627eb6fe",
+  "candidate_tree": "bbd61e9563cfd1527d275bc9b62b31471122edfd",
+  "verified_published_tree": "bbd61e9563cfd1527d275bc9b62b31471122edfd",
+  "source_equivalence": "Exact Git tree identity and empty git diff; commit metadata differs because the GitHub publication API created the remote commit.",
+  "review_scope": "Proposed reference-contract changes; no merge, native qualification, or CI observation."
+}

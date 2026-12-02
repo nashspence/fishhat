@@ -1,0 +1,94 @@
+{
+  "authorization_scope": "explicit synthetic current-authorization decision, not the Fishhat permission engine",
+  "baseline": [
+    {
+      "artifact_bytes": 1048576,
+      "input_bytes": 1048576,
+      "input_reads": 17,
+      "manifest_bytes": 240,
+      "retained_output_bytes": 1048576,
+      "retained_output_reads": 17,
+      "uses": 1
+    },
+    {
+      "artifact_bytes": 1048576,
+      "input_bytes": 2097152,
+      "input_reads": 34,
+      "manifest_bytes": 240,
+      "retained_output_bytes": 2097152,
+      "retained_output_reads": 34,
+      "uses": 2
+    },
+    {
+      "artifact_bytes": 1048576,
+      "input_bytes": 16777216,
+      "input_reads": 272,
+      "manifest_bytes": 240,
+      "retained_output_bytes": 16777216,
+      "retained_output_reads": 272,
+      "uses": 16
+    }
+  ],
+  "baseline_commit": "320e31af3b6cb96a8b74936d170b4e742e495aa5",
+  "experiment_elapsed_seconds": 0.06454838699937682,
+  "format": "fishhat-contract-cost-byte-witness/v1",
+  "native_witness": [
+    {
+      "controls": {
+        "in_place_write_refused_by_kernel": true,
+        "revoked_current_authorization_refused": true,
+        "same_size_replacement_refused": true,
+        "unsealed_object_refused": true
+      },
+      "initial_full_byte_verification": 1048576,
+      "initial_memfd_population_bytes": 1048576,
+      "per_use_authorization_checks": 1,
+      "per_use_content_rehash_bytes": 0,
+      "per_use_fstat_calls": 1,
+      "per_use_seal_checks": 1,
+      "useful_header_bytes_read": 64,
+      "uses": 1
+    },
+    {
+      "controls": {
+        "in_place_write_refused_by_kernel": true,
+        "revoked_current_authorization_refused": true,
+        "same_size_replacement_refused": true,
+        "unsealed_object_refused": true
+      },
+      "initial_full_byte_verification": 1048576,
+      "initial_memfd_population_bytes": 1048576,
+      "per_use_authorization_checks": 2,
+      "per_use_content_rehash_bytes": 0,
+      "per_use_fstat_calls": 2,
+      "per_use_seal_checks": 2,
+      "useful_header_bytes_read": 128,
+      "uses": 2
+    },
+    {
+      "controls": {
+        "in_place_write_refused_by_kernel": true,
+        "revoked_current_authorization_refused": true,
+        "same_size_replacement_refused": true,
+        "unsealed_object_refused": true
+      },
+      "initial_full_byte_verification": 1048576,
+      "initial_memfd_population_bytes": 1048576,
+      "per_use_authorization_checks": 16,
+      "per_use_content_rehash_bytes": 0,
+      "per_use_fstat_calls": 16,
+      "per_use_seal_checks": 16,
+      "useful_header_bytes_read": 1024,
+      "uses": 16
+    }
+  ],
+  "python": "3.12.3",
+  "raw_helper_negative_controls": {
+    "same_size_substitution": true,
+    "trailing_bytes": true,
+    "truncated_bytes": true
+  },
+  "retained_contract_checks": "per-launch current authority, exact closure, manifest, configuration and applicable schema/role validation remain required; native witness does not implement or measure those complete checks",
+  "scope": "real raw-stream helper byte counts plus volatile Linux sealed-descriptor witness; no native adapter, persistent custody, crash, or product timing qualification",
+  "system": "Linux"
+}

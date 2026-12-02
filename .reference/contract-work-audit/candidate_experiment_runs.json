@@ -1,0 +1,24 @@
+{
+  "revision": "320e31af3b6cb96a8b74936d170b4e742e495aa5",
+  "tree": "bbd61e9563cfd1527d275bc9b62b31471122edfd",
+  "python": "3.12.3",
+  "scope": "Repeated final-source witness; elapsed times describe the complete experiment invocation, not product performance. Shared container; no controlled timing comparison.",
+  "runs": [
+    {
+      "script": "journal_refresh_experiment.py",
+      "arguments": [
+        "320e31af3b6cb96a8b74936d170b4e742e495aa5"
+      ],
+      "result": "journal_refresh_candidate.json",
+      "exit_code": 0,
+      "elapsed_seconds": 7.778980702000808
+    },
+    {
+      "script": "adapter_custody_probe.py",
+      "arguments": [],
+      "result": "adapter_custody_candidate.json",
+      "exit_code": 0,
+      "elapsed_seconds": 0.22898827500011976
+    }
+  ]
+}
