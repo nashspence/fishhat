@@ -10455,6 +10455,10 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_malformed_package_stderr_cannot_mask_original_exit[owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_malformed_package_stderr_cannot_mask_original_exit[package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
@@ -10471,11 +10475,19 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[authentication-owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[authentication-package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[authentication-package-update]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[content-owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
@@ -10487,11 +10499,19 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[dependency-owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[dependency-package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[dependency-package-update]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[fetch-owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
@@ -10503,11 +10523,19 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[multiple-owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[multiple-package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[multiple-package-update]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[pin-owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
@@ -10519,11 +10547,19 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[resource-owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[resource-package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[resource-package-update]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[state-owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
@@ -10535,11 +10571,19 @@
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[transport-owner-launcher-build-tools]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[transport-package-install]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[transport-package-update]",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_package_command_failure_keeps_original_exit_and_only_allowlisted_classes[unknown-owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
@@ -10700,6 +10744,10 @@
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_successful_guest_command_discards_stderr_diagnostics",
+      "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_successful_package_command_does_not_publish_stderr_diagnostics[owner-launcher-build-tools]",
       "purpose_sha256": "a4d3252836d847cde69fc4ca0b85a4c49261681152e07cfc7ba283c67debf5c3"
     },
     {
