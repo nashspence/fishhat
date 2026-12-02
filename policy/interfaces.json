@@ -321,7 +321,7 @@
     },
     "adapter-process.schema.json": {
       "id": "https://fishhat.invalid/contracts/adapter-process.schema.json",
-      "sha256": "7b25364fd344a0a4688c4ed6a5295f32bf253a47ae7e855874bfa2357e69b505"
+      "sha256": "f0e42dc34583dc10c4ef7cc4557e0117d110f582f5226268aec3627c9d0fb9cc"
     },
     "adapter.schema.json": {
       "id": "https://fishhat.invalid/contracts/adapter.schema.json",
@@ -585,7 +585,7 @@
     },
     "workflow-journal.schema.json": {
       "id": "https://fishhat.invalid/contracts/workflow-journal.schema.json",
-      "sha256": "e9a80f590beff732c0fa867375adb48f46305da1c320bc445c4962a5cdedc9a6"
+      "sha256": "10af909c21d7ce8bf5ed64495156955c3aab31637f2875207e08c4e9de95c4fe"
     },
     "workflow-recovery.schema.json": {
       "id": "https://fishhat.invalid/contracts/workflow-recovery.schema.json",

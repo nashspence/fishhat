@@ -28011,6 +28011,10 @@
       "purpose_sha256": "a287ef940785c388fcf9b94e74e63e7047da20026b796ec3eb01b055003a2fc4"
     },
     {
+      "node": "tests/test_workflow_journal.py::test_lazy_certificate_retains_committed_source_without_renewing_authority",
+      "purpose_sha256": "a287ef940785c388fcf9b94e74e63e7047da20026b796ec3eb01b055003a2fc4"
+    },
+    {
       "node": "tests/test_workflow_journal.py::test_lost_native_fence_survives_cold_restart_and_blocks_new_apply",
       "purpose_sha256": "a287ef940785c388fcf9b94e74e63e7047da20026b796ec3eb01b055003a2fc4"
     },

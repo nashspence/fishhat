@@ -64,6 +64,8 @@ def test_markdown_links_receive_destination_checks():
         "source.py", "https://" + "cloud-images.ubuntu.com.private-domain.internal/path"
     )
     assert check_text("source.py", "https://" + "archive.ubuntu.com.private-domain.internal/path")
+    for host in ("www.qemu.org", "man7.org", "python-jsonschema.readthedocs.io"):
+        assert check_text("source.py", "https://" + host + ".private-domain.internal/path")
     for url in (
         "https://cloud-images.ubuntu.com/",
         "https://archive.ubuntu.com/ubuntu/pool/main/b/busybox/",
@@ -73,6 +75,9 @@ def test_markdown_links_receive_destination_checks():
         "https://komo.do/docs/intro",
         "https://coolify.io/docs/core/how-coolify-works",
         "https://doc.yunohost.org/en/admin/what_is_yunohost/",
+        "https://www.qemu.org/docs/master/tools/qemu-img.html",
+        "https://man7.org/linux/man-pages/man8/fstrim.8.html",
+        "https://python-jsonschema.readthedocs.io/en/stable/referencing/",
     ):
         assert check_text("README.md", f"[reference]({url})\u2060") == []
 
