@@ -290,8 +290,5 @@
   "x-fishhat-catalogue-dependencies": [
     "owner-cli.json",
     "client-commands.json"
-  ],
-  "x-fishhat-contract-dependencies": [
-    "durability.schema.json#/$defs/RecoveryPolicy"
   ]
 }
