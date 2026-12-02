@@ -72,6 +72,8 @@ Choose persistence boundaries for the obligations they protect, considering safe
 
 Internal phases may be fused and safe work batched or recomputed when the owning contracts remain satisfied. Preserve bounded resource use, cancellation responsiveness and necessary renewal or fencing. Required checkpoints and backups remain governed by their owning promises.
 
+Keep optional progress reporting, recovery acceleration, and logging independently disableable throughout the owned execution scope. Suppress disabled work before preparation, not merely at output. Determine optionality from the required outcomes and failure guarantees; do not duplicate required work or introduce absent features to provide an off mode.
+
 ## Preserve declared growth bounds
 
 Limiting the size of each step does not guarantee that the total work stays manageable.
@@ -82,7 +84,7 @@ Reason about these bounds and test them with the maintained implementation. Incl
 
 If linear growth cannot be achieved, stop and obtain explicit maintainer approval before accepting a different bound or merging the implementation. Record the measured gap and proposed exception in the pull request; do not infer approval from passing correctness tests, timing observations, or a request to integrate.
 
-Violating a declared growth bound is a validation failure. Machine-dependent timing targets remain performance observations, not product guarantees. Neither permits incomplete results, weaker custody or authorization, or hidden total-size limits.
+Violating a declared growth bound is a validation failure. Approved production performance contracts are separate from growth bounds and advisory timing observations. Neither contract permits incomplete results, weaker custody or authorization, or hidden total-size limits.
 
 ## Make clean pre-v1 changes
 
@@ -102,25 +104,27 @@ New databases require explicit initialization. Store open checks identity and sc
 
 Preserved fixtures and introduced migration revisions are immutable. Transitions are forward-only; do not add downgrades or discard accepted work to make a schema change easier. The [component policy](scripts/project_policy.py) and [database qualification tests](tests/test_migrations.py) define the precise behavior.
 
-## Measure performance without creating gates
+## Meet approved performance contracts
 
-A performance target is a nonbinding goal for measured speed or elapsed time. Unlike a declared growth bound, it is not a contract. Missing a target does not fail validation.
+Approved wall-clock maxima for complete production operations in qualified environments are required contracts. Ordinary profiling and validation-duration targets remain advisory.
 
-Use the shared profiling entry point for maintained scenarios. Their implementations remain with their owners.
+Use the [shared performance contract](https://github.com/nashspence/all/blob/main/docs/performance.md). Establish practical limits independently of the implementation. Measure actual production work through completion, including required persistence and resource receiving.
 
-Report verified work, elapsed time, resource use, and measurement conditions. Compare only against matching measured references. An unavailable comparison is neither a pass nor a failure. Invalid evidence and failed execution remain errors.
+Investigate misses by examining and reducing actual work. Do not weaken required outcomes or approved workloads, or introduce runtime accounting to regulate unnecessary work.
 
-The [measurement rules](scripts/run_stats.py), [profiling tests](tests/test_performance_measurement.py), and [maintained targets](policy/performance.toml) define the precise behavior.
+Report verified work, elapsed time, resource use, and measurement conditions. Compare only against matching measured references. The [measurement rules](scripts/run_stats.py), [profiling tests](tests/test_performance_measurement.py), and [maintained targets](policy/performance.toml) define the local diagnostic behavior.
 
 ## Account for validation evidence
 
 Checks record their results and timing as they run, without repeating work just to measure it. The [validation runner](scripts/validation.py) records source identity, selection, results, and exit status without replacing contracts owned by individual operations.
 
-Normal pytest runs must emit elapsed and CPU time, memory measurements, test phases, and fixture timings, with explicit measurement scopes and I/O availability. Missing or invalid required collection fails validation; numerical performance misses do not.
+Independent proof obligations should not unnecessarily multiply unrelated validation work. Apply the same discipline to enforcement itself without introducing recursive validation requirements.
+
+Normal pytest runs must emit elapsed and CPU time, memory measurements, test phases, and fixture timings, with explicit measurement scopes and I/O availability. Missing or invalid required collection fails validation; misses of developer-performance targets do not.
 
 The [operation coverage map](scripts/operation_qualification.py) and [engineering projection](scripts/engineering.py) require actual passing proofs from a complete, clean, current-source unit receipt. Focused, dirty, stale, or skipped results cannot substitute for those proofs. Native operations remain unqualified until their own evidence exists.
 
-Keep correctness, growth-contract conformance, and elapsed-time observations separate. Correctness failures, growth violations, and invalid required evidence fail validation. A valid timing miss does not.
+Keep correctness, growth-contract conformance, production performance contracts, and advisory elapsed-time observations separate. Correctness failures, growth violations, failed required production budgets, and invalid required evidence fail validation. Missing or unqualified required performance evidence cannot establish acceptance.
 
 Passing a test establishes only what its checks actually show. Tests can protect public behavior, internal rules, repository policy, or the tools used for validation—sometimes within the same test. Neither a test’s name nor where it runs determines what it proves. Evidence for a public promise must point to its owning contract and demonstrate the relevant behavior under the recorded conditions. Agreement between implementations proves only agreement unless that agreement is itself promised. Keep promises without sufficient proof visible, and preserve other required checks.
 
@@ -128,7 +132,7 @@ The [check accounting](scripts/check_evidence.py) reconciles actual collection a
 
 Report elapsed time even when no numerical target or comparable reference exists. Use credible performance evidence to recommend investigation or improvement. The stronger the evidence and the more serious its likely consequences, the stronger the recommendation may be.
 
-Record significant findings and recommendations in GitHub. Performance targets do not create approval-to-proceed conditions or authorize weakening required tests, workloads, or safety limits.
+Record significant findings and recommendations in GitHub. Advisory performance targets do not create approval-to-proceed conditions. Neither advisory targets nor required budgets authorize weakening required tests, workloads, or safety limits.
 
 ## Validate the change you actually deliver
 
@@ -144,7 +148,7 @@ Review operation bindings and engineering declarations before explicitly refresh
 
 After pushing, watch that exact commit’s required GitHub Actions checks through completion. Fix failures before handing work back. A skipped or blocked check is not a pass; report the gap rather than claiming complete validation. Do not remove required coverage or weaken a check merely to make a result green.
 
-Include correctness results, required growth evidence, and timing observations in the handoff. Record significant performance concerns as evidence-backed recommendations, not validation failures or approval conditions.
+Include correctness results, required growth evidence, applicable production-budget verdicts, and timing observations in the handoff. Identify failed or unqualified required production measurements; record significant advisory performance concerns as evidence-backed recommendations.
 
 ## Keep authorization separate from validation
 
