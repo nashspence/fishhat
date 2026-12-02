@@ -304,7 +304,7 @@ def run(
     capture: bool = False,
     input_path: Path | None = None,
 ) -> str:
-    package = name in ("package-update", "package-install")
+    package = name in ("package-update", "package-install", "owner-launcher-build-tools")
     download = name == "guest-image-download"
     guest = name == "guest-ssh"
     try:

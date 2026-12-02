@@ -371,7 +371,9 @@ def test_missing_command_is_a_required_failure(tmp_path):
         native.run([str(tmp_path / "absent-command")], "identity", 10)
 
 
-@pytest.mark.parametrize("stage", ["package-update", "package-install"])
+@pytest.mark.parametrize(
+    "stage", ["package-update", "package-install", "owner-launcher-build-tools"]
+)
 @pytest.mark.parametrize(
     "message,classes",
     [
@@ -432,7 +434,9 @@ def test_package_command_failure_keeps_original_exit_and_only_allowlisted_classe
     assert logs.out == logs.err == ""
 
 
-@pytest.mark.parametrize("stage", ["package-update", "package-install"])
+@pytest.mark.parametrize(
+    "stage", ["package-update", "package-install", "owner-launcher-build-tools"]
+)
 def test_successful_package_command_does_not_publish_stderr_diagnostics(stage, capsys):
     code = "import sys; print('fixture-private-value'); sys.stderr.write('Failed to fetch fixture-private-value')"
     assert native.run([sys.executable, "-I", "-S", "-c", code], stage, 10) == ""
@@ -452,7 +456,9 @@ def test_unrelated_command_does_not_acquire_package_diagnostics(capsys):
     assert logs.out == logs.err == ""
 
 
-@pytest.mark.parametrize("stage", ["package-update", "package-install"])
+@pytest.mark.parametrize(
+    "stage", ["package-update", "package-install", "owner-launcher-build-tools"]
+)
 def test_malformed_package_stderr_cannot_mask_original_exit(stage, capsys):
     code = "import sys; sys.stderr.buffer.write(b'fixture-private-\\xff'); sys.exit(100)"
     with pytest.raises(native.PackageCommandError) as caught:

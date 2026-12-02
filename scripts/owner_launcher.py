@@ -26,7 +26,7 @@ target_header = _owner_launcher_header
 SOURCE = Path(__file__).resolve().parents[1] / "fishhat/host-ops/launcher/launch.c"
 PACKAGES = {
     "gcc-13-x86-64-linux-gnu": ("13.3.0-6ubuntu2~24.04.1", "amd64"),
-    "binutils-x86-64-linux-gnu": ("2.42-4ubuntu2.10", "amd64"),
+    "binutils-x86-64-linux-gnu": ("2.42-4ubuntu2.11", "amd64"),
 }
 TOOLS = {
     "driver": Path("/usr/bin/x86_64-linux-gnu-gcc-13"),
