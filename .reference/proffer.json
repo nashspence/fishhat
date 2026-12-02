@@ -1,0 +1,89 @@
+{
+  "kind": "handoff",
+  "issue": "https://github.com/nashspence/fishhat/issues/84",
+  "purpose": "Focused research on comment 7102165515: preserve qualification proofs while controlling evidence, custody-scan and CI growth; propose independently reviewable experiments and owned fixture partitions.",
+  "producer": [
+    "OpenAI ChatGPT research agent"
+  ],
+  "requester": "nashspence",
+  "first_step": "Read .reference/HANDOFF.md, compare current Fishhat main and issue #84's latest maintainer direction against the inspected base, and locate the independent acceptance readers/originals. Evaluate the evidence-sink experiment before extending the serial native workload, subject to current maintainer direction. The research does not authorize resuming product work.",
+  "source": {
+    "repository": "nashspence/fishhat",
+    "base": {
+      "ref": "main",
+      "commit": "f96b83dc20f059d62a4363a63c37bb0ef8c642e5"
+    },
+    "work_state": "unchanged"
+  },
+  "artifacts": [
+    ".reference/proffer.json",
+    ".reference/AUDIT_CONTROLS.json",
+    ".reference/AUDIT_RESULT.json",
+    ".reference/HANDOFF.md",
+    ".reference/VALIDATION.md",
+    ".reference/audit.py",
+    ".reference/evidence/accepted-main-jobs.json",
+    ".reference/evidence/accepted-main-run.json",
+    ".reference/evidence/accepted-slow-unit-excerpt-metadata.json",
+    ".reference/evidence/accepted-slow-unit-excerpt.log",
+    ".reference/evidence/copy-disk-static-count.json",
+    ".reference/evidence/inventory.json",
+    ".reference/evidence/issue-84-comments.json",
+    ".reference/evidence/source-inventory.json"
+  ],
+  "checks": [
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "nashspence/proffer research branch handoff/fishhat-84-ci-growth-20261123 based on 2ce5e15c3191fcdc2be70213c0170f57c852a883; existing protocol code and tests unchanged. These checks do not validate fishhat execution."
+      },
+      "environment": "Linux; Python 3.12.14; jsonschema 4.26.0; referencing 0.37.0",
+      "notes": "All 3 existing Proffer tests passed, including fixture and invalid-variant subtests."
+    },
+    {
+      "command": "python check.py .reference/proffer.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "nashspence/proffer research branch handoff/fishhat-84-ci-growth-20261123 based on 2ce5e15c3191fcdc2be70213c0170f57c852a883; existing protocol code and tests unchanged. These checks do not validate fishhat execution."
+      },
+      "environment": "Linux; Python 3.12.14; jsonschema 4.26.0; referencing 0.37.0",
+      "notes": "Record validation only; no acceptance or integration authorization."
+    },
+    {
+      "command": "python handoffs/fishhat-ci-growth/audit.py",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "nashspence/proffer research branch handoff/fishhat-84-ci-growth-20261123 based on 2ce5e15c3191fcdc2be70213c0170f57c852a883; existing protocol code and tests unchanged. These checks do not validate fishhat execution."
+      },
+      "environment": "Linux; Python 3.12.14; jsonschema 4.26.0; referencing 0.37.0",
+      "notes": "Offline retained-evidence identity, complete job/source/run/attempt joins, timing and inventory arithmetic."
+    },
+    {
+      "command": "python handoffs/fishhat-ci-growth/audit.py --fishhat /workspace/scratch/b0a12860d29d/fishhat",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "nashspence/proffer research branch handoff/fishhat-84-ci-growth-20261123 based on 2ce5e15c3191fcdc2be70213c0170f57c852a883; existing protocol code and tests unchanged. These checks do not validate fishhat execution."
+      },
+      "environment": "Linux; Python 3.12.14; jsonschema 4.26.0; referencing 0.37.0",
+      "notes": "Also verifies unchanged fishhat f96b83dc20f059d62a4363a63c37bb0ef8c642e5 and all 81 contract/catalogue source files, and statically expands copy_disk to 14 callbacks. No fishhat code imported or executed."
+    }
+  ],
+  "limitations": [
+    "Research only: no fishhat implementation, tests, CI rerun, native workload, product command or release operation executed; no new native qualification or causal performance improvement claimed.",
+    "Native aggregate/trace/ZIP sizes, 23-run historical synthesis, exclusive phase attribution and external frozen-reader timing remain maintainer-reported evidence; those raw originals/readers were not independently acquired or reauthenticated here.",
+    "The 84 sealed-set scans are static partial-work accounting for successful restore copy callbacks, excluding outer checks and source/base/tool/output/image-tool work; not measured physical I/O, total runtime or justification to remove checks.",
+    "Candidate lane boundaries and evidence format changes require independent reader equivalence, current-source proof and complete custody/cleanup controls. All currently required scopes remain required; 37 is the pinned baseline, not a cap.",
+    "The original research and checks were performed on 2026-11-23 and are retained with their original environments and commands; the correction republishes the reference material in Fishhat on 2026-12-02, without a new Fishhat test, native run or claim of current-main equivalence. Proffer's original Contract workflow passed; it does not validate Fishhat qualification.",
+    "Fishhat main was observed at 544c52dde66e79d4c9dabfebc2f76bb2390a49f9 when correcting delivery. This newer revision was not independently inspected or tested in the original research; re-read current decisions and reconcile drift before reuse. The historical pause and policy statements are dated to the original issue comment, not new authority.",
+    "Reference-only additions under .reference/ are not for merging into maintained main. The original misplaced publication is superseded; all original evidence and the audit are retained byte-for-byte."
+  ],
+  "supersedes": {
+    "url": "https://github.com/nashspence/proffer/commit/912dd2daab9c5d5d70b64ec3f8c84cadd4e0dff1",
+    "commit": "912dd2daab9c5d5d70b64ec3f8c84cadd4e0dff1"
+  }
+}
