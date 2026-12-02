@@ -69,6 +69,9 @@ ALLOWED_DOMAINS = {
     "doc.yunohost.org",
     "slurm.schedmd.com",
     "developer.hashicorp.com",
+    "www.qemu.org",
+    "man7.org",
+    "python-jsonschema.readthedocs.io",
 }
 
 
