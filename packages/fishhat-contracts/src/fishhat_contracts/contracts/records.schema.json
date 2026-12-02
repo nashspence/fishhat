@@ -4826,8 +4826,7 @@
     }
   },
   "x-fishhat-contract-dependencies": [
-    "#/$defs/Witness",
-    "durability.schema.json#/$defs/RecoveryPolicy"
+    "#/$defs/Witness"
   ],
   "x-fishhat-catalogue-dependencies": [
     "states.json"

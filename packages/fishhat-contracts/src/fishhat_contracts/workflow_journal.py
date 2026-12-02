@@ -142,8 +142,7 @@ class JournalStore(Protocol):
     This is not an optional computation checkpoint interface. Internal execution
     yields need not call it. A native bounded group commit may cover several exact
     events before any covered acknowledgement or dependent effect, preserving
-    independent continuity and every original event identity. The installed
-    durability contract governs optional derived recovery separately.
+    independent continuity and every original event identity.
     """
 
     @property

@@ -56,11 +56,21 @@ List bounds may limit a chunk or page only while preserving the complete collect
 
 The operation-owned declarations, [engineering projection](scripts/engineering.py), and [engineering tests](tests/test_engineering.py) identify the maintained bounds and extent proofs.
 
+## Avoid unnecessary work
+
+Prefer straightforward, maintainable implementations that avoid unnecessary total work while satisfying the operation's required outcomes and failure guarantees. Consider preparation, execution, persistence, verification and cleanup across the complete operation, including relevant retries and descendants. Bounded steps and acceptable growth alone do not establish reasonable practical cost.
+
+Investigate material duplication or amplification identified by review or evidence. Consider removing work, safe reuse, grouping, batching or recomputation when they reduce cost while preserving required ordering, identity, current authority, custody, resource bounds, complete extent and independent verification. Reuse must remain valid throughout its actual lifetime and invalidation boundary; an unchanged digest or earlier authorization alone does not establish that.
+
+Use judgment proportionate to the decision. Simplicity, maintainability, isolation, responsiveness and independent evidence can justify additional work. This principle does not require proving global minimality or adding runtime accounting, a registry, recurring benchmarks or an approval gate. Use available evidence and targeted measurements to resolve concrete uncertainties. Apply the same discipline to validation machinery while preserving required proofs; changes to product promises require explicit review.
+
 ## Separate execution, authority and optional recovery
 
-The installed [durability contract](packages/fishhat-contracts/src/fishhat_contracts/contracts/durability.schema.json) owns the common replay-safety and optional recovery policy. The [pure decision helper](packages/fishhat-contracts/src/fishhat_contracts/durability.py) and [policy tests](tests/test_durability.py) establish its deterministic reference behavior; each owner still requires its own native reservation, persistence and failure witnesses.
+Persistence and recovery design belong to the operation that owns the required result and failure guarantees. Keep bounded execution, authoritative commitments and optional saves distinct. A yield or internal phase does not automatically require a durable cursor, signed event or separately resumable transaction.
 
-Keep bounded execution, required authoritative commitments and optional saves distinct. Justify persistence boundaries by their protected obligations and failure counterexamples, and consider safe grouping. Apply the installed policy through existing owners without adding a separate policy registry or central service. Preserve complete semantic validation, custody, current authority, extent and growth; measured latency remains an observation.
+Choose persistence boundaries for the obligations they protect, considering safe grouping and reuse of existing commitments. Preserve required acknowledgement and effect ordering, exact accepted data and identities, current permission, positive writer exclusion, uncertain effects and held resources. Optional recovery saves may retain independently reconstructible derived state to avoid safe recomputation; they must not become sole custody of authoritative facts or confer current authority.
+
+Internal phases may be fused and safe work batched or recomputed when the owning contracts remain satisfied. Preserve bounded resource use, cancellation responsiveness and necessary renewal or fencing. Required checkpoints and backups remain governed by their owning promises.
 
 ## Preserve declared growth bounds
 
