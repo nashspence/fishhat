@@ -1,0 +1,82 @@
+{
+  "member-01": {
+    "user": "fhq-user01",
+    "supplementary": {
+      "add": [
+        "fhq-managed01"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-02": {
+    "user": "fhq-user02",
+    "supplementary": {
+      "add": [
+        "fhq-managed01"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-03": {
+    "user": "fhq-user03",
+    "supplementary": {
+      "add": [
+        "fhq-managed02"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-04": {
+    "user": "fhq-user04",
+    "supplementary": {
+      "add": [
+        "fhq-managed02"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-05": {
+    "user": "fhq-user05",
+    "supplementary": {
+      "add": [
+        "fhq-managed03"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-06": {
+    "user": "fhq-user06",
+    "supplementary": {
+      "add": [
+        "fhq-managed03"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-07": {
+    "user": "fhq-user07",
+    "supplementary": {
+      "add": [
+        "fhq-managed04"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  },
+  "member-08": {
+    "user": "fhq-user08",
+    "supplementary": {
+      "add": [
+        "fhq-managed04"
+      ],
+      "remove": []
+    },
+    "reason": "Add the exact reviewed supplementary membership"
+  }
+}

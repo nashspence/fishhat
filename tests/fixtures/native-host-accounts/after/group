@@ -1,0 +1,14 @@
+fhq-primary01:x:22501:
+fhq-primary02:x:22502:
+fhq-primary03:x:22503:
+fhq-primary04:x:22504:
+fhq-primary05:x:22505:
+fhq-primary06:x:22506:
+fhq-primary07:x:22507:
+fhq-primary08:x:22508:
+fhq-managed01:x:23501:fhq-user01,fhq-user02
+fhq-managed02:x:23502:fhq-user03,fhq-user04
+fhq-managed03:x:23503:fhq-user05,fhq-user06
+fhq-managed04:x:23504:fhq-user07,fhq-user08
+fhq-unmanaged-a:x:24501:fhq-user01,fhq-user08
+fhq-unmanaged-b:x:24502:fhq-user02
