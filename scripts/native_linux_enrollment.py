@@ -900,7 +900,15 @@ def boot_guest(
     if storage_failure and reboot_failure:
         raise GuestRebootError("conflicting-guest-faults")
     with stage("guest-session"):
-        with guest_session(inputs, temporary, run, tools, QEMU, report) as guest:
+        with guest_session(
+            inputs,
+            temporary,
+            run,
+            tools,
+            QEMU,
+            report,
+            observe_checkpoint=not storage_failure and not reboot_failure,
+        ) as guest:
             with admitted_guest_controller(guest, binary_sha256, temporary) as endpoint:
                 with stage("guest-readiness"):
                     assert guest.verify_process is not None
@@ -1049,6 +1057,22 @@ def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
         or not isinstance(guest.get("endpoint"), dict)
     ):
         raise GuestStorageError("guest-resources-not-removed")
+    observation = guest.get("observation_storage")
+    if isinstance(guest.get("owner_checkpoint"), dict) and observation is None:
+        raise GuestStorageError("observation-storage-missing")
+    if observation is not None:
+        if (
+            observation.get("writer_absence_verified") is not True
+            or observation.get("temporary_resources_removed") is not True
+        ):
+            raise GuestStorageError("observation-storage-cleanup-unconfirmed")
+        paths = [observation.get("directory"), observation.get("image", {}).get("path")]
+        if any(
+            not isinstance(path, str) or not path or Path(path).exists() or Path(path).is_symlink()
+            for path in paths
+        ):
+            raise GuestStorageError("observation-storage-still-present")
+        observation["independent_absence_verified"] = True
     endpoint_closed(guest["endpoint"])
     guest["endpoint"]["closed_after_cleanup"] = True
     guest["storage"]["resources_destroyed_with_guest"] = True

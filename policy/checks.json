@@ -10206,6 +10206,142 @@
       "purpose_sha256": "953ec70dfd358e0433c27626ac74420f6979e36ea5e4a52c32ef70b0b7377991"
     },
     {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[extra]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[foreign]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[hardlink]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[missing]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[mode]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[replace]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[symlink]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[tool]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[None]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[body-and-cleanup]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[body]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[changed-sink]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[cleanup]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[marker]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[prepare]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_coordinator_preserves_error_originals_and_exact_sink_lifetime[verify]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_guest_program_is_parsed_without_executing_format_or_mount",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_owned_observer_disk_is_not_a_captured_input_and_is_removed_after_settlement",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_partial_disk_preparation_is_cleaned_without_acceptance[backing]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_partial_disk_preparation_is_cleaned_without_acceptance[create-failure]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[alias]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[identity]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[missing-original]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[mode]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[options]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[original-device]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[original-mount]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[original-uuid]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[owner]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[serial]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[size]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_snapshot_and_originals_reject_substitution_aliases_and_incomplete_evidence[uuid]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_uncertain_writer_holds_observation_bytes_and_preserves_primary_error[False]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
+      "node": "tests/test_native_checkpoint_sink.py::test_uncertain_writer_holds_observation_bytes_and_preserves_primary_error[True]",
+      "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
+    },
+    {
       "node": "tests/test_native_install_inputs.py::test_fixture_refuses_incomplete_or_inconsistent_observations_and_retains_original[allowed-write]",
       "purpose_sha256": "ac4b4c33125439e4cf40afebb592121ab97f337a6e936a281d299d3fdf37b747"
     },
@@ -13963,6 +14099,26 @@
     },
     {
       "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[none]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[observation-held]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[observation-missing]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[observation-present]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[observation-removed]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer[observation-unidentified]",
       "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
     },
     {

@@ -15,7 +15,7 @@ import tempfile
 import time
 import uuid
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import AbstractContextManager, ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from shlex import join as shell_join
@@ -24,6 +24,7 @@ from typing import Any
 import psutil
 import yaml
 
+from scripts.native_checkpoint_sink import ObservationDisk, observation_disk
 from scripts.native_linux_images import BootInputs, Command, GuestInputs, digest, identity
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import Deadline, current, watchdog
@@ -186,6 +187,7 @@ class Guest:
     process: subprocess.Popen[bytes] | None = None
     verify_process: Callable[[Deadline], None] | None = None
     boot_inputs_borrowed: bool = False
+    observation: ObservationDisk | None = None
 
     @property
     def enrollment(self) -> str:
@@ -393,6 +395,14 @@ class Guest:
                 "-device",
                 f"virtio-blk-pci,drive={name},serial=fh-{name}"
                 + (",bootindex=1" if name == "root" else ""),
+            ]
+        if self.observation is not None:
+            self.observation.verify(self.inputs)
+            arguments += [
+                "-drive",
+                f"if=none,id=observer,file={self.observation.path(self.inputs)},format=qcow2",
+                "-device",
+                "virtio-blk-pci,drive=observer,serial=" + self.observation.serial,
             ]
         arguments += [
             "-drive",
@@ -709,6 +719,8 @@ def guest_session(
     tools: dict[str, Any],
     qemu: Path,
     report: dict[str, Any],
+    *,
+    observe_checkpoint: bool = False,
 ) -> Iterator[Guest]:
     metrics = RunStats()
     report.update(
@@ -737,15 +749,39 @@ def guest_session(
             qemu,
             identity(directory, directory=True),
         )
-        guest.seed()
-        yield guest
-        if guest.observed is None or report.get("refusals_verified") is None:
-            raise GuestBootError("guest-proof-incomplete")
-        if guest.process is None or guest.process.returncode is None:
-            raise GuestBootError("guest-process-not-reaped")
-        guest.verify_tools()
-        for name in guest.files:
-            guest.path(name)
+
+        def writer_absent() -> bool:
+            assert guest is not None
+            process = guest.process
+            if process is None:
+                return True
+            if process.returncode is None:
+                return False
+            for observe in (os.kill, os.killpg):
+                try:
+                    observe(process.pid, 0)
+                except ProcessLookupError:
+                    continue
+                return False
+            return True
+
+        with ExitStack() as auxiliary:
+            if observe_checkpoint:
+                report["observation_storage"] = {}
+                guest.observation = auxiliary.enter_context(
+                    observation_disk(
+                        inputs, temporary, command, report["observation_storage"], writer_absent
+                    )
+                )
+            guest.seed()
+            yield guest
+            if guest.observed is None or report.get("refusals_verified") is None:
+                raise GuestBootError("guest-proof-incomplete")
+            if guest.process is None or guest.process.returncode is None:
+                raise GuestBootError("guest-process-not-reaped")
+            guest.verify_tools()
+            for name in guest.files:
+                guest.path(name)
         complete = True
     except (OSError, psutil.Error):
         raise GuestBootError("guest-resource-unavailable") from None
