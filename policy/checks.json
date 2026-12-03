@@ -10342,6 +10342,78 @@
       "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
     },
     {
+      "node": "tests/test_native_host_files.py::test_exact_file_changes_and_unmanaged_canaries",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[alias]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[boolean-uid]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[capability]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[changed-bytes]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[changed-canary-identity]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[changed-device]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[digest-without-original]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[extended-original]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[extra-target]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[hardlink]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[missing-canary]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[missing-target]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[symlink]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[wrong-mode]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[wrong-owner]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_refuses_missing_changed_or_foreign_evidence[wrong-preimage]",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
+      "node": "tests/test_native_host_files.py::test_readback_requires_complete_extent_beyond_the_canonical_point",
+      "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
+    },
+    {
       "node": "tests/test_native_install_inputs.py::test_fixture_refuses_incomplete_or_inconsistent_observations_and_retains_original[allowed-write]",
       "purpose_sha256": "ac4b4c33125439e4cf40afebb592121ab97f337a6e936a281d299d3fdf37b747"
     },
