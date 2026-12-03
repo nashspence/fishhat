@@ -10342,6 +10342,126 @@
       "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
     },
     {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[changed-allocation]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[changed-login]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[changed-password]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[duplicate-allocation-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[duplicate-user]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[extra-file]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[missing-original]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[nonbytes]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[primary-alias]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[truncated-original]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[uid-alias]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[wrong-allocation-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[wrong-password-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[wrong-primary-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_identity_and_original_faults[wrong-uid-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[duplicate-member]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[extra-group]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[extra-member]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[missing-group]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[missing-member]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[missing-protected-group]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[protected-admin]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[protected-membership]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[protected-primary-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[unmanaged-group]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[unmanaged-user]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_checker_refuses_membership_and_unmanaged_faults[wrong-group-preimage]",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_account_readback_preserves_complete_extent_beyond_the_canonical_point",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_complete_account_checker_has_linear_work",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
+      "node": "tests/test_native_host_accounts.py::test_exact_memberships_source_patches_and_unmanaged_preimages",
+      "purpose_sha256": "13cda596dc943cf4b6756e71f4324a52c979e5c43d548c9e9fecdadf04b382ba"
+    },
+    {
       "node": "tests/test_native_host_files.py::test_exact_file_changes_and_unmanaged_canaries",
       "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
     },

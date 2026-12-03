@@ -1,0 +1,114 @@
+{
+  "format": "fishhat-native-account-fixture/v1",
+  "users": [
+    "fhq-user01",
+    "fhq-user02",
+    "fhq-user03",
+    "fhq-user04",
+    "fhq-user05",
+    "fhq-user06",
+    "fhq-user07",
+    "fhq-user08"
+  ],
+  "managed_groups": {
+    "fhq-managed01": [
+      "fhq-user01",
+      "fhq-user02"
+    ],
+    "fhq-managed02": [
+      "fhq-user03",
+      "fhq-user04"
+    ],
+    "fhq-managed03": [
+      "fhq-user05",
+      "fhq-user06"
+    ],
+    "fhq-managed04": [
+      "fhq-user07",
+      "fhq-user08"
+    ]
+  },
+  "unmanaged_groups": [
+    "fhq-unmanaged-a",
+    "fhq-unmanaged-b"
+  ],
+  "materials": {
+    "/etc/passwd": {
+      "before": {
+        "material": "before/passwd",
+        "bytes": 680,
+        "sha256": "8912810c91432b75214bb9577be8f70c9e9bf181bb39b4d76e0101e507c8b3b2"
+      },
+      "after": {
+        "material": "before/passwd",
+        "bytes": 680,
+        "sha256": "8912810c91432b75214bb9577be8f70c9e9bf181bb39b4d76e0101e507c8b3b2"
+      }
+    },
+    "/etc/shadow": {
+      "before": {
+        "material": "before/shadow",
+        "bytes": 256,
+        "sha256": "5930bd54eaef2d3c57759741b11d23b91c7ab0257fa096c790c56c4bdd6801ab"
+      },
+      "after": {
+        "material": "before/shadow",
+        "bytes": 256,
+        "sha256": "5930bd54eaef2d3c57759741b11d23b91c7ab0257fa096c790c56c4bdd6801ab"
+      }
+    },
+    "/etc/group": {
+      "before": {
+        "material": "before/group",
+        "bytes": 357,
+        "sha256": "f1d2fd03225292b1ce39befda774596ca8654b9eb1bea56b647a9acdb395b549"
+      },
+      "after": {
+        "material": "after/group",
+        "bytes": 441,
+        "sha256": "d4aaa1c14f556290b543d22170d5926ba194bd6b6e816c5be9c6391176ebcc1e"
+      }
+    },
+    "/etc/gshadow": {
+      "before": {
+        "material": "before/gshadow",
+        "bytes": 287,
+        "sha256": "b9ce5a2e6b49b23d4493a6a813b085fd7c04360751763a13e22e9d6aca09ae28"
+      },
+      "after": {
+        "material": "after/gshadow",
+        "bytes": 371,
+        "sha256": "32b94c8fec87e1695fe95c70841fd4cfa53fa258d3d2dcd80c01f553dcf44aa5"
+      }
+    },
+    "/etc/subuid": {
+      "before": {
+        "material": "before/subuid",
+        "bytes": 24,
+        "sha256": "7c4541ae112f77eca5381767a2d2ba3315c949af2b393e1148a1f235de45ae99"
+      },
+      "after": {
+        "material": "before/subuid",
+        "bytes": 24,
+        "sha256": "7c4541ae112f77eca5381767a2d2ba3315c949af2b393e1148a1f235de45ae99"
+      }
+    },
+    "/etc/subgid": {
+      "before": {
+        "material": "before/subgid",
+        "bytes": 24,
+        "sha256": "7c4541ae112f77eca5381767a2d2ba3315c949af2b393e1148a1f235de45ae99"
+      },
+      "after": {
+        "material": "before/subgid",
+        "bytes": 24,
+        "sha256": "7c4541ae112f77eca5381767a2d2ba3315c949af2b393e1148a1f235de45ae99"
+      }
+    }
+  },
+  "source_groups": {
+    "material": "source-groups.json",
+    "bytes": 1675,
+    "sha256": "700ab72c9fcbecd8e7ed0d18815b25dffb5c06d94276fb6b19e73787061ea8bb"
+  }
+}
