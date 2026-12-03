@@ -10,7 +10,7 @@ import pytest
 from scripts import check_evidence as evidence
 from scripts.project_policy import ROOT
 from scripts.validation import SAFE_NODE, full_check_passed
-from tests.evidence_support import reviewed_groups, sample_run
+from tests.evidence_support import copy_entrypoint_authorities, reviewed_groups, sample_run
 from tests.test_validation import checkout, latest  # noqa: F401
 
 CHECK_PURPOSE = {
@@ -42,6 +42,7 @@ def accounted(tmp_path):
         "native_linux_exhaustion.py",
     ):
         shutil.copyfile(ROOT / "scripts" / helper, tmp_path / "scripts" / helper)
+    copy_entrypoint_authorities(tmp_path)
     source = {"commit": "a" * 40, "clean": True, "fingerprint": "b" * 64}
     run = sample_run(tmp_path, source)
     folder = tmp_path / "artifacts/validation"

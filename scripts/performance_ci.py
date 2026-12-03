@@ -15,13 +15,14 @@ import json
 import os
 import platform
 import re
+import stat
 import subprocess
 import sys
 import tomllib
 import urllib.error
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from scripts.validation_timeouts import watchdog
@@ -391,6 +392,61 @@ def acceptance(output: Path, selected: dict[str, Any], authority: Any) -> None:
         )
 
 
+def download(output: Path, selected: dict[str, Any]) -> dict[str, Any]:
+    """Verify the official immutable ZIP before consuming any extracted original."""
+    name = "checkpoint-performance-" + selected["run_id"]
+    metadata = api("GET", f"/actions/runs/{selected['run_id']}/artifacts?name={name}&per_page=100")
+    require(
+        metadata["total_count"] == len(metadata["artifacts"]) == 1,
+        "exactly one original current-run artifact required",
+    )
+    artifact: dict[str, Any] = metadata["artifacts"][0]
+    require(
+        artifact["name"] == name
+        and artifact["expired"] is False
+        and artifact["workflow_run"]["id"] == int(selected["run_id"])
+        and artifact["workflow_run"]["head_sha"] == selected["authority"]
+        and type(artifact["id"]) is int
+        and artifact["id"] > 0
+        and type(artifact["size_in_bytes"]) is int
+        and artifact["size_in_bytes"] > 0
+        and bool(re.fullmatch("sha256:[0-9a-f]{64}", artifact["digest"])),
+        "artifact does not bind complete original authority/run/bytes",
+    )
+    original = output.with_suffix(".zip")
+    with original.open("xb") as stream:
+        result = subprocess.run(
+            ["gh", "api", f"repos/{REPOSITORY}/actions/artifacts/{artifact['id']}/zip"],
+            stdout=stream,
+            stderr=subprocess.PIPE,
+            timeout=watchdog(90),
+            check=False,
+        )
+    require(result.returncode == 0, "original artifact download failed")
+    require(
+        original.stat().st_size == artifact["size_in_bytes"]
+        and "sha256:" + digest(original) == artifact["digest"],
+        "official artifact size/digest mismatch",
+    )
+    output.mkdir(mode=0o700)
+    with zipfile.ZipFile(original) as archive:
+        names = archive.namelist()
+        require(len(names) == len(set(names)), "duplicate original artifact member")
+        for member in archive.infolist():
+            path = PurePosixPath(member.filename)
+            require(
+                not path.is_absolute()
+                and ".." not in path.parts
+                and "\\" not in member.filename
+                and path.as_posix() == member.filename.rstrip("/")
+                and stat.S_IFMT(member.external_attr >> 16) in {0, stat.S_IFREG, stat.S_IFDIR},
+                "unsafe original artifact member",
+            )
+        archive.extractall(output)
+    write(output / "download.json", {"selection": selected, "artifact": artifact})
+    return artifact
+
+
 def publish(output: Path) -> None:
     selected = selection()
     governance = tomllib.loads((ROOT / "release.toml").read_text())["governance"]
@@ -416,12 +472,15 @@ def publish(output: Path) -> None:
             selected["pull_request"],
             selected["candidate"],
         )
+        original = download(output, selected)
         contracts = importlib.import_module("all_policy.performance.contracts")
         authority = contracts.load_authority(ROOT, selected["authority"], REPOSITORY)
         acceptance(output, selected, authority)
         conclusion, summary = (
             "success",
-            "All six complete admitted observations passed their unchanged approved limits; provenance, postflight and owned cleanup verified.",
+            "All six complete admitted observations passed their unchanged approved limits; "
+            "provenance, postflight and owned cleanup verified. Original artifact "
+            f"{original['id']} ({original['digest']}) verified against GitHub metadata.",
         )
     except Exception as error:
         summary += (

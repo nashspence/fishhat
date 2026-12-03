@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
+import stat
+import zipfile
 from types import SimpleNamespace
 
 import pytest
@@ -342,6 +345,9 @@ def test_publisher_requires_originals_and_a_successful_measurement_job(
         "success" if measurement in {"missing", "pass"} else measurement,
     )
     monkeypatch.setattr(ci, "selection", lambda: selected)
+    monkeypatch.setattr(
+        ci, "download", lambda *args: {"id": 789, "digest": "sha256:synthetic-control"}
+    )
 
     def api(method, path, value=None):
         calls.append((method, path, value))
@@ -364,6 +370,85 @@ def test_publisher_requires_originals_and_a_successful_measurement_job(
             ci.publish(tmp_path)
     assert calls[-1][0:2] == ("PATCH", "/check-runs/456")
     assert calls[-1][2]["conclusion"] == ("success" if measurement == "pass" else "failure")
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "complete",
+        "digest",
+        "bytes",
+        "run",
+        "authority",
+        "expired",
+        "duplicate-artifact",
+        "missing-artifact",
+        "traversal",
+        "absolute",
+        "alias",
+        "symlink",
+        "duplicate-member",
+        "download-failure",
+    ],
+)
+def test_artifact_transport_requires_official_digest_exact_run_and_safe_members(
+    tmp_path, monkeypatch, mutation
+):
+    stream = io.BytesIO()
+    member = {"traversal": "../outside", "absolute": "/outside", "alias": "./lifecycle.json"}.get(
+        mutation, "lifecycle.json"
+    )
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr(member, b'{"synthetic":true}')
+        if mutation == "duplicate-member":
+            with pytest.warns(UserWarning, match="Duplicate name"):
+                archive.writestr(member, b"duplicate")
+        if mutation == "symlink":
+            info = zipfile.ZipInfo("link")
+            info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            archive.writestr(info, b"outside")
+    raw = stream.getvalue()
+    artifact = {
+        "id": 789,
+        "name": "checkpoint-performance-123",
+        "expired": False,
+        "workflow_run": {"id": 123, "head_sha": SELECTION["authority"]},
+        "size_in_bytes": len(raw),
+        "digest": "sha256:" + hashlib.sha256(raw).hexdigest(),
+    }
+    metadata = {"total_count": 1, "artifacts": [artifact]}
+    if mutation == "digest":
+        artifact["digest"] = "sha256:" + "0" * 64
+    elif mutation == "bytes":
+        artifact["size_in_bytes"] += 1
+    elif mutation == "run":
+        artifact["workflow_run"]["id"] = 999
+    elif mutation == "authority":
+        artifact["workflow_run"]["head_sha"] = "c" * 40
+    elif mutation == "expired":
+        artifact["expired"] = True
+    elif mutation == "duplicate-artifact":
+        metadata = {"total_count": 2, "artifacts": [artifact, artifact]}
+    elif mutation == "missing-artifact":
+        metadata = {"total_count": 0, "artifacts": []}
+    monkeypatch.setattr(ci, "api", lambda *args: metadata)
+
+    def fetch(command, *, stdout, stderr, timeout, check):
+        assert command == ["gh", "api", "repos/nashspence/fishhat/actions/artifacts/789/zip"]
+        stdout.write(raw)
+        return SimpleNamespace(returncode=1 if mutation == "download-failure" else 0)
+
+    monkeypatch.setattr(ci.subprocess, "run", fetch)
+    output = tmp_path / "originals"
+    if mutation == "complete":
+        assert ci.download(output, SELECTION) == artifact
+        assert json.loads((output / "lifecycle.json").read_text()) == {"synthetic": True}
+        assert json.loads((output / "download.json").read_text())["artifact"] == artifact
+    else:
+        with pytest.raises(ValueError):
+            ci.download(output, SELECTION)
+        assert not (output / "lifecycle.json").exists()
+        assert not (tmp_path / "outside").exists()
 
 
 def test_workflow_separates_publication_authority_and_preserves_real_profile_selection():

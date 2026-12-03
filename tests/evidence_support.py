@@ -1,12 +1,14 @@
 """Synthetic receipt records for challenging the real consumers, not product proof."""
 
 import importlib
+import shutil
 from types import SimpleNamespace
 
 from scripts.check_evidence import (
     FORMAT,
     ROOT,
     conditions,
+    entrypoints,
     fingerprint,
     group_results,
     inventory,
@@ -16,6 +18,16 @@ from scripts.run_stats import RunStats
 from scripts.validation import CANONICAL, digest
 from scripts.validation import FORMAT as RECEIPT_FORMAT
 from scripts.validation_timeouts import current
+
+
+def copy_entrypoint_authorities(destination):
+    """Supply actual declared authorities in reduced accounting fixtures."""
+    for row in entrypoints(ROOT).values():
+        name = row["authority"].partition("#")[0]
+        target = destination / name
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
 
 
 def reviewed_groups(root=ROOT):

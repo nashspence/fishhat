@@ -219,7 +219,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "original shared verdict and provenance reconciliation; exact candidate check publication",
-      "work_sha256": "79fb67d20d511b96d4bad9c1fc7763e0fee414609f87c35658ed76cad20327fe"
+      "work_sha256": "04feb1bf35d62ba3fe7da3b0d25d52bf4e730307b37e21076f4d9e04bc0cbc75"
     },
     ".github/workflows/performance.yml:select": {
       "authority": "scripts/performance_ci.py",
@@ -20215,6 +20215,62 @@
     },
     {
       "node": "tests/test_performance_ci.py::test_a_prior_observation_cannot_be_retried_to_find_a_fast_pass",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[absolute]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[alias]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[authority]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[bytes]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[complete]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[digest]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[download-failure]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[duplicate-artifact]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[duplicate-member]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[expired]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[missing-artifact]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[run]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[symlink]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[traversal]",
       "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
     },
     {
