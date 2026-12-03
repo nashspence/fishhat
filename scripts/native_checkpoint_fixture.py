@@ -206,6 +206,8 @@ try:
  assert configuration['enrollment']==c['enrollment'] and configuration['boot_id']==c['boot_id'] and configuration['probe_sha256']==digest(prefix/'probe.py')
  assert configuration['library']==str(prefix/'packages/lib') and configuration['control']==str(control)
  authority_root=prefix/'authority';authority_root.mkdir(mode=0o700)
+ retained=prefix/'retained';retained.mkdir(mode=0o700)
+ assert directory_identity(retained)[0]==directory_identity(authority_root)[0]
  cases={name:pathlib.Path(value) for name,value in configuration['cases'].items()}
  assert set(cases)==set(c['cases']) and all(path==authority_root/name for name,path in cases.items())
  for path in cases.values():path.mkdir(mode=0o700)
@@ -270,7 +272,7 @@ try:
   try:
    before=snapshot(cases[case]);anchor=cases[case]/'anchor'
    if replace:
-    anchor.rename(control/(case+'-retained-anchor'));anchor.touch(mode=0o600,exist_ok=False)
+    anchor.rename(retained/(case+'-retained-anchor'));anchor.touch(mode=0o600,exist_ok=False)
    else:anchor.unlink()
    substituted=snapshot(cases[case]);refuse('inspect',case,case+'-new-holder-refused');send(entry,'publish');completed=reply(finish(entry),success=False)
    assert snapshot(cases[case])==substituted
@@ -309,7 +311,7 @@ try:
   elif case=='directory-mode':cases[case].chmod(0o750)
   elif case=='file-owner':os.chown(cases[case]/'current',c['peer_uid'],c['peer_gid'])
   elif case=='directory-owner':os.chown(cases[case],c['peer_uid'],c['peer_gid'])
-  elif case=='hardlink':os.link(cases[case]/'current',control/'retained-current-alias')
+  elif case=='hardlink':os.link(cases[case]/'current',retained/'retained-current-alias')
   elif case=='capability':os.setxattr(cases[case]/'current','security.capability',struct.pack('<IIIII',0x02000001,1<<10,0,0,0))
   else:(cases[case]/'.pending').write_bytes(b'retained unknown publication\n')
   refuse('inspect',case,'foreign-'+case)

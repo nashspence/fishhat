@@ -139,6 +139,39 @@ def test_guest_payloads_are_parsed_without_substituting_backend_calls():
     )
 
 
+def test_retained_custody_names_share_the_authority_filesystem():
+    tree = ast.parse(REMOTE)
+    bindings = {
+        target.id: node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+
+    def root(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return root(node.left)
+        assert isinstance(node, ast.Name)
+        if node.id in ("prefix", "observation_root"):
+            return node.id
+        return root(bindings[node.id])
+
+    assert root(bindings["authority_root"]) == root(bindings["retained"]) == "prefix"
+    assert root(bindings["control"]) == "observation_root"
+    operations = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in ("rename", "link")
+    ]
+    assert len(operations) == 2
+    for operation in operations:
+        assert root(operation.args[-1]) == "prefix"
+    # Inspect routing only; actual filesystem and custody outcomes require the guest.
+
+
 def test_closed_workload_preserves_roles_domains_and_controlled_fault_scope():
     rows = observation.selection(
         {"heads": ["a" * 64, "b" * 64], "admin_account": "admin", "peer_account": "peer"}

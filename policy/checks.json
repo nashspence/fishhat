@@ -15626,6 +15626,10 @@
       "purpose_sha256": "b1a6cc325434329138ca698e3e2638318ed26e5215a3ffafcfe2864a4fdf930a"
     },
     {
+      "node": "tests/test_native_owner_checkpoint.py::test_retained_custody_names_share_the_authority_filesystem",
+      "purpose_sha256": "b1a6cc325434329138ca698e3e2638318ed26e5215a3ffafcfe2864a4fdf930a"
+    },
+    {
       "node": "tests/test_native_owner_checkpoint.py::test_trace_reader_rejects_ambiguous_or_incomplete_custody[abbreviated-read]",
       "purpose_sha256": "b1a6cc325434329138ca698e3e2638318ed26e5215a3ffafcfe2864a4fdf930a"
     },
