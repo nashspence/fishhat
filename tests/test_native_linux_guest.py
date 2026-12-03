@@ -179,6 +179,33 @@ def fixture(tmp_path, monkeypatch):
     state["inputs"] = inputs
     state["temporary"] = tmp_path
     state["tools"] = tools
+
+    @contextmanager
+    def inert_observer(inputs, temporary, command, report, writer_absent):
+        path = temporary / "inert-observation.qcow2"
+        path.write_bytes(b"inert observation")
+        report.update(
+            status="failed", writer_absence_verified=False, temporary_resources_removed=False
+        )
+        disk = SimpleNamespace(
+            path=lambda _: path,
+            verify=lambda _: None,
+            serial="fhe-controlled",
+            mount="/run/fhe-controlled",
+        )
+        try:
+            yield disk
+        finally:
+            path.unlink()
+            report.update(
+                status="passed",
+                writer_absence_verified=True,
+                temporary_resources_removed=True,
+                directory=str(temporary / "absent-inert-observation-directory"),
+                image={"path": str(path)},
+            )
+
+    monkeypatch.setattr(guests, "observation_disk", inert_observer)
     return state
 
 
@@ -785,6 +812,14 @@ def controlled_owner_checkpoint(
     assert guest is fixture["guest"] and result is report["owner_checkpoint"]
     assert temporary == fixture["temporary"] and storage is report["storage"]
     assert storage_calls == ["storage"] and "reboot" in events
+    assert guest.observation is not None
+    arguments = fixture["launch"][0]
+    assert "virtio-blk-pci,drive=observer,serial=" + guest.observation.serial in arguments
+    assert (
+        "if=none,id=observer,file=" + str(guest.observation.path(guest.inputs)) + ",format=qcow2"
+        in arguments
+    )
+    assert set(guest.inputs.files) == {"base.img", "root.qcow2", "control.qcow2", "data.qcow2"}
     calls.append("checkpoint")
     result["controlled_observation"] = True
 

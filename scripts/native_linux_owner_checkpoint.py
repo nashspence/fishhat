@@ -17,6 +17,7 @@ from scripts import native_linux_owner_entrypoint as entrypoint
 from scripts import native_linux_owner_wheels as wheels
 from scripts.native_checkpoint_fixture import REMOTE
 from scripts.native_checkpoint_probe import PROGRAM
+from scripts.native_checkpoint_sink import checkpoint_sink
 from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import watchdog
@@ -140,6 +141,9 @@ def fixture_owner(enrollment: str) -> dict[str, str]:
 def fixture_context(guest: Guest) -> dict[str, Any]:
     require(guest.observed is not None, "guest-unverified")
     assert guest.observed is not None
+    require(getattr(guest, "observation", None) is not None, "observation-storage-missing")
+    assert guest.observation is not None
+    observation_root = PurePosixPath(guest.observation.mount) / "work"
     prefix = PurePosixPath("/var/lib/fishhat-checkpoint-fixture-" + guest.enrollment)
     journal = (
         PurePosixPath("/run/fhs-" + uuid.UUID(guest.enrollment).hex)
@@ -152,7 +156,9 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         "boot_id": guest.observed["boot_id"],
         "probe_sha256": hashlib.sha256(PROGRAM.encode()).hexdigest(),
         "library": str(prefix / "packages/lib"),
-        "control": str(prefix / "control"),
+        "control": str(observation_root / "control"),
+        "observation_root": str(observation_root),
+        "trace_root": str(observation_root / "traces"),
         "cases": {name: str(prefix / "authority" / name) for name in CASES},
         "journals": [str(journal / name) for name in ("original", "copy")],
         "local_journal": str(prefix / "same-domain-journal"),
@@ -256,7 +262,11 @@ def qualify_checkpoint(
         resources_destroyed_with_guest=False,
     )
     try:
-        with tempfile.TemporaryDirectory(prefix="fh-checkpoint-", dir=temporary) as directory:
+        report["observation_storage"] = {}
+        with (
+            checkpoint_sink(guest, storage["filesystems"], report["observation_storage"]) as sink,
+            tempfile.TemporaryDirectory(prefix="fh-checkpoint-", dir=temporary) as directory,
+        ):
             with progress("guest-owner-checkpoint-inputs"):
                 path, inputs = _prepare_inputs(guest, Path(directory))
             report["inputs"] = inputs
@@ -271,6 +281,7 @@ def qualify_checkpoint(
                 "peer_uid": identity["uid"],
                 "peer_gid": identity["gid"],
                 "storage": storage["filesystems"],
+                "observation_sink": sink,
                 "cases": list(CASES),
                 "heads": [
                     hashlib.sha256(("checkpoint-head-" + name).encode()).hexdigest()
@@ -329,6 +340,7 @@ def qualify_checkpoint(
             roots = [
                 str(PurePosixPath(inputs["context"]["journals"][0]).parent),
                 "/var/lib/fishhat-checkpoint-fixture-" + guest.enrollment,
+                inputs["context"]["observation_root"],
             ]
             cleanup = guest.guarded(
                 [
@@ -372,7 +384,7 @@ def qualify_checkpoint(
                 )
             except (KeyError, TypeError, ValueError, AttributeError, IndexError):
                 raise GuestBootError("owner-checkpoint-invalid-observation-shape") from None
-            report["status"] = "passed"
+        report["status"] = "passed"
     finally:
         report["qualification_statistics"] = metrics.finish()
         if not valid_stats(report["qualification_statistics"]):

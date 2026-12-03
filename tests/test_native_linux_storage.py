@@ -649,10 +649,24 @@ def cleanup_reports():
 
 @pytest.mark.parametrize(
     "missing",
-    ["none", "process", "guest-private", "disks", "base", "storage", "endpoint", "still-listening"],
+    [
+        "none",
+        "process",
+        "guest-private",
+        "disks",
+        "base",
+        "storage",
+        "endpoint",
+        "still-listening",
+        "observation-held",
+        "observation-present",
+        "observation-removed",
+        "observation-unidentified",
+        "observation-missing",
+    ],
 )
 def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint_observer(
-    monkeypatch, missing
+    monkeypatch, tmp_path, missing
 ):
     guest, inputs = cleanup_reports()
     cases = {
@@ -663,6 +677,20 @@ def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint
         "storage": (guest, "storage", None),
         "endpoint": (guest, "endpoint", None),
     }
+    if missing.startswith("observation-"):
+        guest["owner_checkpoint"] = {"resources_destroyed_with_guest": False}
+        if missing != "observation-missing":
+            path = tmp_path / "observation"
+            if missing == "observation-present":
+                path.mkdir(mode=0o700)
+            guest["observation_storage"] = {
+                "writer_absence_verified": missing != "observation-held",
+                "temporary_resources_removed": True,
+                "directory": str(path),
+                "image": {"path": str(path / "observer.qcow2")},
+            }
+            if missing == "observation-unidentified":
+                guest["observation_storage"].pop("image")
     if missing in cases:
         row, key, value = cases[missing]
         row[key] = value
@@ -675,7 +703,7 @@ def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint
             raise storage.GuestStorageError("cleanup-endpoint-still-available")
 
     monkeypatch.setattr(native, "endpoint_closed", observe)
-    if missing == "none":
+    if missing in {"none", "observation-removed"}:
         native.verify_guest_cleanup(guest, inputs)
         assert guest["storage"]["resources_destroyed_with_guest"] is True
         assert guest["endpoint"]["closed_after_cleanup"] is True
@@ -686,7 +714,7 @@ def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint
             not isinstance(guest["storage"], dict)
             or not guest["storage"]["resources_destroyed_with_guest"]
         )
-    assert len(calls) == int(missing in {"none", "still-listening"})
+    assert len(calls) == int(missing in {"none", "still-listening", "observation-removed"})
 
 
 @pytest.mark.parametrize(

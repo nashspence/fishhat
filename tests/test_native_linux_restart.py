@@ -389,7 +389,7 @@ def test_handle_rejects_expired_foreign_duplicate_and_concurrent_borrowing_befor
             ):
                 pytest.fail("concurrent borrowing admitted")
         child = owned.guest(f.guest.enrollment, {})
-        assert child.process is child.verify_process is child.observed is None
+        assert child.process is child.verify_process is child.observed is child.observation is None
         with pytest.raises(restart.GuestRestartError, match="already-borrowed"):
             owned.guest(f.guest.enrollment, {})
         assert not f.commands

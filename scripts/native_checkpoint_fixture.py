@@ -1,14 +1,14 @@
 """Guest observer data for installed checkpoint storage qualification."""
 
 REMOTE = r"""
-import base64,hashlib,importlib.util,io,json,os,pathlib,pwd,re,shutil,signal,stat,struct,subprocess,sys,tarfile,time,uuid,zipfile
+import base64,hashlib,importlib.util,io,json,os,pathlib,pwd,re,resource,shutil,signal,stat,struct,subprocess,sys,tarfile,time,uuid,zipfile
 c=json.loads(sys.argv[1]);clean={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8'}
 os.umask(0o077)
 result={'scope':c['scope'],'status':'failed','enrollment':c['enrollment'],'boot_id':c['boot_id'],
         'observer_pid':os.getpid(),'observer_uid':os.geteuid(),'input_sha256':c['input_sha256'],
         'bootstrap_sha256':c['bootstrap_sha256'],'primary_error':None,'cleanup_errors':[],
         'invocations':[],'owned_children':[],'cleanup':[],'native_product_qualified':False,'writer_authority_qualified':False}
-owned=[];children=[];stage='admission'
+owned=[];children=[];stage='admission';stats_started=time.monotonic();stats_self=resource.getrusage(resource.RUSAGE_SELF);stats_children=resource.getrusage(resource.RUSAGE_CHILDREN)
 prefix=pathlib.Path('/var/lib/fishhat-checkpoint-fixture-'+c['enrollment'])
 storage_root=pathlib.Path('/run/fhs-'+uuid.UUID(c['enrollment']).hex)
 control_mount=storage_root/'control';journal_root=control_mount/('checkpoint-'+uuid.UUID(c['enrollment']).hex)
@@ -57,6 +57,22 @@ def directory_identity(path):
 def control_snapshot():
  row=metadata(control_mount)
  return {'directory':{key:row[key] for key in ('device','inode','uid','gid','mode')},'canary':metadata(control_mount/'canary')}
+def sink_snapshot():
+ expected=c['observation_sink'];spec=expected['configuration'];state=expected['state'];root=pathlib.Path(spec['mount'])
+ observed={'directory':{key:metadata(root)[key] for key in ('device','inode','uid','gid','mode')},
+           'marker':{key:metadata(root/'.identity')[key] for key in ('device','inode','uid','gid','mode','links','bytes','sha256')},
+           'device':state['device'],'filesystem':'ext4','uuid':spec['token'],'mount_options':state['mount_options']}
+ device_argv=['/usr/bin/lsblk','--json','--bytes','--paths','--output','NAME,PATH,TYPE,SIZE,SERIAL,MAJ:MIN,RO,MOUNTPOINTS',state['device']['path']]
+ device_ran=subprocess.run(device_argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=clean,timeout=c['child_timeout']);assert device_ran.returncode==0 and device_ran.stderr==b''
+ devices=json.loads(device_ran.stdout)['blockdevices'];assert len(devices)==1;device=devices[0]
+ assert device['path']==state['device']['path'] and device['type']=='disk' and device['serial']==spec['serial'] and type(device['size']) is int and device['size']==spec['virtual_bytes'] and device['ro'] is False and not device.get('children') and device['mountpoints']==[str(root)]
+ assert device['maj:min']==str(state['device']['major'])+':'+str(state['device']['minor'])
+ assert observed==state and state['directory']['device'] not in {metadata(pathlib.Path('/'))['device'],*[v['directory']['device'] for key,v in c['storage'].items() if key in ('control','data')]}
+ argv=['/usr/bin/findmnt','--json','--mountpoint',str(root),'--output','SOURCE,TARGET,FSTYPE,OPTIONS,MAJ:MIN,UUID']
+ ran=subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=clean,timeout=c['child_timeout']);assert ran.returncode==0 and ran.stderr==b''
+ mount=json.loads(ran.stdout)['filesystems'];assert len(mount)==1;row=mount[0]
+ assert row['source']==state['device']['path'] and row['target']==str(root) and row['fstype']=='ext4' and row['uuid']==spec['token'] and row['maj:min']==str(state['device']['major'])+':'+str(state['device']['minor']) and set(row['options'].split(','))==set(state['mount_options'])
+ return {'state':observed,'device_original':{'arguments':device_argv,'stdout':device_ran.stdout.decode(),'stderr':device_ran.stderr.decode(),'returncode':device_ran.returncode},'mount_original':{'arguments':argv,'stdout':ran.stdout.decode(),'stderr':ran.stderr.decode(),'returncode':ran.returncode}}
 def proc(pid):
  path=pathlib.Path('/proc')/str(pid);first=(path/'stat').read_text();fields=first.rsplit(')',1)[1].split()
  status={line.split(':',1)[0]:line.split(':',1)[1].strip() for line in (path/'status').read_text().splitlines() if ':' in line}
@@ -140,11 +156,15 @@ try:
  assert pathlib.Path('/etc/fishhat-fixture-enrollment').read_text().strip()==c['enrollment']
  assert pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()==c['boot_id']
  assert metadata(control_mount)['device']==c['storage']['control']['directory']['device']
+ result['sink_before']=sink_snapshot()
  result['storage_before']=control_snapshot()
  assert result['storage_before']['directory']==c['storage']['control']['directory']
  for path,mode in ((prefix,0o755),(journal_root,0o700)):
   path.mkdir(mode=mode);path.chmod(mode);owned.append((path,directory_identity(path)))
- inputs=prefix/'inputs';inputs.mkdir(mode=0o700);traces=prefix/'traces';traces.mkdir(mode=0o700);control=prefix/'control';control.mkdir(mode=0o700)
+ observation_root=pathlib.Path(c['observation_sink']['configuration']['mount'])/'work'
+ observation_root.mkdir(mode=0o700);owned.append((observation_root,directory_identity(observation_root)))
+ assert observation_root==pathlib.Path(c['observation_sink']['configuration']['mount'])/'work'
+ inputs=prefix/'inputs';inputs.mkdir(mode=0o700);traces=observation_root/'traces';traces.mkdir(mode=0o700);control=observation_root/'control';control.mkdir(mode=0o700)
  payload=sys.stdin.buffer.read();assert len(payload)==c['input_bytes'] and hashlib.sha256(payload).hexdigest()==c['input_sha256']
  with zipfile.ZipFile(io.BytesIO(payload)) as archive:
   assert len(archive.namelist())==len(c['input_members']) and set(archive.namelist())==set(c['input_members'])
@@ -297,6 +317,7 @@ try:
  result['installed_after']={name:inventory(path) for name,path in installed.items()};assert result['installed_after']==result['installed_before']
  result['program_after']={name:metadata(prefix/name) for name in ('probe.py','context.json')};assert result['program_after']==result['program_before']
  result['storage_after']=control_snapshot();assert result['storage_after']==result['storage_before']
+ result['sink_after']=sink_snapshot();assert result['sink_after']==result['sink_before']
  result['status']='passed'
 except BaseException as error:result['primary_error']={'stage':stage,'type':type(error).__name__,'message':str(error)};failure(error)
 finally:
@@ -319,5 +340,14 @@ finally:
    shutil.rmtree(path);assert not path.exists();result['cleanup'].append({'path':str(path),'device':identity[0],'inode':identity[1],'removed':True})
   except BaseException as error:result['cleanup_errors'].append({'stage':'owned-namespace','type':type(error).__name__})
  if result['primary_error'] is not None or result['cleanup_errors']:result['status']='failed'
+usage=resource.getrusage(resource.RUSAGE_SELF);child_usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+result['statistics']={'scope':'guest-fixture-after-imports-through-child-and-namespace-cleanup-excludes-reply-serialization-and-host-qemu',
+ 'elapsed_seconds':time.monotonic()-stats_started,'cpu_user_seconds':usage.ru_utime+child_usage.ru_utime-stats_self.ru_utime-stats_children.ru_utime,
+ 'cpu_system_seconds':usage.ru_stime+child_usage.ru_stime-stats_self.ru_stime-stats_children.ru_stime,'observer_peak_rss_bytes':usage.ru_maxrss*1024,
+ 'largest_waited_child_peak_rss_bytes':child_usage.ru_maxrss*1024,
+ 'rss_scope':'separate-self-lifetime-and-largest-waited-child-lifetime-peaks-not-summed',
+ 'io_scope':'linux-self-and-waited-descendants-block-counters','input_blocks':usage.ru_inblock+child_usage.ru_inblock-stats_self.ru_inblock-stats_children.ru_inblock,
+ 'output_blocks':usage.ru_oublock+child_usage.ru_oublock-stats_self.ru_oublock-stats_children.ru_oublock,'block_bytes':512,
+ 'trace_bytes':sum(row['metadata']['bytes'] for entry in result['invocations'] for row in entry['trace_originals'])}
 json.dump(result,sys.stdout,sort_keys=True);sys.stdout.write('\n');sys.stdout.flush()
 """

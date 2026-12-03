@@ -401,6 +401,7 @@ def guest_fixture():
             "accounts": {"admin": {"uid": 1001, "gid": 1001}, "peer": {"uid": 1002, "gid": 1002}},
         },
         accounts=("admin", "peer"),
+        observation=SimpleNamespace(mount="/run/fhe-inert-observation"),
     )
 
 
@@ -457,6 +458,13 @@ def test_guarded_coordinator_retains_originals_cleanup_and_scoped_statistics(
     from contextlib import nullcontext
 
     guest = guest_fixture()
+    from contextlib import contextmanager
+
+    @contextmanager
+    def inert_sink(*args):
+        yield {"configuration": {"mount": guest.observation.mount}, "state": {}}
+
+    monkeypatch.setattr(native, "checkpoint_sink", inert_sink)
     context = native.fixture_context(guest)
     inputs = {
         "context": context,

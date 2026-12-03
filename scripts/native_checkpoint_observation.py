@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import os
 import posixpath
 import re
@@ -12,6 +13,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from scripts import native_linux_owner_entrypoint as execution
+from scripts.native_checkpoint_sink import verify_snapshot
 from scripts.native_linux_owner_checkpoint import CASES, SCOPE, require
 
 _HEX = r'"(?:\\x[0-9a-f]{2})*"'
@@ -667,7 +669,7 @@ def _modification_refusals(
 def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     _shape(
         value,
-        "scope status enrollment boot_id observer_pid observer_uid input_sha256 bootstrap_sha256 primary_error cleanup_errors invocations owned_children cleanup native_product_qualified writer_authority_qualified storage_before transfer observer_packages journals_before capture_domains installed_before program_before refusals initializations genesis_before genesis_after normal_publication competition aliases anchor_substitutions incomplete_genesis interruption lost_reply uncertainty journals_after installed_after program_after storage_after",
+        "scope status enrollment boot_id observer_pid observer_uid input_sha256 bootstrap_sha256 primary_error cleanup_errors invocations owned_children cleanup native_product_qualified writer_authority_qualified storage_before transfer observer_packages journals_before capture_domains installed_before program_before refusals initializations genesis_before genesis_after normal_publication competition aliases anchor_substitutions incomplete_genesis interruption lost_reply uncertainty journals_after installed_after program_after storage_after sink_before sink_after statistics",
         "observation-shape",
     )
     context = c["inputs"]["context"]
@@ -756,6 +758,109 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
         != domains["journal"]["mount"]["filesystems"][0]["uuid"],
         "filesystem-identity-reused",
     )
+    sink = c["observation_sink"]
+    verify_snapshot(sink["state"], sink["configuration"], sink["excluded_devices"])
+    require(
+        context["observation_root"] == sink["configuration"]["mount"] + "/work"
+        and context["trace_root"] == context["observation_root"] + "/traces"
+        and context["control"] == context["observation_root"] + "/control",
+        "observation-path-changed",
+    )
+    require(
+        value["sink_before"] == value["sink_after"]
+        and value["sink_before"]["state"] == sink["state"],
+        "observation-storage-changed",
+    )
+    device_original = value["sink_before"]["device_original"]
+    device = sink["state"]["device"]
+    require(
+        device_original["arguments"]
+        == [
+            "/usr/bin/lsblk",
+            "--json",
+            "--bytes",
+            "--paths",
+            "--output",
+            "NAME,PATH,TYPE,SIZE,SERIAL,MAJ:MIN,RO,MOUNTPOINTS",
+            device["path"],
+        ]
+        and device_original["returncode"] == 0
+        and device_original["stderr"] == "",
+        "observation-device-original-changed",
+    )
+    devices = json.loads(device_original["stdout"])["blockdevices"]
+    require(
+        len(devices) == 1
+        and devices[0]["path"] == device["path"]
+        and devices[0]["type"] == "disk"
+        and devices[0]["serial"] == device["serial"]
+        and devices[0]["size"] == device["bytes"]
+        and devices[0]["ro"] is False
+        and not devices[0].get("children")
+        and devices[0]["mountpoints"] == [sink["configuration"]["mount"]]
+        and devices[0]["maj:min"] == str(device["major"]) + ":" + str(device["minor"]),
+        "observation-device-original-changed",
+    )
+    mount_original = value["sink_before"]["mount_original"]
+    require(
+        mount_original["arguments"]
+        == [
+            "/usr/bin/findmnt",
+            "--json",
+            "--mountpoint",
+            sink["configuration"]["mount"],
+            "--output",
+            "SOURCE,TARGET,FSTYPE,OPTIONS,MAJ:MIN,UUID",
+        ]
+        and mount_original["returncode"] == 0
+        and mount_original["stderr"] == "",
+        "observation-mount-original-changed",
+    )
+    mounts = json.loads(mount_original["stdout"])["filesystems"]
+    require(
+        len(mounts) == 1
+        and mounts[0]["source"] == sink["state"]["device"]["path"]
+        and mounts[0]["target"] == sink["configuration"]["mount"]
+        and mounts[0]["fstype"] == "ext4"
+        and mounts[0]["uuid"] == sink["configuration"]["token"]
+        and mounts[0]["maj:min"]
+        == str(sink["state"]["device"]["major"]) + ":" + str(sink["state"]["device"]["minor"])
+        and set(mounts[0]["options"].split(",")) == set(sink["state"]["mount_options"]),
+        "observation-mount-device-changed",
+    )
+    stats = value["statistics"]
+    require(
+        stats["scope"]
+        == "guest-fixture-after-imports-through-child-and-namespace-cleanup-excludes-reply-serialization-and-host-qemu"
+        and stats["rss_scope"]
+        == "separate-self-lifetime-and-largest-waited-child-lifetime-peaks-not-summed"
+        and stats["io_scope"] == "linux-self-and-waited-descendants-block-counters"
+        and stats["block_bytes"] == 512
+        and all(
+            type(stats[key]) in (int, float) and math.isfinite(stats[key]) and stats[key] >= 0
+            for key in ("elapsed_seconds", "cpu_user_seconds", "cpu_system_seconds")
+        )
+        and all(
+            type(stats[key]) is int and stats[key] >= 0
+            for key in (
+                "observer_peak_rss_bytes",
+                "largest_waited_child_peak_rss_bytes",
+                "input_blocks",
+                "output_blocks",
+                "trace_bytes",
+            )
+        ),
+        "observation-statistics-invalid",
+    )
+    require(
+        stats["trace_bytes"]
+        == sum(
+            row["metadata"]["bytes"]
+            for entry in value["invocations"]
+            for row in entry["trace_originals"]
+        ),
+        "trace-byte-statistics-changed",
+    )
     initial = {row["case"]: row for row in value["initializations"]}
     require(
         len(initial) == len(value["initializations"])
@@ -822,7 +927,7 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
             "-e",
             c["trace_filter"],
             "-o",
-            context_prefix + "/traces/" + label,
+            context["trace_root"] + "/" + label,
             "-u",
             wanted["role"],
             "-E",
@@ -1160,9 +1265,10 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     expected_paths = {
         str(PurePosixPath(context["journals"][0]).parent),
         "/var/lib/fishhat-checkpoint-fixture-" + c["enrollment"],
+        context["observation_root"],
     }
     require(
-        len(value["cleanup"]) == 2
+        len(value["cleanup"]) == 3
         and {row["path"] for row in value["cleanup"]} == expected_paths
         and all(
             row["removed"] is True and type(row["inode"]) is int and row["inode"] > 0
