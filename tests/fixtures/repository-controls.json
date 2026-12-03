@@ -133,6 +133,10 @@
             "do_not_enforce_on_create": false,
             "required_status_checks": [
               {
+                "context": "Contractual checkpoint performance",
+                "integration_id": 15368
+              },
+              {
                 "context": "Contracts and unit tests (Python 3.11)",
                 "integration_id": 15368
               },
