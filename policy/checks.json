@@ -10534,6 +10534,46 @@
       "purpose_sha256": "21589d185af6826acfd29863dda54cb394b9bfa24b1e0f4555ca21dc6c21972c"
     },
     {
+      "node": "tests/test_native_host_services.py::test_all_four_services_change_and_canary_keeps_original_state",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_canonical_service_material_is_complete_and_byte_pinned",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_health_reports_loaded_original_until_an_explicit_reload",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_invalid_fixture_command_cannot_load_changed_material[empty]",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_invalid_fixture_command_cannot_load_changed_material[restart]",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_invalid_fixture_command_cannot_load_changed_material[trailing]",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_invalid_fixture_command_cannot_load_changed_material[unknown]",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_invalid_fixture_command_cannot_load_changed_material[unterminated]",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_units_select_the_pinned_program_exact_config_and_private_socket",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
+      "node": "tests/test_native_host_services.py::test_unreadable_reload_does_not_manufacture_a_new_loaded_state",
+      "purpose_sha256": "83219fe526247adadb9b52f59f9211619a8263f01b6a1d338ce139a30486b04b"
+    },
+    {
       "node": "tests/test_native_install_inputs.py::test_fixture_refuses_incomplete_or_inconsistent_observations_and_retains_original[allowed-write]",
       "purpose_sha256": "ac4b4c33125439e4cf40afebb592121ab97f337a6e936a281d299d3fdf37b747"
     },

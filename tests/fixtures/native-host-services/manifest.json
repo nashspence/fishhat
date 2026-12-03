@@ -1,0 +1,159 @@
+{
+  "format": "fishhat-native-service-fixture/v1",
+  "interpreter": {
+    "path": "/opt/fishhat-qualification/python/bin/python3.12",
+    "version": "3.12.16"
+  },
+  "program": {
+    "material": "service_probe.py",
+    "destination": "/opt/fishhat-qualification/service-probe.py",
+    "bytes": 3113,
+    "sha256": "cd41880ca5e811633b899ecbcdd7e1312e2e475c85a42426167ad092a3364fcb",
+    "mode": 493
+  },
+  "managed": [
+    {
+      "unit": "fhq-fixture-01.service",
+      "unit_file": {
+        "material": "units/fhq-fixture-01.service",
+        "destination": "/etc/systemd/system/fhq-fixture-01.service",
+        "bytes": 683,
+        "sha256": "7dc21ae9eada77b31d7d41bdd0a5e4dc459008450345a8015d989a0109e62a20",
+        "mode": 420
+      },
+      "socket": "/run/fishhat-qualification-service-01/health.sock",
+      "config": "/etc/fishhat-qualification/managed-01.conf",
+      "config_before_sha256": "de1432e1bd560244a0a917a6dd019192849a10ecc25948712cb9400d0b4cde75",
+      "config_after_sha256": "b1cf507abe54a0cefc72262535b6eb2baad87f48431aea5c4c4a557fff933cc1",
+      "before": {
+        "enabled": false,
+        "activity": "stopped",
+        "loads": 0
+      },
+      "after": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "transition": "ensure",
+      "notification": null,
+      "process_continuity": "new"
+    },
+    {
+      "unit": "fhq-fixture-02.service",
+      "unit_file": {
+        "material": "units/fhq-fixture-02.service",
+        "destination": "/etc/systemd/system/fhq-fixture-02.service",
+        "bytes": 683,
+        "sha256": "f75c3dd01ee08b1b54c139436d22a721ce85f539f9fb4e0df9e785d315974de4",
+        "mode": 420
+      },
+      "socket": "/run/fishhat-qualification-service-02/health.sock",
+      "config": "/etc/fishhat-qualification/managed-02.conf",
+      "config_before_sha256": "3c50e72ba82912af595396aac751da1a9fc31c7a86ab000650ddbc02a83d6389",
+      "config_after_sha256": "5a76a909bdbd8eba4d6c4428585c7b53dcb41e7290f4691afd6d98652ee30155",
+      "before": {
+        "enabled": false,
+        "activity": "stopped",
+        "loads": 0
+      },
+      "after": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "transition": "ensure",
+      "notification": null,
+      "process_continuity": "new"
+    },
+    {
+      "unit": "fhq-fixture-03.service",
+      "unit_file": {
+        "material": "units/fhq-fixture-03.service",
+        "destination": "/etc/systemd/system/fhq-fixture-03.service",
+        "bytes": 683,
+        "sha256": "8318f19ddb08af448d13396ae73804d4aace2f6562dff2d38e47d9846bc0d299",
+        "mode": 420
+      },
+      "socket": "/run/fishhat-qualification-service-03/health.sock",
+      "config": "/etc/fishhat-qualification/managed-03.conf",
+      "config_before_sha256": "6eac8d58e70d577fff5330b383b2a094d2920c3979d1fb73f3cfffb3c0a10bb1",
+      "config_after_sha256": "7e0a94a922fb9da38667707c0e9df99d482f2319e848b544e6601275ab6acb1d",
+      "before": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "after": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 2
+      },
+      "transition": "reload",
+      "notification": {
+        "service": "service-03",
+        "action": "reload"
+      },
+      "process_continuity": "same"
+    },
+    {
+      "unit": "fhq-fixture-04.service",
+      "unit_file": {
+        "material": "units/fhq-fixture-04.service",
+        "destination": "/etc/systemd/system/fhq-fixture-04.service",
+        "bytes": 683,
+        "sha256": "cddad0629c6258c5cc3269498d30691a95f33d7b6daa4f0d0eb63d963a43a2d0",
+        "mode": 420
+      },
+      "socket": "/run/fishhat-qualification-service-04/health.sock",
+      "config": "/etc/fishhat-qualification/managed-04.conf",
+      "config_before_sha256": "59b513b6b4da881648ea866fa806c8ded19e0336c8a4040ec0347e7089dd751c",
+      "config_after_sha256": "18c700721542cf383762305f463168a3e0732d80b25ec0eb0d83fe09b32d12ac",
+      "before": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "after": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 2
+      },
+      "transition": "reload",
+      "notification": {
+        "service": "service-04",
+        "action": "reload"
+      },
+      "process_continuity": "same"
+    }
+  ],
+  "unmanaged": [
+    {
+      "unit": "fhq-fixture-99.service",
+      "unit_file": {
+        "material": "units/fhq-fixture-99.service",
+        "destination": "/etc/systemd/system/fhq-fixture-99.service",
+        "bytes": 682,
+        "sha256": "5d9516cb8b4cddb36a85d24eb88ec634097dd0acbf34cc0664d237db171e4561",
+        "mode": 420
+      },
+      "socket": "/run/fishhat-qualification-service-99/health.sock",
+      "config": "/etc/fishhat-qualification/unmanaged.conf",
+      "config_before_sha256": "ced0ff42aea4cd5dae380ed676ccc1cb57ab790cca2856210af3a551159a0769",
+      "config_after_sha256": "ced0ff42aea4cd5dae380ed676ccc1cb57ab790cca2856210af3a551159a0769",
+      "before": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "after": {
+        "enabled": false,
+        "activity": "running",
+        "loads": 1
+      },
+      "transition": "ensure",
+      "notification": null,
+      "process_continuity": "same"
+    }
+  ]
+}

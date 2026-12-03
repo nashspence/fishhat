@@ -1,0 +1,20 @@
+[Unit]
+Description=Fishhat synthetic service fixture 01
+
+[Service]
+Type=simple
+User=root
+Group=root
+RuntimeDirectory=fishhat-qualification-service-01
+RuntimeDirectoryMode=0700
+ExecStart=/opt/fishhat-qualification/python/bin/python3.12 /opt/fishhat-qualification/service-probe.py serve /etc/fishhat-qualification/managed-01.conf /run/fishhat-qualification-service-01/health.sock
+ExecReload=/opt/fishhat-qualification/python/bin/python3.12 /opt/fishhat-qualification/service-probe.py reload /run/fishhat-qualification-service-01/health.sock
+Restart=no
+KillMode=control-group
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
