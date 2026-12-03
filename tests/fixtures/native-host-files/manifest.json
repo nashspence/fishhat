@@ -1,0 +1,145 @@
+{
+  "format": "fishhat-native-file-fixture/v1",
+  "managed": [
+    {
+      "destination": "/etc/fishhat-qualification/managed-01.conf",
+      "before": {
+        "material": "before/managed-01.conf",
+        "bytes": 8192,
+        "sha256": "de1432e1bd560244a0a917a6dd019192849a10ecc25948712cb9400d0b4cde75",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-01.conf",
+        "bytes": 8192,
+        "sha256": "b1cf507abe54a0cefc72262535b6eb2baad87f48431aea5c4c4a557fff933cc1",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-02.conf",
+      "before": {
+        "material": "before/managed-02.conf",
+        "bytes": 8192,
+        "sha256": "3c50e72ba82912af595396aac751da1a9fc31c7a86ab000650ddbc02a83d6389",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-02.conf",
+        "bytes": 8192,
+        "sha256": "5a76a909bdbd8eba4d6c4428585c7b53dcb41e7290f4691afd6d98652ee30155",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-03.conf",
+      "before": {
+        "material": "before/managed-03.conf",
+        "bytes": 8192,
+        "sha256": "6eac8d58e70d577fff5330b383b2a094d2920c3979d1fb73f3cfffb3c0a10bb1",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-03.conf",
+        "bytes": 8192,
+        "sha256": "7e0a94a922fb9da38667707c0e9df99d482f2319e848b544e6601275ab6acb1d",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-04.conf",
+      "before": {
+        "material": "before/managed-04.conf",
+        "bytes": 8192,
+        "sha256": "59b513b6b4da881648ea866fa806c8ded19e0336c8a4040ec0347e7089dd751c",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-04.conf",
+        "bytes": 8192,
+        "sha256": "18c700721542cf383762305f463168a3e0732d80b25ec0eb0d83fe09b32d12ac",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-05.conf",
+      "before": {
+        "material": "before/managed-05.conf",
+        "bytes": 8192,
+        "sha256": "5ee2fca00b68d31412e7ae6b23cd858da5cdc72fbdfab1d0aeee2c5514e5a3d4",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-05.conf",
+        "bytes": 8192,
+        "sha256": "ac1a31aceaaf83e419c31eb976ff70f8419c7ba95229b80a6d496523048bdb06",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-06.conf",
+      "before": {
+        "material": "before/managed-06.conf",
+        "bytes": 8192,
+        "sha256": "ab32bf8f737114dccc7d67fe76573a1368cc0089afd91a3d5156efe5d8356bfb",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-06.conf",
+        "bytes": 8192,
+        "sha256": "5309a6eaf0f671c3f1b1cfe234b4def5b57cd176e7489ddcf17f8c06b72450c0",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-07.conf",
+      "before": {
+        "material": "before/managed-07.conf",
+        "bytes": 8192,
+        "sha256": "bb71bc5e9b23e6a349121d7b26917b03dbc1e5b8fd8a332775c957d4f4d73219",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-07.conf",
+        "bytes": 8192,
+        "sha256": "cceba902c5fae1a8e7af9c54c9e8d6abe072ffc0e02c475814c9075430995917",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/managed-08.conf",
+      "before": {
+        "material": "before/managed-08.conf",
+        "bytes": 8192,
+        "sha256": "9c492c1b661ba5f792d38a64e477751500e1ef061adcca585b9209df4fe5fcc5",
+        "mode": 384
+      },
+      "after": {
+        "material": "after/managed-08.conf",
+        "bytes": 8192,
+        "sha256": "23a1b0e3559ae4fd73575f4a35cf9339cd09e25cdaac2a2f5557c753c28a6e54",
+        "mode": 416
+      }
+    }
+  ],
+  "unmanaged": [
+    {
+      "destination": "/etc/fishhat-qualification/unmanaged.conf",
+      "before": {
+        "material": "unmanaged/unmanaged.conf",
+        "bytes": 74,
+        "sha256": "ced0ff42aea4cd5dae380ed676ccc1cb57ab790cca2856210af3a551159a0769",
+        "mode": 416
+      }
+    },
+    {
+      "destination": "/etc/fishhat-qualification/untouched/nested.conf",
+      "before": {
+        "material": "unmanaged/untouched/nested.conf",
+        "bytes": 68,
+        "sha256": "e145147b91c9c9a54f46593d8a6ccc9087ff67cbe7ef454aa61c784012ff0ed8",
+        "mode": 416
+      }
+    }
+  ]
+}
