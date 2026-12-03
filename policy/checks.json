@@ -4618,6 +4618,290 @@
       "purpose_sha256": "56e43a05eb2655a91867e0407df6585b0fbb77f9501f31c7b64a0e3c7e555026"
     },
     {
+      "node": "tests/test_checkpoint_inspection.py::test_active_request_keeps_handles_owned_until_it_returns",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_changed_socket_is_retained_while_owned_handles_close",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_closed_request_checks_every_fragment[sizes0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_closed_request_checks_every_fragment[sizes1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_closed_request_checks_every_fragment[sizes2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_endpoint_path_work_is_linear_and_descriptor_is_owned",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_connection_peer_is_checked_before_consuming_input[peer0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_connection_peer_is_checked_before_consuming_input[peer1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_connection_peer_is_checked_before_consuming_input[peer2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_endpoint_change_cannot_disclose_a_record[2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_endpoint_change_cannot_disclose_a_record[3]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_incomplete_extra_or_caller_selected_request_is_rejected[caller-json]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_incomplete_extra_or_caller_selected_request_is_rejected[changed-token]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_incomplete_extra_or_caller_selected_request_is_rejected[empty]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_incomplete_extra_or_caller_selected_request_is_rejected[extra-byte]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_incomplete_extra_or_caller_selected_request_is_rejected[unterminated]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_inherited_handle_never_accepts_a_request_or_releases_parent_custody",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[boolean-timeout]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[boolean-uid]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[infinite-timeout]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[nan-timeout]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[negative-gid]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[root-group]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[root-role]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[uid-abi]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_invalid_installed_contact_policy_cannot_open_storage[zero-timeout]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_missing_commissioned_checkpoint_is_never_initialized_or_bound",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_missing_kernel_message_support_is_refused_before_input",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_only_authenticated_complete_request_reads_and_returns_whole_record",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[bad-length]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[duplicate-credential]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[rights-first]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[rights-last]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[truncated]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-3]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-4]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-5]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-6]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[different-process-7]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-3]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-4]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-5]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-6]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-gid-7]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-3]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-4]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-5]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-6]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[foreign-uid-7]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-0]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-3]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-4]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-5]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-6]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_transfer_or_missing_fragment_provenance_never_authorizes[missing-7]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_truncation_and_foreign_message_flags_are_rejected[1]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_truncation_and_foreign_message_flags_are_rejected[32]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_truncation_and_foreign_message_flags_are_rejected[8]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_unauthorized_request_cannot_reach_checkpoint_or_response",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_unavailable_checkpoint_or_lost_reply_preserves_state_and_closes_connection",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
       "node": "tests/test_checkpoint_performance.py::test_binding_refuses_unqualified_or_wrong_prepared_resource",
       "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
     },
