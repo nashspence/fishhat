@@ -162,6 +162,10 @@ def _prepare_inputs(
             "install.py": bootstrap,
             "context.json": context_raw,
             "client.py": CLIENT.encode(),
+            "scripts/__init__.py": b"",
+            "scripts/validation_timeouts.py": Path(__file__)
+            .with_name("validation_timeouts.py")
+            .read_bytes(),
         }
     )
     runtime = base / "runtime.tar.gz"

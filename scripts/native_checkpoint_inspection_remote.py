@@ -22,7 +22,10 @@ import tarfile
 import time
 import zipfile
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from scripts.validation_timeouts import Deadline
 
 
 class Observer:
@@ -224,11 +227,11 @@ class Observer:
     def message(self, entry: dict[str, Any]) -> dict[str, Any]:
         child = entry["process"]
         assert child.stdout is not None
-        deadline = time.monotonic() + self.c["child_timeout"]
+        deadline = Deadline(time.monotonic() + self.c["child_timeout"])
         with selectors.DefaultSelector() as selector:
             selector.register(child.stdout, selectors.EVENT_READ)
             while b"\n" not in entry["buffer"]:
-                remaining = deadline - time.monotonic()
+                remaining = deadline.remaining()
                 assert remaining > 0 and selector.select(remaining)
                 block = os.read(child.stdout.fileno(), 65536)
                 assert block, "actor closed before complete observation"
@@ -284,7 +287,8 @@ class Observer:
 
     def finish(self, entry: dict[str, Any], *, killed: bool = False) -> dict[str, Any]:
         child = entry["process"]
-        output, error = child.communicate(timeout=self.c["child_timeout"])
+        deadline = Deadline(time.monotonic() + self.c["child_timeout"])
+        output, error = child.communicate(timeout=deadline.remaining())
         entry["stdout"].extend(output)
         remaining = bytes(entry["buffer"]) + output
         assert not remaining, "unconsumed actor output"
@@ -301,9 +305,10 @@ class Observer:
         trace_paths = list(self.traces.glob(entry["label"] + ".*")) if entry["traced"] else []
         for path in trace_paths:
             pid = int(path.name.rsplit(".", 1)[1])
-            deadline = time.monotonic() + self.c["child_timeout"]
+            deadline = Deadline(time.monotonic() + self.c["child_timeout"])
             while Path("/proc", str(pid)).exists():
-                assert time.monotonic() < deadline
+                if not deadline.remaining():
+                    raise TimeoutError("trace process absence unconfirmed")
                 time.sleep(0.02)
             trace_rows.append(
                 {
@@ -449,6 +454,7 @@ class Observer:
         )
 
     def admit_inputs(self) -> None:
+        global Deadline
         assert os.geteuid() == os.getegid() == 0
         assert Path("/etc/fishhat-fixture-enrollment").read_text().strip() == self.c["enrollment"]
         assert Path("/proc/sys/kernel/random/boot_id").read_text().strip() == self.c["boot_id"]
@@ -503,6 +509,21 @@ class Observer:
                     stream.flush()
                     os.fsync(stream.fileno())
         del payload
+        # The observer's validation helper is part of the authenticated inputs;
+        # product processes have separate isolated imports and never receive it.
+        helper = self.inputs / "scripts/validation_timeouts.py"
+        self.result["watchdog_helper_before"] = self.metadata(helper)
+        sys.path.insert(0, str(self.inputs))
+        from scripts.validation_timeouts import Deadline
+
+        helper_origin = sys.modules["scripts.validation_timeouts"].__file__
+        assert isinstance(helper_origin, str) and Path(helper_origin) == helper
+
+    def package_command(self, argv: list[str]) -> subprocess.CompletedProcess[bytes]:
+        deadline = Deadline(time.monotonic() + self.c["child_timeout"])
+        return subprocess.run(
+            argv, env=self.clean, capture_output=True, check=True, timeout=deadline.remaining()
+        )
 
     def install_material(self) -> None:
         self.stage = "installed-custody"
@@ -538,13 +559,7 @@ class Observer:
             assert path.stat().st_size == pin["bytes"] and self.digest(path) == pin["sha256"]
             fields = {}
             for field in ("Package", "Version", "Architecture"):
-                ran = subprocess.run(
-                    ["/usr/bin/dpkg-deb", "--field", str(path), field],
-                    env=self.clean,
-                    capture_output=True,
-                    check=True,
-                    timeout=self.c["child_timeout"],
-                )
+                ran = self.package_command(["/usr/bin/dpkg-deb", "--field", str(path), field])
                 assert ran.stderr == b""
                 fields[field] = ran.stdout.decode().strip()
             assert fields == {
@@ -552,13 +567,7 @@ class Observer:
                 "Version": pin["version"],
                 "Architecture": pin["architecture"],
             }
-            ran = subprocess.run(
-                ["/usr/bin/dpkg-deb", "--fsys-tarfile", str(path)],
-                env=self.clean,
-                capture_output=True,
-                check=True,
-                timeout=self.c["child_timeout"],
-            )
+            ran = self.package_command(["/usr/bin/dpkg-deb", "--fsys-tarfile", str(path)])
             assert ran.stderr == b""
             with tarfile.open(fileobj=io.BytesIO(ran.stdout), mode="r:") as archive:
                 archive.extractall(self.observer, filter="data")
@@ -859,13 +868,30 @@ class Observer:
         assert connected["stage"] == "connected"
         self.send(actor, "inspect")
         trace = self.traces / (actor["label"] + "." + str(actor["pid"]))
-        deadline = time.monotonic() + self.c["child_timeout"]
-        while True:
-            observed = trace.read_text()
-            if "recvmsg(" in observed and "\\x69\\x6e\\x73\\x70" in observed:
-                break
-            assert time.monotonic() < deadline
-            time.sleep(0.01)
+        deadline = Deadline(time.monotonic() + self.c["child_timeout"])
+        captured = []
+        partial = []
+        with trace.open() as stream:
+            while True:
+                if not deadline.remaining():
+                    raise TimeoutError("partial inspection request unobserved")
+                block = stream.readline()
+                if not block:
+                    time.sleep(0.01)
+                    continue
+                captured.append(block)
+                partial.append(block)
+                if not block.endswith("\n"):
+                    continue
+                line = "".join(partial)
+                partial.clear()
+                if (
+                    line.startswith("recvmsg(")
+                    and 'iov_base="\\x69\\x6e\\x73\\x70"' in line
+                    and line.rstrip().endswith("= 4")
+                ):
+                    break
+        observed = "".join(captured)
         os.killpg(actor["process"].pid, signal.SIGKILL)
         self.finish(actor, killed=True)
         self.send(entry, "send")
@@ -962,6 +988,10 @@ class Observer:
         }
         assert self.result["installed_before"] == self.result["installed_after"]
         assert self.result["programs_before"] == self.result["programs_after"]
+        self.result["watchdog_helper_after"] = self.metadata(
+            self.inputs / "scripts/validation_timeouts.py"
+        )
+        assert self.result["watchdog_helper_before"] == self.result["watchdog_helper_after"]
         self.result["status"] = "observed"
 
     def cleanup(self) -> None:

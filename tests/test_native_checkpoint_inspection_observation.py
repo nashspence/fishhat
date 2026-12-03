@@ -326,6 +326,11 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
             assert hashlib.sha256(raw).hexdigest() == inputs["input_members"][name]
         for name, raw in payloads.items():
             assert archive.read(name) == raw
+        assert archive.read("scripts/__init__.py") == b""
+        assert (
+            archive.read("scripts/validation_timeouts.py")
+            == Path("scripts/validation_timeouts.py").read_bytes()
+        )
         context = json.loads(archive.read("context.json"))
         assert context == native.fixture_context(subject) == inputs["context"]
         assert set(inputs["programs"]) == set(context["contexts"]) | {"genesis"}
@@ -382,3 +387,27 @@ def test_descriptor_transfer_reader_uses_complete_kernel_originals_without_openi
             reader.transfer_original(
                 row, {"tracer_or_process_pid": 123}, {"peer_uid": 45001, "peer_gid": 45001}
             )
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["none", "unrelated-file-read", "pending-receive", "sender", "payload", "completed-request"],
+)
+def test_interruption_snapshot_requires_actual_complete_partial_receive(change):
+    rows = credential_trace(payload=b"insp", eof=False)
+    if change == "unrelated-file-read":
+        rows[1] = f"read(4, {quoted(b'insp')}, 4) = 4"
+    elif change == "pending-receive":
+        rows[1] = "recvmsg(8, "
+    elif change == "sender":
+        rows = credential_trace(payload=b"insp", uid=45002, eof=False)
+    elif change == "payload":
+        rows = credential_trace(payload=b"other", eof=False)
+    elif change == "completed-request":
+        rows = credential_trace()
+    raw = "\n".join(rows) + "\n"
+    if change == "none":
+        reader.partial_request(raw, (123, 45001, 45001))
+    else:
+        with pytest.raises(GuestBootError):
+            reader.partial_request(raw, (123, 45001, 45001))

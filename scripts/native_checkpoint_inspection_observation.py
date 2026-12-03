@@ -588,6 +588,24 @@ def transfer_original(row: dict[str, Any], source: dict[str, Any], c: dict[str, 
     )
 
 
+def partial_request(raw: str, peer: tuple[int, int, int]) -> None:
+    lines = raw.splitlines()
+    require(bool(lines), "partial-contact-empty")
+    line = lines[-1]
+    require(
+        line.startswith("recvmsg(") and line.rstrip().endswith("= 4"),
+        "partial-contact-not-completed-receive",
+    )
+    data = re.search(r'iov_base=("(?:\\x[0-9a-f]{2})*")', line)
+    credentials = re.findall(r"pid=([0-9]+), uid=([0-9]+), gid=([0-9]+)", line)
+    require(data is not None and len(credentials) == 1, "partial-contact-provenance")
+    assert data is not None
+    require(
+        checkpoint._bytes(data[1]) == b"insp" and tuple(map(int, credentials[0])) == peer,
+        "partial-contact-bytes-or-sender",
+    )
+
+
 def custody_cases(
     rows: dict[str, Any], actors_by_name: dict[str, Any], traces: dict[str, Any], c: dict[str, Any]
 ) -> None:
@@ -639,6 +657,11 @@ def custody_cases(
         )
     row = rows["interrupted-contact"]
     actor = actors_by_name[row["server_actor"]]
+    partial_client = actors_by_name[row["client_actor"]]
+    partial_request(
+        row["partial_trace"],
+        (partial_client["tracer_or_process_pid"], partial_client["uid"], partial_client["gid"]),
+    )
     require(
         actor["returncode"] == -9 and row["stale_before"] == row["stale_after"],
         "interruption-not-observed",
@@ -675,6 +698,24 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     for key in ("input_sha256", "bootstrap_sha256"):
         require(value[key] == c[key] == c["inputs"][key], "input-identity")
     installed(value, c["inputs"])
+    helper = Path(__file__).with_name("validation_timeouts.py").read_bytes()
+    helper_digest = hashlib.sha256(helper).hexdigest()
+    require(
+        c["inputs"]["input_members"]["scripts/validation_timeouts.py"] == helper_digest,
+        "watchdog-helper-source",
+    )
+    require(
+        value["watchdog_helper_before"] == value["watchdog_helper_after"], "watchdog-helper-custody"
+    )
+    entrypoint._file_metadata(
+        value["watchdog_helper_before"],
+        {
+            "kind": "regular",
+            "mode": 0o600,
+            "bytes": len(helper),
+            "sha256": helper_digest,
+        },
+    )
     for role in ("authority", "journal"):
         snapshot(value[role + "_before"])
         require(value[role + "_before"] == value[role + "_after"], "authoritative-state-changed")

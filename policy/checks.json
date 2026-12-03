@@ -10614,6 +10614,30 @@
       "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
     },
     {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[completed-request]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[none]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[payload]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[pending-receive]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[sender]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_interruption_snapshot_requires_actual_complete_partial_receive[unrelated-file-read]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
       "node": "tests/test_native_checkpoint_inspection_observation.py::test_missing_prerequisite_refuses_before_any_native_tool[checkpoint]",
       "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
     },
