@@ -110,7 +110,6 @@ jobs:
       CHECK_SCOPE: shared admitted real checkpoint timing only; no complete owner or physical-persistence qualification
       CHECK_AUTHORITY: .all/performance/bindings.json
       PERFORMANCE_SELECTION: ${{ needs.select.outputs.selection }}
-      CONTROL: ${{ runner.temp }}/fishhat-performance
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -136,6 +135,8 @@ jobs:
         with:
           version: '0.11.24'
           enable-cache: false
+      - name: Select owned evidence workspace
+        run: echo "CONTROL=$RUNNER_TEMP/fishhat-performance" >> "$GITHUB_ENV"
       - name: Build the selected runtime closure outside the clean candidate
         run: |
           mkdir "$CONTROL"
