@@ -40,6 +40,7 @@ repository_name = "nashspence/fishhat"
 branch = "main"
 workflow_integration_id = 15368
 required_checks = [
+  "Contractual checkpoint performance",
   "Contracts and unit tests (Python 3.11)",
   "Contracts and unit tests (Python 3.12)",
   "Contracts and unit tests (Python 3.13)",
