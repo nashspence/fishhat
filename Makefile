@@ -132,7 +132,8 @@ dist:
 
 # check-purpose: validation-tooling
 audit:
-	$(WATCHDOG_UV) "$(MISE_BIN)" x -- uv export --quiet --locked --all-packages --all-groups --no-emit-workspace --no-hashes --format requirements-txt --output-file .venv/audit-requirements.txt
+	# The shared first-party Git source is reviewed by pin/provenance; its registry dependencies remain audited.
+	$(WATCHDOG_UV) "$(MISE_BIN)" x -- uv export --quiet --locked --all-packages --all-groups --no-emit-workspace --no-emit-package nashspence-all --no-hashes --format requirements-txt --output-file .venv/audit-requirements.txt
 	$(VALIDATE) python -m pip_audit --timeout $$($(UV_RUN) python -m scripts.validation_timeouts audit-http) --strict --no-deps --disable-pip -r .venv/audit-requirements.txt
 
 # check-purpose: repository-policy

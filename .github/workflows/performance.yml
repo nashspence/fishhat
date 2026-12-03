@@ -1,0 +1,218 @@
+name: Contractual checkpoint performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Same-repository PR whose privileged candidate was independently reviewed
+        type: string
+        required: true
+      candidate_sha:
+        description: Exact reviewed full head SHA; no automatic selection or retry
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checkpoint-performance-${{ inputs.candidate_sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: trusted
+
+env:
+  TRUSTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  watchdogs:
+    if: ${{ github.ref == 'refs/heads/main' && github.run_attempt == 1 }}
+    name: Validation watchdog policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CHECK_PURPOSES: validation-tooling
+      CHECK_SCOPE: validation watchdog planning; no product qualification
+      CHECK_AUTHORITY: scripts/validation_workflows.py
+      FISHHAT_VALIDATION_SCALE_DEFINED: ${{ contains(toJSON(vars), '"FISHHAT_VALIDATION_TIMEOUT_SCALE":') }}
+      FISHHAT_VALIDATION_SCALE_VALUE: ${{ vars.FISHHAT_VALIDATION_TIMEOUT_SCALE }}
+    outputs:
+      scale: ${{ steps.plan.outputs.scale }}
+      budgets: ${{ steps.plan.outputs.budgets }}
+      contacts: ${{ steps.plan.outputs.contacts }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+      - run: python3 scripts/validation_timeouts.py bootstrap --github-env "$GITHUB_ENV"
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12.16'
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.11.24'
+      - run: uv sync --locked --only-group performance-ci
+      - id: plan
+        run: .venv/bin/python -m scripts.validation_workflows --workflow .github/workflows/performance.yml --github-output "$GITHUB_OUTPUT"
+
+  select:
+    name: Select reviewed performance candidate
+    needs: watchdogs
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(needs.watchdogs.outputs.budgets)['select'] }}
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: write
+    env:
+      UV_HTTP_TIMEOUT: ${{ fromJSON(needs.watchdogs.outputs.contacts)['select'].uv }}
+      FISHHAT_VALIDATION_JOB_MINUTES: ${{ fromJSON(needs.watchdogs.outputs.budgets)['select'] }}
+      FISHHAT_VALIDATION_NOMINAL_MINUTES: '5'
+      FISHHAT_VALIDATION_TIMEOUT_SCALE: ${{ needs.watchdogs.outputs.scale }}
+      CHECK_PURPOSES: validation-tooling,repository-policy
+      CHECK_SCOPE: authenticated main dispatch and exact reviewed PR head selection; no candidate execution
+      CHECK_AUTHORITY: scripts/performance_ci.py
+    outputs:
+      selection: ${{ steps.select.outputs.selection }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12.16'
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_PR: ${{ inputs.pull_request }}
+          REVIEWED_SHA: ${{ inputs.candidate_sha }}
+        run: python -B -m scripts.performance_ci select --pull-request "$REVIEWED_PR" --candidate "$REVIEWED_SHA"
+
+  measure:
+    name: Measure installed checkpoint publications
+    needs: [watchdogs, select]
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(needs.watchdogs.outputs.budgets)['measure'] }}
+    env:
+      UV_HTTP_TIMEOUT: ${{ fromJSON(needs.watchdogs.outputs.contacts)['measure'].uv }}
+      FISHHAT_VALIDATION_JOB_MINUTES: ${{ fromJSON(needs.watchdogs.outputs.budgets)['measure'] }}
+      FISHHAT_VALIDATION_NOMINAL_MINUTES: '20'
+      FISHHAT_VALIDATION_TIMEOUT_SCALE: ${{ needs.watchdogs.outputs.scale }}
+      CHECK_PURPOSES: validation-tooling,implementation
+      CHECK_SCOPE: shared admitted real checkpoint timing only; no complete owner or physical-persistence qualification
+      CHECK_AUTHORITY: .all/performance/bindings.json
+      PERFORMANCE_SELECTION: ${{ needs.select.outputs.selection }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ fromJSON(needs.select.outputs.selection).candidate }}
+          path: subject
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: nashspence/all
+          ref: dad330df42c49a4096f2ac0f3d0fa4a33ff3084c
+          path: shared
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12.16'
+          check-latest: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.11.24'
+          enable-cache: false
+      - name: Select owned evidence workspace
+        run: echo "CONTROL=$RUNNER_TEMP/fishhat-performance" >> "$GITHUB_ENV"
+      - name: Build the selected runtime closure outside the clean candidate
+        run: |
+          mkdir "$CONTROL"
+          mkdir -p "$CONTROL/evidence/wheels" "$CONTROL/build"
+          git -C "$GITHUB_WORKSPACE/subject" archive HEAD > "$CONTROL/evidence/candidate-source.tar"
+          tar -xf "$CONTROL/evidence/candidate-source.tar" -C "$CONTROL/build"
+          uv venv --python "$(command -v python)" "$CONTROL/runtime"
+          uv export --directory "$CONTROL/build" --locked --package fishhat-owner-support --no-dev --no-default-groups --no-emit-workspace --output-file "$CONTROL/evidence/requirements.txt"
+          uv pip install --python "$CONTROL/runtime/bin/python" --require-hashes --no-deps -r "$CONTROL/evidence/requirements.txt"
+          for component in fishhat-contracts fishhat-adapter-protocol fishhat-owner-support; do
+            uv build --directory "$CONTROL/build" --wheel --package "$component" --python "$(command -v python)" --no-python-downloads --out-dir "$CONTROL/evidence/wheels"
+          done
+          uv build --wheel "$GITHUB_WORKSPACE/shared" --python "$(command -v python)" --no-python-downloads --out-dir "$CONTROL/evidence/wheels"
+          uv pip install --python "$CONTROL/runtime/bin/python" --no-deps "$CONTROL/evidence/wheels/"*.whl
+          "$CONTROL/runtime/bin/python" -B -m scripts.performance_ci installation --subject "$GITHUB_WORKSPACE/subject" --shared "$GITHUB_WORKSPACE/shared" --wheels "$CONTROL/evidence/wheels" --output "$CONTROL/evidence/installation-before.json"
+      - name: Run one shared cohort with unconditional supervised postflight and cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo --preserve-env=PATH,GITHUB_ACTIONS,GITHUB_REPOSITORY,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_JOB,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,GITHUB_EVENT_NAME,RUNNER_ENVIRONMENT,RUNNER_OS,RUNNER_ARCH,RUNNER_NAME,ImageOS,ImageVersion,TRUSTED_WORKFLOW_SHA,PERFORMANCE_SELECTION,GH_TOKEN,FISHHAT_VALIDATION_TIMEOUT_SCALE env GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE/trusted" GIT_CONFIG_KEY_1=safe.directory GIT_CONFIG_VALUE_1="$GITHUB_WORKSPACE/subject" "$CONTROL/runtime/bin/python" -B -m scripts.performance_ci collect --subject "$GITHUB_WORKSPACE/subject" --output "$CONTROL/evidence"
+      - name: Recheck installed source identity
+        if: ${{ always() }}
+        run: |
+          if [[ -x "$CONTROL/runtime/bin/python" ]]; then
+            "$CONTROL/runtime/bin/python" -B -m scripts.performance_ci installation --subject "$GITHUB_WORKSPACE/subject" --shared "$GITHUB_WORKSPACE/shared" --wheels "$CONTROL/evidence/wheels" --output "$CONTROL/evidence/installation-after.json"
+          fi
+      - name: Make only original evidence readable for upload
+        if: ${{ always() }}
+        run: |
+          if [[ -d "$CONTROL/evidence" ]]; then
+            sudo chown -R --no-dereference "$(id -u):$(id -g)" "$CONTROL/evidence"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ always() }}
+        with:
+          name: checkpoint-performance-${{ github.run_id }}
+          path: ${{ runner.temp }}/fishhat-performance/evidence
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: Publish exact-candidate performance result
+    if: ${{ always() && needs.select.result == 'success' }}
+    needs: [watchdogs, select, measure]
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(needs.watchdogs.outputs.budgets)['publish'] }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      checks: write
+    env:
+      UV_HTTP_TIMEOUT: ${{ fromJSON(needs.watchdogs.outputs.contacts)['publish'].uv }}
+      FISHHAT_VALIDATION_JOB_MINUTES: ${{ fromJSON(needs.watchdogs.outputs.budgets)['publish'] }}
+      FISHHAT_VALIDATION_NOMINAL_MINUTES: '5'
+      FISHHAT_VALIDATION_TIMEOUT_SCALE: ${{ needs.watchdogs.outputs.scale }}
+      CHECK_PURPOSES: validation-tooling,repository-policy
+      CHECK_SCOPE: original shared verdict and provenance reconciliation; exact candidate check publication
+      CHECK_AUTHORITY: scripts/performance_ci.py
+      PERFORMANCE_SELECTION: ${{ needs.select.outputs.selection }}
+      PERFORMANCE_MEASUREMENT_RESULT: ${{ needs.measure.result }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12.16'
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.11.24'
+      - run: uv sync --locked --only-group performance-ci
+      - name: Fail closed on missing, changed, incomplete or over-budget evidence
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -B -m scripts.performance_ci publish --output "$GITHUB_WORKSPACE/performance-originals"

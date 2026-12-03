@@ -2956,6 +2956,6 @@
     "some-implementations/fishhat/storage/xfs-project/pyproject.toml": "73e00e3691845add0fc45f4d7286bb87bff35a62083f3d310b63694b61da03af",
     "tests/test_component_policy.py": "b8614cad68e264c97a3ea97b51dda147333781295cc64466ee3f8032aaae0efd",
     "tests/test_linear_growth.py": "e1f12f1500b7fd4f642605ea8e6aba80705fe9da70d19978cef853264acae846",
-    "tests/test_operation_coverage.py": "6be8e4296e06ad86330debaee462ce55aff5f91b04588049d6dca2c70ca2005b"
+    "tests/test_operation_coverage.py": "d5c836a00ef48342b5138080f6891997acd4003739ceae5f7ba991f5a15d6769"
   }
 }

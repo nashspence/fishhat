@@ -189,7 +189,7 @@ def test_unknown_implementation_binding_fails(tmp_path):
 
 def test_report_requires_current_complete_executed_proofs(monkeypatch, tmp_path):
     import scripts.operation_qualification as operations
-    from tests.evidence_support import sample_run
+    from tests.evidence_support import copy_entrypoint_authorities, sample_run
 
     coverage = build_map()
     source = {"commit": "a" * 40, "clean": True, "fingerprint": "b" * 64}
@@ -212,6 +212,7 @@ def test_report_requires_current_complete_executed_proofs(monkeypatch, tmp_path)
         "native_linux_exhaustion.py",
     ):
         shutil.copyfile(ROOT / "scripts" / helper, tmp_path / "scripts" / helper)
+    copy_entrypoint_authorities(tmp_path)
     folder = tmp_path / "artifacts/validation"
     folder.mkdir(parents=True)
     receipt = sample_run(tmp_path, source)

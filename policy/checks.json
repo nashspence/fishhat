@@ -8,7 +8,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "repository checks; no product or native qualification",
-      "work_sha256": "c6417e0b5fbcdd73e65f90ca6014332c7d8b5eb4cb5dae02be6a4fc76d580486"
+      "work_sha256": "308594776174ce0063d9fdf0e3fc91de5899cb2d2dda9faea5d65f6b33b77b15"
     },
     ".github/workflows/ci.yml:dependency-review": {
       "authority": "release.toml",
@@ -199,6 +199,49 @@
       "scope": "validation budget planning; no product qualification",
       "work_sha256": "444523484c9d4fa3245534c7c343b31519a58f4cdd9167c1401ace2f600b70d0"
     },
+    ".github/workflows/performance.yml:measure": {
+      "authority": ".all/performance/bindings.json",
+      "purposes": [
+        "validation-tooling",
+        "implementation"
+      ],
+      "requiredness_authority": "release.toml#/governance/required_checks",
+      "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+      "scope": "shared admitted real checkpoint timing only; no complete owner or physical-persistence qualification",
+      "work_sha256": "ced6d614670ee905fc174dbd7d27f71ea374cb67e6429bf46c742be660c48f92"
+    },
+    ".github/workflows/performance.yml:publish": {
+      "authority": "scripts/performance_ci.py",
+      "purposes": [
+        "validation-tooling",
+        "repository-policy"
+      ],
+      "requiredness_authority": "release.toml#/governance/required_checks",
+      "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+      "scope": "original shared verdict and provenance reconciliation; exact candidate check publication",
+      "work_sha256": "04feb1bf35d62ba3fe7da3b0d25d52bf4e730307b37e21076f4d9e04bc0cbc75"
+    },
+    ".github/workflows/performance.yml:select": {
+      "authority": "scripts/performance_ci.py",
+      "purposes": [
+        "validation-tooling",
+        "repository-policy"
+      ],
+      "requiredness_authority": "release.toml#/governance/required_checks",
+      "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+      "scope": "authenticated main dispatch and exact reviewed PR head selection; no candidate execution",
+      "work_sha256": "30b3c0140410147b29e8b403e52fe26f6b37fb99b71457c79c173eebe246e976"
+    },
+    ".github/workflows/performance.yml:watchdogs": {
+      "authority": "scripts/validation_workflows.py",
+      "purposes": [
+        "validation-tooling"
+      ],
+      "requiredness_authority": "release.toml#/governance/required_checks",
+      "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+      "scope": "validation watchdog planning; no product qualification",
+      "work_sha256": "898408744234f3761ad2d6dd331b797d1e6e9d67fa94ffcc1cd768a5ea14d554"
+    },
     ".github/workflows/release-candidate.yml:candidate": {
       "authority": "release.toml",
       "purposes": [
@@ -225,7 +268,7 @@
         "validation-tooling"
       ],
       "scope": "repository-local",
-      "work_sha256": "c3393208b862786ea714911becc352104d014871323e1de0cd34d6a262c5637d"
+      "work_sha256": "c0e027bff812bb19f2f2030b37ddc9fd8c6334dcbf9e8c1b1458fec7ea80ea13"
     },
     "make:bundle": {
       "authority": "Makefile",
@@ -20169,6 +20212,246 @@
     {
       "node": "tests/test_owner_transport_extents.py::test_staged_action_must_belong_to_issuing_tool",
       "purpose_sha256": "8f2f779bfa0481466bb7b3c3418230bb55e71ebec8214b46c4143e2fbc8fcc7c"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_a_prior_observation_cannot_be_retried_to_find_a_fast_pass",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[absolute]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[alias]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[authority]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[bytes]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[complete]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[digest]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[download-failure]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[duplicate-artifact]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[duplicate-member]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[expired]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[missing-artifact]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[run]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[symlink]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_artifact_transport_requires_official_digest_exact_run_and_safe_members[traversal]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[base]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[closed]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[draft]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[fork]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[head]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_candidate_selection_rejects_unreviewed_or_changed_inputs[short-sha]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_installed_source_identity_refuses_changed_or_aliased_bytes",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[authority]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[bindings]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[candidate]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[cleanup]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[clock]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[duplicate-json]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[gate-exit]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[incorrect]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[missing]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[nonfinite]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[over-budget]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[partial]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[postflight]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[resource-custody]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[resource-run]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[runtime]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[source]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[unqualified]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_original_evidence_rejects_false_passes[wheel]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[cleanup]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[miss]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[partial-setup]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[pass]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[postflight]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[timeout]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_owned_lifecycle_preserves_failure_and_uncertain_execution[unqualified]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_publisher_requires_originals_and_a_successful_measurement_job[cancelled]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_publisher_requires_originals_and_a_successful_measurement_job[failure]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_publisher_requires_originals_and_a_successful_measurement_job[missing]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_publisher_requires_originals_and_a_successful_measurement_job[pass]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_publisher_requires_originals_and_a_successful_measurement_job[skipped]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[candidate-ref]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[repository]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[retry]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[untrusted-event]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[workflow-ref]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_real_entrypoint_refuses_other_authority_contexts[workflow-sha]",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
+    },
+    {
+      "node": "tests/test_performance_ci.py::test_workflow_separates_publication_authority_and_preserves_real_profile_selection",
+      "purpose_sha256": "674633842cb88df42156654d9e31dc7b0a77cccf1e93b5f79971f94eaa0b6633"
     },
     {
       "node": "tests/test_performance_measurement.py::test_failed_stats_publication_retains_complete_history[chmod]",
