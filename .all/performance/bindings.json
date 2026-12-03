@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "repository": "nashspence/fishhat",
+  "operations": {
+    "checkpoint_cas16_warm": {
+      "approved_files": {
+        "scripts/checkpoint_performance.py": "f02a24db67bb043132c7384a2cf3ef1587871ce5f3718c77e7a983f3c0c0607b"
+      },
+      "unit": "Sixteen distinct serial new-head CheckpointStore.compare_and_swap publications from a separate canonical-null fixture for each observation, with an actual recurring lock and required file/directory synchronization per publication",
+      "mode": "request",
+      "completion": "Request dispatch through the complete sixteen-result response; all publications, recurring locks, comparisons, replace/sync and acknowledgements complete; genesis, initial open and independent verification excluded",
+      "adapter": "scripts/checkpoint_performance.py",
+      "cold_operation": "checkpoint_cas16_process"
+    },
+    "checkpoint_cas16_process": {
+      "approved_files": {
+        "scripts/checkpoint_performance.py": "f02a24db67bb043132c7384a2cf3ef1587871ce5f3718c77e7a983f3c0c0607b"
+      },
+      "unit": "Sixteen distinct serial new-head CheckpointStore.compare_and_swap publications from a separate canonical-null fixture for each observation, with an actual recurring lock and required file/directory synchronization per publication",
+      "mode": "command",
+      "completion": "Fresh process launch, imports, installed-candidate validation, existing store open, all sixteen publications, complete result output, handle closure and foreground/descendant exit; only canonical-null genesis is excluded",
+      "prepare": [
+        "{python}",
+        "-I",
+        "-B",
+        "{subject}/scripts/checkpoint_performance.py",
+        "prepare",
+        "{subject}",
+        "{work}",
+        "{repeat}"
+      ],
+      "command": [
+        "{python}",
+        "-I",
+        "-B",
+        "{subject}/scripts/checkpoint_performance.py",
+        "run",
+        "{subject}",
+        "{work}",
+        "{repeat}"
+      ],
+      "verify": [
+        "{python}",
+        "-I",
+        "-B",
+        "{subject}/scripts/checkpoint_performance.py",
+        "verify",
+        "{subject}",
+        "{work}",
+        "{repeat}"
+      ]
+    }
+  }
+}

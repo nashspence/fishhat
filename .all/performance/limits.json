@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "operations": {
+    "checkpoint_cas16_warm": {
+      "profile": "public-linux-x64-4cpu-prepared-ext4-v2",
+      "max_wall_ns": 500000000
+    },
+    "checkpoint_cas16_process": {
+      "profile": "public-linux-x64-4cpu-prepared-ext4-v2",
+      "max_wall_ns": 1000000000
+    }
+  }
+}

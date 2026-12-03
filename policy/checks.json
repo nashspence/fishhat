@@ -4575,6 +4575,70 @@
       "purpose_sha256": "56e43a05eb2655a91867e0407df6585b0fbb77f9501f31c7b64a0e3c7e555026"
     },
     {
+      "node": "tests/test_checkpoint_performance.py::test_binding_refuses_unqualified_or_wrong_prepared_resource",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_installed_binding_refuses_editable_or_different_candidate",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[anchor]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[final]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[journal]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[link]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[missing]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[mode]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[pending]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[previous]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[raw]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_output_oracle_refuses_incomplete_or_changed_work[syncs]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_process_binding_excludes_only_genesis_and_leaves_completed_closed_results[0]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_process_binding_excludes_only_genesis_and_leaves_completed_closed_results[1]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_process_binding_excludes_only_genesis_and_leaves_completed_closed_results[2]",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
+      "node": "tests/test_checkpoint_performance.py::test_warm_binding_prepares_three_null_stores_then_publishes_every_head",
+      "purpose_sha256": "29b0e557c0d0a7e8e4b6d3a0c510eaef9968f211ff4673702f22c990b6223aee"
+    },
+    {
       "node": "tests/test_checkpoint_resolution.py::test_application_quiescence_claim_requires_every_snapshot_to_be_quiesced",
       "purpose_sha256": "cb565620d79b88cd44dd9f2c5f2dcf5067bd22c27f8ed6262dc619a4d6374931"
     },
