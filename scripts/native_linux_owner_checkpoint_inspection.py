@@ -1,0 +1,384 @@
+"""Prepare a separate installed inspection experiment in the admitted Linux guest."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+import tempfile
+import uuid
+import zipfile
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from scripts import native_linux_owner_entrypoint as entrypoint
+from scripts import native_linux_owner_wheels as wheels
+from scripts import owner_launcher
+from scripts.native_checkpoint_inspection_programs import (
+    CLIENT,
+    initialization_program,
+    server_program,
+)
+from scripts.native_checkpoint_sink import checkpoint_sink
+from scripts.native_linux_guest import Guest, GuestBootError
+from scripts.run_stats import RunStats, valid_stats
+from scripts.validation_timeouts import watchdog
+
+CLIENT_ID = r"""import hashlib,json,os,pathlib
+assert os.geteuid()==0
+with pathlib.Path("/usr/bin/python3").open("rb") as stream:
+    checksum=hashlib.file_digest(stream,"sha256").hexdigest()
+print(json.dumps({"uid":os.geteuid(),"pid":os.getpid(),"sha256":checksum},sort_keys=True))
+"""
+
+SCOPE = "disposable-guest-commissioned-checkpoint-inspection-only"
+TRACE_FILTER = "trace=%file,%process,%creds,%network,close,close_range,read,write,writev,fsync,fdatasync,flock,fchmod,fcntl,dup,dup2,dup3,getdents64,flistxattr,fgetxattr"
+STRING_LIMIT = 65536
+LAUNCHER_FILES = ("launch", "launch.c", "targets.h", "launcher.json")
+
+
+def require(value: bool, reason: str) -> None:
+    if not value:
+        raise GuestBootError("owner-checkpoint-inspection-" + reason)
+
+
+def fixture_context(guest: Guest) -> dict[str, Any]:
+    require(guest.observed is not None, "guest-unverified")
+    assert guest.observed is not None
+    token = uuid.UUID(guest.enrollment)
+    prefix = PurePosixPath("/var/lib/fhi-" + token.hex)
+    peer = guest.observed["accounts"][guest.accounts[1]]
+    journal = PurePosixPath("/run/fhs-" + token.hex) / "control" / ("inspection-" + token.hex)
+    owner = {
+        "tool": "host-ops",
+        "id": str(uuid.uuid5(token, "checkpoint-inspection-owner")),
+        "epoch": str(uuid.uuid5(token, "checkpoint-inspection-epoch")),
+    }
+    binding = {
+        "endpoint": str(prefix / "contact/checkpoint.sock"),
+        "authority": str(prefix / "authority"),
+        "journal": str(journal),
+        "tool": owner["tool"],
+        "owner_id": owner["id"],
+        "epoch": owner["epoch"],
+        "journal_id": str(uuid.uuid5(token, "checkpoint-inspection-journal")),
+        "uid": peer["uid"],
+        "gid": peer["gid"],
+        "contact_timeout_seconds": 5.0,
+    }
+    contexts = {
+        "valid": binding,
+        "missing": binding | {"authority": str(prefix / "missing")},
+        "foreign": binding | {"owner_id": str(uuid.uuid5(token, "unselected-inspection-owner"))},
+    }
+    for depth in (1, 2, 4):
+        contact = prefix / "depths"
+        for _ in range(depth):
+            contact /= "d"
+        contexts["depth-" + str(depth)] = binding | {"endpoint": str(contact / "checkpoint.sock")}
+    return {
+        "scope": SCOPE,
+        "enrollment": guest.enrollment,
+        "boot_id": guest.observed["boot_id"],
+        "prefix": str(prefix),
+        "library": str(prefix / "packages/lib"),
+        "runtime": str(prefix / "runtime/python/bin/python3.12"),
+        "owner": owner,
+        "journal_id": binding["journal_id"],
+        "peer_uid": peer["uid"],
+        "peer_gid": peer["gid"],
+        "contexts": contexts,
+    }
+
+
+def _prepare_inputs(
+    guest: Guest, temporary: Path, tools: dict[str, Any]
+) -> tuple[Path, dict[str, Any]]:
+    """Freeze same-run candidate bytes, literal contexts and fixed static targets."""
+    context = fixture_context(guest)
+    base = temporary / "wheel-inputs"
+    base.mkdir(mode=0o700)
+    original, prepared = wheels._prepare_inputs(guest, base)
+    with zipfile.ZipFile(original) as source:
+        require(set(source.namelist()) == {"runtime.tar.gz", "bundle.zip"}, "shared-inputs-changed")
+        candidate = source.read("bundle.zip")
+    members, expected_observer = entrypoint._observer_payloads(guest, temporary)
+    library = Path(context["library"])
+    programs = {"genesis": initialization_program(library, context["contexts"]["valid"])}
+    programs.update(
+        {name: server_program(library, binding) for name, binding in context["contexts"].items()}
+    )
+    builds = {}
+    bindings = {}
+    program_originals = {}
+    for name, raw in programs.items():
+        program = {
+            "path": str(PurePosixPath(context["prefix"]) / (name + ".py")),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        interpreter = {
+            "path": context["runtime"],
+            "sha256": prepared["runtime_executable_sha256"],
+        }
+        directory = temporary / ("build-" + name)
+        built = owner_launcher.build(
+            guest.command,
+            directory,
+            interpreter=interpreter,
+            program=program,
+            tools=tools,
+        )
+        originals = {}
+        for role in LAUNCHER_FILES:
+            payload = (directory / role).read_bytes()
+            members["launchers/" + name + "/" + role] = payload
+            originals[role] = {
+                "bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "base64": base64.b64encode(payload).decode(),
+            }
+        members["programs/" + name + ".py"] = raw
+        program_originals[name] = {
+            "path": program["path"],
+            "bytes": len(raw),
+            "sha256": program["sha256"],
+            "base64": base64.b64encode(raw).decode(),
+        }
+        bindings[name] = {
+            "interpreter": interpreter,
+            "program": program,
+            "manifest_sha256": built["manifest_sha256"],
+        }
+        builds[name] = built | {"files_original": originals}
+    bootstrap = Path(__file__).with_name("bundle_install.py").read_bytes()
+    context_raw = (json.dumps(context, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    members.update(
+        {
+            "bundle.zip": candidate,
+            "install.py": bootstrap,
+            "context.json": context_raw,
+            "client.py": CLIENT.encode(),
+        }
+    )
+    runtime = base / "runtime.tar.gz"
+    output = temporary / "inputs.zip"
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, "wb") as stream:
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.write(runtime, "runtime.tar.gz")
+            for name, raw in members.items():
+                archive.writestr(name, raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    with output.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    return output, {
+        "source": prepared["candidate_source"],
+        "candidate_provenance": prepared["candidate_provenance"],
+        "candidate_sha256": prepared["candidate_sha256"],
+        "candidate_bytes": prepared["candidate_bytes"],
+        "manifest_sha256": prepared["manifest_sha256"],
+        "runtime_executable_sha256": prepared["runtime_executable_sha256"],
+        "bootstrap_sha256": hashlib.sha256(bootstrap).hexdigest(),
+        "input_sha256": checksum,
+        "input_bytes": output.stat().st_size,
+        "input_members": {"runtime.tar.gz": prepared["input_members"]["runtime.tar.gz"]}
+        | {name: hashlib.sha256(raw).hexdigest() for name, raw in members.items()},
+        "context": context,
+        "bindings": bindings,
+        "builds": builds,
+        "programs": program_originals,
+        "expected_runtime": {
+            "." if name == "runtime" else name.removeprefix("runtime/"): row
+            for name, row in entrypoint._runtime_payloads(runtime).items()
+        },
+        "expected_wheels": {
+            name: row | {"mode": 0o555 if row["kind"] == "directory" else 0o444}
+            for name, row in prepared["expected_payloads"].items()
+        },
+        "expected_observer": expected_observer,
+    }
+
+
+def qualify_inspection(
+    guest: Guest,
+    temporary: Path,
+    progress: Callable[[str], AbstractContextManager[None]],
+    report: dict[str, Any],
+    storage: dict[str, Any],
+    checkpoint: dict[str, Any],
+    *,
+    root_command: Callable[[list[str], str, float], None],
+) -> None:
+    """Observe one commissioned readonly context; confer no admission or writer authority."""
+    from scripts.native_checkpoint_inspection_observation import verify_observation
+    from scripts.native_linux_owner_checkpoint import CLEANUP
+
+    require(guest.observed is not None, "guest-unverified")
+    assert guest.observed is not None
+    require(
+        storage.get("status") == "passed"
+        and storage.get("permissions_verified") is True
+        and set(storage.get("filesystems", {})) == {"root", "control", "data"},
+        "storage-not-qualified",
+    )
+    require(checkpoint.get("status") == "passed", "checkpoint-not-qualified")
+    metrics = RunStats()
+    report.update(
+        scope=SCOPE,
+        status="failed",
+        native_product_qualified=False,
+        writer_authority_qualified=False,
+        resources_destroyed_with_guest=False,
+    )
+    try:
+        tools = owner_launcher.provision_tools(guest.command, root_command, progress)
+        report["build_tools"] = tools
+        report["observation_storage"] = {}
+        with (
+            checkpoint_sink(guest, storage["filesystems"], report["observation_storage"]) as sink,
+            tempfile.TemporaryDirectory(prefix="fh-inspection-", dir=temporary) as directory,
+        ):
+            with progress("guest-owner-inspection-inputs"):
+                path, inputs = _prepare_inputs(guest, Path(directory), tools)
+            report["inputs"] = inputs
+            program = (
+                Path(__file__).with_name("native_checkpoint_inspection_remote.py").read_bytes()
+            )
+            report["observer_program_original"] = {
+                "base64": base64.b64encode(program).decode(),
+                "bytes": len(program),
+                "sha256": hashlib.sha256(program).hexdigest(),
+            }
+            identity_raw = guest.guarded(
+                ["/usr/bin/python3", "-I", "-S", "-B", "-c", CLIENT_ID],
+                guest.enrollment,
+                guest.observed["boot_id"],
+                nominal=30,
+            )
+            report["client_runtime_original_reply"] = identity_raw
+            identity = json.loads(identity_raw)
+            require(
+                set(identity) == {"uid", "pid", "sha256"}
+                and identity["uid"] == 0
+                and type(identity["pid"]) is int
+                and identity["pid"] > 1
+                and isinstance(identity["sha256"], str)
+                and re.fullmatch("[0-9a-f]{64}", identity["sha256"]) is not None,
+                "client-runtime-unobserved",
+            )
+            c = {
+                "scope": SCOPE,
+                "enrollment": guest.enrollment,
+                "boot_id": guest.observed["boot_id"],
+                "peer_uid": inputs["context"]["peer_uid"],
+                "peer_gid": inputs["context"]["peer_gid"],
+                "fixture_client_executable_sha256": identity["sha256"],
+                "observation_sink": sink,
+                "observer_pins": entrypoint.OBSERVER_PINS,
+                "trace_filter": TRACE_FILTER,
+                "string_limit": STRING_LIMIT,
+                "child_timeout": watchdog(180),
+                **{
+                    key: inputs[key]
+                    for key in (
+                        "input_sha256",
+                        "input_bytes",
+                        "bootstrap_sha256",
+                        "manifest_sha256",
+                    )
+                },
+                "inputs": {
+                    key: inputs[key]
+                    for key in ("context", "input_members", "runtime_executable_sha256", "bindings")
+                }
+                | {
+                    "programs": {
+                        name: {key: row[key] for key in ("path", "sha256")}
+                        for name, row in inputs["programs"].items()
+                    }
+                },
+            }
+            report["configuration"] = c
+            with progress("guest-commissioned-checkpoint-inspection"):
+                raw = guest.guarded(
+                    [
+                        "/usr/bin/python3",
+                        "-I",
+                        "-S",
+                        "-B",
+                        "-c",
+                        program.decode(),
+                        json.dumps(c, sort_keys=True),
+                    ],
+                    guest.enrollment,
+                    c["boot_id"],
+                    nominal=1200,
+                    input_path=path,
+                )
+            report["original_reply_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+            try:
+                value = json.loads(raw)
+            except (ValueError, RecursionError):
+                report["unparsed_original_reply"] = raw
+                raise GuestBootError("owner-checkpoint-inspection-invalid-original-reply") from None
+            report["original_observation"] = value
+            pids = {actor["tracer_or_process_pid"] for actor in value["actors"]}
+            pids.update(row["pid"] for actor in value["actors"] for row in actor["trace_originals"])
+            pids.update(
+                row["pid"] for actor in value["actors"] for row in actor.get("live_processes", [])
+            )
+            roots = [
+                inputs["context"]["prefix"],
+                inputs["context"]["contexts"]["valid"]["journal"],
+                sink["configuration"]["mount"] + "/inspection",
+            ]
+            cleanup = guest.guarded(
+                [
+                    "/usr/bin/python3",
+                    "-I",
+                    "-S",
+                    "-B",
+                    "-c",
+                    CLEANUP,
+                    json.dumps({"paths": roots, "pids": sorted(pids)}, sort_keys=True),
+                ],
+                guest.enrollment,
+                c["boot_id"],
+                nominal=30,
+            )
+            report["cleanup_observer_original_reply"] = cleanup
+            checked = json.loads(cleanup)
+            require(
+                type(checked["pid"]) is int
+                and checked["pid"] > 1
+                and checked["pid"] != value["observer_pid"]
+                and checked["pid"] not in pids,
+                "cleanup-observer-not-distinct",
+            )
+            require(
+                checked["uid"] == 0
+                and checked["enrollment"] == guest.enrollment
+                and checked["boot_id"] == c["boot_id"],
+                "cleanup-observer-context",
+            )
+            require(
+                checked["paths"] == [{"path": name, "absent": True} for name in roots]
+                and checked["processes"] == [{"pid": pid, "absent": True} for pid in sorted(pids)],
+                "cleanup-unconfirmed",
+            )
+            try:
+                verify_observation(value, c | {"inputs": inputs})
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+                raise GuestBootError(
+                    "owner-checkpoint-inspection-invalid-observation-shape"
+                ) from None
+        report["status"] = "passed"
+    finally:
+        report["qualification_statistics"] = metrics.finish()
+        if not valid_stats(report["qualification_statistics"]):
+            raise GuestBootError("owner-checkpoint-inspection-invalid-statistics")

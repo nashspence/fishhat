@@ -22,12 +22,30 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from fishhat_contracts.bounds import Bounds, bounds
 from fishhat_contracts.validation import ContractError, canonical
 
 from fishhat_owner.checkpoint_store import CheckpointStore
 
 _REQUEST = b"inspect\n"
 _CREDENTIAL = struct.Struct("=iII")
+
+
+def _bounds(name: str) -> Bounds:
+    prefix = "tests/test_checkpoint_inspection.py::"
+    complete = prefix + "test_complete_custodian_exchanges_preserve_record_and_linear_work"
+    record = prefix + "test_complete_checkpoint_refusal_bytes_are_retained"
+    return Bounds(
+        id="owner.checkpoint-inspection." + name,
+        work="O(P + B) protected path bytes and complete selected record/request/reply bytes per exchange",
+        extent="One exact installed binding and complete current checkpoint; no journal-history scan",
+        limits=(("request_receive_bytes", len(_REQUEST) + 1),),
+        capacity=(
+            "Installed contact timeout and native socket/descriptor capacity; unavailable evidence refuses",
+        ),
+        proofs=(complete,),
+        linear_proofs=(complete, record) if name in ("open", "inspect") else (complete,),
+    )
 
 
 def _require(value: bool, reason: str) -> None:
@@ -168,8 +186,10 @@ def _request(
             "checkpoint message or ancillary extent truncated",
         )
         if not payload:
+            # Linux can attach its zero-initialized SCM cookie to stream EOF.
+            # An end marker contributes no bytes and never grants permission.
             _require(
-                credentials is None or credentials == peer,
+                credentials in (None, peer, (0, 0, 0)),
                 "checkpoint sender changed",
             )
             _require(position == len(_REQUEST), "incomplete checkpoint inspection request")
@@ -185,6 +205,7 @@ def _request(
 class _InspectionCustodian:
     """One protected listener and existing storage handle, owned by one process."""
 
+    @bounds(_bounds("open"))
     def __init__(
         self, binding: _InstalledBinding, metrics: MutableMapping[str, int] | None = None
     ) -> None:
@@ -224,7 +245,9 @@ class _InspectionCustodian:
                 socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             )
             self._listener.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
-            self._listener.bind(str(binding.endpoint))
+            self._listener.bind(f"/proc/self/fd/{self._directory}/{binding.endpoint.name}")
+            created = os.stat(binding.endpoint.name, dir_fd=self._directory, follow_symlinks=False)
+            self._stack.callback(self._remove_unfinished_endpoint, _identity(created)[:2])
             # Existing entries are never unlinked or adopted. No connection can
             # be accepted before this newly bound socket has its final policy.
             os.chown(
@@ -239,6 +262,27 @@ class _InspectionCustodian:
         except BaseException:
             self.close()
             raise
+
+    def _remove_unfinished_endpoint(self, created: tuple[int, int]) -> None:
+        if self._socket_identity is not None:
+            return
+        # Constructor failure still owns the just-created node. Check the
+        # pinned parent and inode before removing it, including failures while
+        # installing final permissions. A replacement node remains untouched.
+        current = _parent(self._binding.endpoint, self._metrics)
+        try:
+            _require(
+                _identity(os.fstat(current))[:2] == self._directory_identity,
+                "checkpoint endpoint parent changed",
+            )
+            row = os.stat(self._binding.endpoint.name, dir_fd=current, follow_symlinks=False)
+            _require(
+                stat.S_ISSOCK(row.st_mode) and row.st_uid == 0 and _identity(row)[:2] == created,
+                "checkpoint endpoint changed",
+            )
+            os.unlink(self._binding.endpoint.name, dir_fd=current)
+        finally:
+            os.close(current)
 
     def _live(self) -> None:
         _administrative()
@@ -268,6 +312,7 @@ class _InspectionCustodian:
         finally:
             os.close(current)
 
+    @bounds(_bounds("inspect"))
     def inspect_once(self) -> None:
         """Authenticate a complete closed request before reading any checkpoint."""
         self._live()
@@ -287,6 +332,7 @@ class _InspectionCustodian:
         finally:
             self._mutex.release()
 
+    @bounds(_bounds("close"))
     def close(self) -> None:
         """Remove only this process's unchanged socket; never alter authority."""
         if self._closed:

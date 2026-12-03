@@ -2,17 +2,22 @@
 
 import array
 import copy
+import json
 import os
 import socket
+import stat
 import threading
 from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fishhat_contracts import ContractError
 from fishhat_contracts.validation import canonical
 from fishhat_owner import checkpoint_inspection as inspection
+
+from tests.checkpoint_process_support import ordinary_enrollment
 
 CHECK_PURPOSE = {
     "purpose": "implementation",
@@ -426,3 +431,263 @@ def test_unavailable_checkpoint_or_lost_reply_preserves_state_and_closes_connect
         assert custodian._store.record == before
         assert connection.closed and connection.sent == []
         assert not custodian._mutex.locked()
+
+
+@pytest.fixture
+def ordinary_custodian(monkeypatch):
+    real_os = inspection.os
+    local_os = SimpleNamespace(**{name: getattr(real_os, name) for name in dir(real_os)})
+    virtual = {}
+    listeners = []
+    original_stat = real_os.stat
+
+    def metadata(path, *args, **kwargs):
+        row = original_stat(path, *args, **kwargs)
+        if str(path) != "checkpoint.sock" or "dir_fd" not in kwargs:
+            return row
+        return SimpleNamespace(
+            st_dev=row.st_dev,
+            st_ino=row.st_ino,
+            st_ctime_ns=row.st_ctime_ns,
+            st_nlink=row.st_nlink,
+            st_uid=0,
+            st_gid=virtual.get("gid", 0),
+            st_mode=stat.S_IFSOCK | stat.S_IMODE(row.st_mode),
+        )
+
+    def chown(path, uid, gid, *, dir_fd, follow_symlinks):
+        assert path == "checkpoint.sock" and uid == 0 and not follow_symlinks
+        assert real_os.fstat(dir_fd)
+        virtual["gid"] = gid
+
+    class LocalListener:
+        def __init__(self, family, kind):
+            assert family == socket.AF_UNIX and kind == socket.SOCK_STREAM
+            self.closed = False
+            self.connections = []
+            self.enabled = False
+            listeners.append(self)
+
+        def setsockopt(self, level, option, value):
+            assert (level, option, value) == (socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
+            self.enabled = True
+
+        def bind(self, path):
+            assert self.enabled
+            with Path(path).open("xb") as stream:
+                stream.write(b"ordinary endpoint metadata stand-in")
+
+        def settimeout(self, value):
+            assert value == BINDING.contact_timeout_seconds
+
+        def listen(self):
+            assert virtual["gid"] == BINDING.gid
+
+        def accept(self):
+            connection = Connection([fragment(inspection._REQUEST)])
+            self.connections.append(connection)
+            return connection, None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.closed = True
+
+    local_socket = SimpleNamespace(**{name: getattr(socket, name) for name in dir(socket)})
+    local_socket.socket = LocalListener
+    local_os.stat = metadata
+    local_os.chown = chown
+    monkeypatch.setattr(inspection, "os", local_os)
+    monkeypatch.setattr(inspection, "socket", local_socket)
+    monkeypatch.setattr(inspection, "_administrative", lambda: None)
+    monkeypatch.setattr(inspection, "_directory_metadata", lambda descriptor: None)
+    return listeners
+
+
+def ordinary_binding(root, depth):
+    authority, journal = root / "authority", root / "journal"
+    authority.mkdir(mode=0o700)
+    journal.mkdir(mode=0o700)
+    contact = root / ("a" * depth)
+    for _ in range(depth):
+        contact /= "part"
+    contact.mkdir(parents=True)
+    return replace(
+        BINDING, endpoint=contact / "checkpoint.sock", authority=authority, journal=journal
+    )
+
+
+def authority_bytes(path):
+    return {
+        child.name: (child.stat().st_ino, child.stat().st_mtime_ns, child.read_bytes())
+        for child in path.iterdir()
+    }
+
+
+def test_complete_custodian_exchanges_preserve_record_and_linear_work(tmp_path, ordinary_custodian):
+    observed = {}
+    for index, (depth, requests) in enumerate(((4, 1), (4, 8), (4, 64), (16, 1), (64, 1))):
+        root = tmp_path / f"case-{index:04d}"
+        root.mkdir()
+        binding = ordinary_binding(root, depth)
+        metrics = {}
+        with ordinary_enrollment(root):
+            inspection.CheckpointStore.initialize(
+                binding.authority,
+                binding.journal,
+                owner=binding.owner(),
+                journal_id=binding.journal_id,
+            )
+            before = authority_bytes(binding.authority)
+            raw = (binding.authority / "current").read_bytes()
+            with inspection._InspectionCustodian(binding, metrics) as custodian:
+                assert not custodian._closed
+                for _ in range(requests):
+                    custodian.inspect_once()
+                assert authority_bytes(binding.authority) == before
+            assert authority_bytes(binding.authority) == before
+        listener = ordinary_custodian[-1]
+        assert listener.closed and not binding.endpoint.exists()
+        assert len(listener.connections) == requests
+        assert all(
+            connection.closed and connection.sent == [raw] for connection in listener.connections
+        )
+        path_extent = sum(len(os.fsencode(part)) for part in binding.endpoint.parent.parts[1:])
+        assert metrics["endpoint_path_bytes"] == (3 * requests + 3) * path_extent
+        assert metrics["endpoint_path_components"] == (3 * requests + 3) * len(
+            binding.endpoint.parent.parts[1:]
+        )
+        assert metrics["record_bytes_read"] == (requests + 1) * len(raw)
+        assert metrics["response_bytes"] == requests * len(raw)
+        assert metrics["request_bytes"] == requests * len(inspection._REQUEST)
+        assert metrics["request_receives"] == 2 * requests
+        observed[depth, requests] = metrics
+    for field in ("record_bytes_read", "response_bytes", "request_bytes", "endpoint_path_bytes"):
+        assert observed[4, 64][field] - observed[4, 8][field] == 8 * (
+            observed[4, 8][field] - observed[4, 1][field]
+        )
+    assert observed[64, 1]["endpoint_path_bytes"] - observed[16, 1]["endpoint_path_bytes"] == 4 * (
+        observed[16, 1]["endpoint_path_bytes"] - observed[4, 1]["endpoint_path_bytes"]
+    )
+
+
+@pytest.mark.parametrize("phase", ["open", "inspect"])
+def test_complete_checkpoint_refusal_bytes_are_retained(tmp_path, ordinary_custodian, phase):
+    measured = []
+    for size in (4096, 16384, 65536):
+        root = tmp_path / str(size)
+        root.mkdir()
+        binding = ordinary_binding(root, 1)
+        with ordinary_enrollment(root):
+            inspection.CheckpointStore.initialize(
+                binding.authority,
+                binding.journal,
+                owner=binding.owner(),
+                journal_id=binding.journal_id,
+            )
+            path = binding.authority / "current"
+            value = json.loads(path.read_bytes())
+            value["unaccepted"] = "x" * size
+            raw = canonical(value) + b"\n"
+            metrics = {}
+            if phase == "open":
+                path.write_bytes(raw)
+                with pytest.raises(ContractError):
+                    inspection._InspectionCustodian(binding, metrics)
+                assert metrics["record_bytes_read"] == len(raw)
+                assert not binding.endpoint.exists()
+            else:
+                with inspection._InspectionCustodian(binding, metrics) as custodian:
+                    baseline = metrics["record_bytes_read"]
+                    path.write_bytes(raw)
+                    with pytest.raises(ContractError):
+                        custodian.inspect_once()
+                    assert metrics["record_bytes_read"] - baseline == len(raw)
+                    assert ordinary_custodian[-1].connections[-1].sent == []
+                    assert ordinary_custodian[-1].connections[-1].closed
+            assert path.read_bytes() == raw
+            measured.append(len(raw))
+    assert measured[2] - measured[1] == 4 * (measured[1] - measured[0])
+
+
+CHECK_OVERRIDES = {
+    name: {
+        **CHECK_PURPOSE,
+        "authority": [
+            "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py#_InspectionCustodian."
+            + {"open": "__init__", "inspect": "inspect_once", "close": "close"}[operation]
+            for operation in operations
+        ],
+        "relationship": "scoped-witness",
+        "claims": [
+            "engineering:owner.checkpoint-inspection." + operation for operation in operations
+        ],
+    }
+    for name, operations in {
+        "test_complete_custodian_exchanges_preserve_record_and_linear_work": (
+            "open",
+            "inspect",
+            "close",
+        ),
+        "test_complete_checkpoint_refusal_bytes_are_retained": ("open", "inspect"),
+    }.items()
+}
+
+
+@pytest.mark.parametrize("stage", ["chown", "chmod", "listen"])
+def test_constructor_failure_removes_only_its_new_endpoint_and_closes_handles(
+    tmp_path, ordinary_custodian, monkeypatch, stage
+):
+    binding = ordinary_binding(tmp_path, 1)
+    with ordinary_enrollment(tmp_path):
+        inspection.CheckpointStore.initialize(
+            binding.authority,
+            binding.journal,
+            owner=binding.owner(),
+            journal_id=binding.journal_id,
+        )
+        before = authority_bytes(binding.authority)
+
+        def fail(*args, **kwargs):
+            raise OSError("controlled endpoint policy failure")
+
+        if stage == "listen":
+            original = inspection.socket.socket
+
+            def listener(*args):
+                value = original(*args)
+                value.listen = fail
+                return value
+
+            monkeypatch.setattr(inspection.socket, "socket", listener)
+        else:
+            monkeypatch.setattr(inspection.os, stage, fail)
+        with pytest.raises(OSError, match="endpoint policy failure"):
+            inspection._InspectionCustodian(binding)
+        assert not binding.endpoint.exists()
+        assert ordinary_custodian[-1].closed
+        assert authority_bytes(binding.authority) == before
+
+
+@pytest.mark.parametrize(
+    "eof", [None, PEER, (0, 0, 0)], ids=["absent", "peer", "kernel-end-marker"]
+)
+@pytest.mark.parametrize("complete", [False, True], ids=["incomplete", "complete"])
+def test_stream_end_marker_cannot_replace_authenticated_request_bytes(eof, complete):
+    raw = inspection._REQUEST if complete else b"insp"
+    ending = (b"", [] if eof is None else credentials(eof), 0, None)
+    connection = Connection([fragment(raw), ending])
+    if complete:
+        inspection._request(connection, BINDING, {})
+    else:
+        with pytest.raises(ContractError, match="incomplete"):
+            inspection._request(connection, BINDING, {})
+    assert connection.sent == []
+
+
+def test_zero_kernel_end_marker_does_not_authenticate_nonempty_payload():
+    connection = Connection([fragment(inspection._REQUEST, peer=(0, 0, 0))])
+    with pytest.raises(ContractError, match="sender"):
+        inspection._request(connection, BINDING, {})
+    assert connection.sent == []

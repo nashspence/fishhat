@@ -4626,6 +4626,14 @@
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
     },
     {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained[inspect]",
+      "purpose_sha256": "eec3240865338b9641cfbc3d313c97f65c20a76112c5d6297cc38d2ab3e5a5b2"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained[open]",
+      "purpose_sha256": "eec3240865338b9641cfbc3d313c97f65c20a76112c5d6297cc38d2ab3e5a5b2"
+    },
+    {
       "node": "tests/test_checkpoint_inspection.py::test_complete_closed_request_checks_every_fragment[sizes0]",
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
     },
@@ -4636,6 +4644,10 @@
     {
       "node": "tests/test_checkpoint_inspection.py::test_complete_closed_request_checks_every_fragment[sizes2]",
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work",
+      "purpose_sha256": "c11171b9af986851a8a967c6f423df8d364165aa4a7486667808d2fb89032d98"
     },
     {
       "node": "tests/test_checkpoint_inspection.py::test_complete_endpoint_path_work_is_linear_and_descriptor_is_owned",
@@ -4651,6 +4663,18 @@
     },
     {
       "node": "tests/test_checkpoint_inspection.py::test_connection_peer_is_checked_before_consuming_input[peer2]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_constructor_failure_removes_only_its_new_endpoint_and_closes_handles[chmod]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_constructor_failure_removes_only_its_new_endpoint_and_closes_handles[chown]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_constructor_failure_removes_only_its_new_endpoint_and_closes_handles[listen]",
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
     },
     {
@@ -4751,6 +4775,30 @@
     },
     {
       "node": "tests/test_checkpoint_inspection.py::test_received_descriptors_close_even_when_other_ancillary_evidence_is_invalid[truncated]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[complete-absent]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[complete-kernel-end-marker]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[complete-peer]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[incomplete-absent]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[incomplete-kernel-end-marker]",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_stream_end_marker_cannot_replace_authenticated_request_bytes[incomplete-peer]",
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
     },
     {
@@ -4899,6 +4947,10 @@
     },
     {
       "node": "tests/test_checkpoint_inspection.py::test_unavailable_checkpoint_or_lost_reply_preserves_state_and_closes_connection",
+      "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
+    },
+    {
+      "node": "tests/test_checkpoint_inspection.py::test_zero_kernel_end_marker_does_not_authenticate_nonempty_payload",
       "purpose_sha256": "fd5f30132f7b42696612033c39e27788d77f0f6128272a382693ff3f7413607e"
     },
     {
@@ -10488,6 +10540,174 @@
     {
       "node": "tests/test_migrations.py::test_unknown_or_corrupted_schema_is_not_adopted[reported-events]",
       "purpose_sha256": "953ec70dfd358e0433c27626ac74420f6979e36ea5e4a52c32ef70b0b7377991"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_foreign_or_unsafe_binding_cannot_be_rendered[boolean-uid]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_foreign_or_unsafe_binding_cannot_be_rendered[extra]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_foreign_or_unsafe_binding_cannot_be_rendered[missing]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_foreign_or_unsafe_binding_cannot_be_rendered[nan]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_foreign_or_unsafe_binding_cannot_be_rendered[relative-path]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_genesis_and_server_material_do_not_share_an_initialization_path",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_identity_text_is_quoted_data_without_becoming_fixture_code",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_native_material_keeps_the_complete_installation_selected_context",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_unsafe_import_roots_cannot_be_rendered[nul-byte]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_unsafe_import_roots_cannot_be_rendered[parent-component]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_material.py::test_unsafe_import_roots_cannot_be_rendered[relative]",
+      "purpose_sha256": "fe674ce744c52449e502626cac66907ecbe5cd221077a7e22eb6edb9d0834976"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[duplicate]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[foreign]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[none]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[not-socket]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[payload]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_descriptor_transfer_reader_uses_complete_kernel_originals_without_opening_fds[rights-extent]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_input_pack_retains_complete_fixed_context_program_and_launcher_originals",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_missing_prerequisite_refuses_before_any_native_tool[checkpoint]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_missing_prerequisite_refuses_before_any_native_tool[guest]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_missing_prerequisite_refuses_before_any_native_tool[storage-extent]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_missing_prerequisite_refuses_before_any_native_tool[storage]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_qualification_requires_independent_originals_and_distinct_cleanup[cleanup]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_qualification_requires_independent_originals_and_distinct_cleanup[independent-reader]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_qualification_requires_independent_originals_and_distinct_cleanup[malformed-original]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_qualification_requires_independent_originals_and_distinct_cleanup[none]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[after-eof]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[missing-eof]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[none]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[payload]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[peer]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[sender]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_reader_requires_complete_payload_credentials_and_connection_origin[truncated]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_remote_source_is_inert_on_import_and_keeps_native_claims_closed",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_snapshot_checks_original_bytes_extent_custody_and_aliases[alias]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_snapshot_checks_original_bytes_extent_custody_and_aliases[bytes]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_snapshot_checks_original_bytes_extent_custody_and_aliases[mode]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_snapshot_checks_original_bytes_extent_custody_and_aliases[none]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_snapshot_checks_original_bytes_extent_custody_and_aliases[omitted]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_trace_frames_preserve_complete_split_output_and_order[1]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_trace_frames_preserve_complete_split_output_and_order[4096]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_inspection_observation.py::test_trace_frames_preserve_complete_split_output_and_order[7]",
+      "purpose_sha256": "4289084f5b3b08f244a82dacb41a00a867a137f8ffd84283cb72e66fd3e3cd2a"
     },
     {
       "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[extra]",

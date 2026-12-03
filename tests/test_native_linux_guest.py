@@ -806,6 +806,18 @@ def controlled_owner_entrypoint(
     result["controlled_observation"] = True
 
 
+def controlled_checkpoint_inspection(
+    fixture, report, calls, guest, temporary, progress, result, storage, checkpoint, *, root_command
+):
+    assert guest is fixture["guest"] and temporary == fixture["temporary"]
+    assert result is report["owner_checkpoint_inspection"]
+    assert storage is report["storage"] and checkpoint is report["owner_checkpoint"]
+    assert calls == ["checkpoint"]
+    assert root_command is native.root_run and guest.observation is not None
+    calls.append("inspection")
+    result["controlled_observation"] = True
+
+
 def controlled_owner_checkpoint(
     fixture, report, storage_calls, events, calls, guest, temporary, progress, result, storage
 ):
@@ -943,6 +955,12 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
         partial(
             controlled_owner_checkpoint, fixture, report, storage_calls, events, checkpoint_calls
         ),
+    )
+
+    monkeypatch.setattr(
+        native,
+        "qualify_inspection",
+        partial(controlled_checkpoint_inspection, fixture, report, checkpoint_calls),
     )
 
     def process_kill(guest, progress, temporary, result):
@@ -1093,7 +1111,7 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
     else:
         invoke()
     assert checkpoint_calls == (
-        [] if any((refused, storage_error, reboot_error)) else ["checkpoint"]
+        [] if any((refused, storage_error, reboot_error)) else ["checkpoint", "inspection"]
     )
     assert_boot_coordinator_outcome(
         fixture,
