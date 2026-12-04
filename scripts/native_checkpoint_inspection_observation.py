@@ -20,6 +20,7 @@ from scripts import owner_launcher
 from scripts.native_checkpoint_inspection_programs import (
     CLIENT,
     initialization_program,
+    publication_program,
     server_program,
 )
 from scripts.native_linux_guest import GuestBootError
@@ -152,15 +153,32 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             }
     checkpoint._inventory(value["installed_before"]["launches"], launches)
     context = inputs["context"]
-    require(set(inputs["programs"]) == set(context["contexts"]) | {"genesis"}, "program-extent")
+    expected_programs = set(context["contexts"]) | {"genesis"}
+    for name in context["publication_contexts"]:
+        expected_programs.add("publication-" + name)
+        if name != "foreign":
+            expected_programs.update(
+                ("publication-genesis-" + name, "publication-inspection-" + name)
+            )
+    require(set(inputs["programs"]) == expected_programs, "program-extent")
     require(
         set(value["programs_before"])
         == {name + ".py" for name in inputs["programs"]} | {"client.py"},
         "installed-program-extent",
     )
     for name, row in inputs["programs"].items():
-        binding = context["contexts"]["valid" if name == "genesis" else name]
-        renderer = initialization_program if name == "genesis" else server_program
+        if name.startswith("publication-genesis-"):
+            binding = context["publication_contexts"][name.removeprefix("publication-genesis-")]
+            renderer = initialization_program
+        elif name.startswith("publication-inspection-"):
+            binding = context["publication_contexts"][name.removeprefix("publication-inspection-")]
+            renderer = server_program
+        elif name.startswith("publication-"):
+            binding = context["publication_contexts"][name.removeprefix("publication-")]
+            renderer = publication_program
+        else:
+            binding = context["contexts"]["valid" if name == "genesis" else name]
+            renderer = initialization_program if name == "genesis" else server_program
         raw = original(row)
         require(raw == renderer(Path(context["library"]), binding), "literal-program-changed")
         entrypoint._file_metadata(
@@ -315,6 +333,11 @@ def traced_actor(row: dict[str, Any], c: dict[str, Any], authority: str) -> dict
             c["trace_filter"],
             "-o",
             c["observation_sink"]["configuration"]["mount"] + "/inspection/traces/" + row["label"],
+            *(
+                ["--inject=fsync:error=EIO:when=" + row["label"].rsplit("-", 1)[1]]
+                if row["label"] in {"publication-server-fsync-1", "publication-server-fsync-2"}
+                else []
+            ),
             *row["argv"],
         ],
         "observer-command-changed",
@@ -338,10 +361,27 @@ def traced_actor(row: dict[str, Any], c: dict[str, Any], authority: str) -> dict
         in decoded["opened"],
         "backend-not-imported",
     )
+    if name in {
+        "publication-valid",
+        "publication-foreign",
+        "publication-depth-1",
+        "publication-depth-2",
+        "publication-depth-4",
+    }:
+        require(
+            c["inputs"]["context"]["library"] + "/fishhat_owner/checkpoint_publication.py"
+            in decoded["opened"],
+            "publication-not-imported",
+        )
     observed = frames(row["stdout"], decoded["events"])
     require([value for value, _, _ in observed] == row["messages"], "stdout-messages-unbound")
     require(all(value["pid"] == trace["pid"] for value, _, _ in observed), "reply-process-unbound")
-    return {"raw": raw, "events": decoded["events"], "frames": observed}
+    return {
+        "raw": raw,
+        "events": decoded["events"],
+        "opened_rows": decoded["opened_rows"],
+        "frames": observed,
+    }
 
 
 def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -372,8 +412,26 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
             process_origin(facts, row, c)
         if row["traced"]:
             require(row["uid"] == row["gid"] == 0, "custodian-principal")
-            decoded[label] = traced_actor(row, c, authority)
-            if label != "genesis":
+            name = PurePosixPath(row["argv"][0]).parent.name
+            if name.startswith("publication-"):
+                selected = (
+                    name.removeprefix("publication-")
+                    .removeprefix("genesis-")
+                    .removeprefix("inspection-")
+                )
+                selected_authority = c["inputs"]["context"]["publication_contexts"][selected][
+                    "authority"
+                ]
+            else:
+                selected_authority = authority
+            decoded[label] = traced_actor(row, c, selected_authority)
+            may_publish = name.startswith("publication-genesis-") or name in {
+                "publication-valid",
+                "publication-depth-1",
+                "publication-depth-2",
+                "publication-depth-4",
+            }
+            if label != "genesis" and not may_publish:
                 require(
                     not any(
                         event["kind"] in {"write", "linkat", "renameat", "unlink"}
@@ -386,7 +444,9 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
     return rows, decoded
 
 
-def request_messages(lines: list[str], complete: str, peer: tuple[int, int, int]) -> None:
+def request_messages(
+    lines: list[str], complete: str, peer: tuple[int, int, int], *, expected: bytes = b"inspect\n"
+) -> None:
     """Require complete input, EOF and kernel credentials before a record read."""
     received = []
     eof = False
@@ -414,7 +474,7 @@ def request_messages(lines: list[str], complete: str, peer: tuple[int, int, int]
             received.append(payload)
         else:
             eof = True
-    require(eof and b"".join(received) == b"inspect\n", "incomplete-or-foreign-request")
+    require(eof and b"".join(received) == expected, "incomplete-or-foreign-request")
     peers = [line for line in lines if line.startswith("getsockopt(") and "SO_PEERCRED" in line]
     require(len(peers) == 1, "connection-peer-unavailable")
     actual = re.findall(r"pid=([0-9]+), uid=([0-9]+), gid=([0-9]+)", peers[0])
@@ -698,6 +758,8 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     for key in ("input_sha256", "bootstrap_sha256"):
         require(value[key] == c[key] == c["inputs"][key], "input-identity")
     installed(value, c["inputs"])
+    from scripts.native_checkpoint_publication_observation import verify_publication
+
     helper = Path(__file__).with_name("validation_timeouts.py").read_bytes()
     helper_digest = hashlib.sha256(helper).hexdigest()
     require(
@@ -761,14 +823,16 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
         }:
             exchange(row, rows, traces, c, raw)
     custody_cases(cases, rows, traces, c)
+    verify_publication(value, c, rows, traces)
     expected_roots = {
         context["prefix"],
         context["contexts"]["valid"]["journal"],
+        context["publication_journal"],
         c["observation_sink"]["configuration"]["mount"] + "/inspection",
     }
     require(
         {row["path"] for row in value["cleanup"]} == expected_roots
-        and len(value["cleanup"]) == 3
+        and len(value["cleanup"]) == 4
         and all(row["absent"] is True and len(row["identity"]) == 2 for row in value["cleanup"]),
         "owned-namespace-cleanup",
     )

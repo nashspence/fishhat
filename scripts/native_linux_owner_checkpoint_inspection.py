@@ -1,4 +1,4 @@
-"""Prepare a separate installed inspection experiment in the admitted Linux guest."""
+"""Prepare installed inspection and publication experiments in the admitted guest."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from scripts import owner_launcher
 from scripts.native_checkpoint_inspection_programs import (
     CLIENT,
     initialization_program,
+    publication_program,
     server_program,
 )
 from scripts.native_linux_guest import Guest, GuestBootError
@@ -36,7 +37,9 @@ print(json.dumps({"uid":os.geteuid(),"pid":os.getpid(),"sha256":checksum},sort_k
 
 SCOPE = "disposable-guest-commissioned-checkpoint-inspection-only"
 TRACE_FILTER = "trace=%file,%process,%creds,%network,close,close_range,read,write,writev,fsync,fdatasync,flock,fchmod,fcntl,dup,dup2,dup3,getdents64,flistxattr,fgetxattr"
-STRING_LIMIT = 65536
+# Required record, wire and observer-output bytes must remain complete; readers
+# reject truncation. Unrelated interpreter-import payloads need no full display.
+STRING_LIMIT = 4096
 LAUNCHER_FILES = ("launch", "launch.c", "targets.h", "launcher.json")
 
 
@@ -79,6 +82,20 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         for _ in range(depth):
             contact /= "d"
         contexts["depth-" + str(depth)] = binding | {"endpoint": str(contact / "checkpoint.sock")}
+    publication = {}
+    for name, depth in (("valid", 0), ("depth-1", 1), ("depth-2", 2), ("depth-4", 4)):
+        root = prefix / "publication" / name
+        for _ in range(depth):
+            root /= "d"
+        publication[name] = binding | {
+            "endpoint": str(root / "contact/checkpoint.sock"),
+            "authority": str(root / "authority"),
+            "journal": str(journal.with_name("publication-" + token.hex) / name),
+            "journal_id": str(uuid.uuid5(token, "checkpoint-publication-journal-" + name)),
+        }
+    publication["foreign"] = publication["valid"] | {
+        "owner_id": str(uuid.uuid5(token, "unselected-publication-owner"))
+    }
     return {
         "scope": SCOPE,
         "enrollment": guest.enrollment,
@@ -91,6 +108,8 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         "peer_uid": peer["uid"],
         "peer_gid": peer["gid"],
         "contexts": contexts,
+        "publication_contexts": publication,
+        "publication_journal": str(journal.with_name("publication-" + token.hex)),
     }
 
 
@@ -111,6 +130,11 @@ def _prepare_inputs(
     programs.update(
         {name: server_program(library, binding) for name, binding in context["contexts"].items()}
     )
+    for name, binding in context["publication_contexts"].items():
+        programs["publication-" + name] = publication_program(library, binding)
+        if name != "foreign":
+            programs["publication-inspection-" + name] = server_program(library, binding)
+            programs["publication-genesis-" + name] = initialization_program(library, binding)
     builds = {}
     bindings = {}
     program_originals = {}
@@ -162,6 +186,9 @@ def _prepare_inputs(
             "context.json": context_raw,
             "client.py": CLIENT.encode(),
             "scripts/__init__.py": b"",
+            "scripts/native_checkpoint_publication_remote.py": Path(__file__)
+            .with_name("native_checkpoint_publication_remote.py")
+            .read_bytes(),
             "scripts/validation_timeouts.py": Path(__file__)
             .with_name("validation_timeouts.py")
             .read_bytes(),
@@ -218,7 +245,7 @@ def qualify_inspection(
     observation_sink: dict[str, Any],
     root_command: Callable[[list[str], str, float], None],
 ) -> None:
-    """Observe one commissioned readonly context; confer no admission or writer authority."""
+    """Observe separate installed actions; confer no admission or journal writer authority."""
     from scripts.native_checkpoint_inspection_observation import verify_observation
     from scripts.native_linux_owner_checkpoint import CLEANUP
 
@@ -335,6 +362,7 @@ def qualify_inspection(
             roots = [
                 inputs["context"]["prefix"],
                 inputs["context"]["contexts"]["valid"]["journal"],
+                inputs["context"]["publication_journal"],
                 observation_sink["configuration"]["mount"] + "/inspection",
             ]
             cleanup = guest.guarded(

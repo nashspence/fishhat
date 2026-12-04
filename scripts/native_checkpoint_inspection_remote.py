@@ -174,7 +174,14 @@ class Observer:
         gid: int = 0,
         inherited: tuple[int, ...] = (),
         traced: bool = False,
+        inject: str | None = None,
     ) -> dict[str, Any]:
+        assert inject in (
+            None,
+            "--inject=fsync:error=EIO:when=1",
+            "--inject=fsync:error=EIO:when=2",
+        )
+        assert inject is None or traced
         command = argv
         if traced:
             assert uid == gid == 0 and (not inherited)
@@ -191,6 +198,7 @@ class Observer:
                 self.c["trace_filter"],
                 "-o",
                 str(self.traces / label),
+                *([inject] if inject is not None else []),
                 *argv,
             ]
         child = subprocess.Popen(
@@ -470,7 +478,12 @@ class Observer:
             self.journal.parent.stat().st_dev,
         )
         self.work = self.observation / "inspection"
-        for path, mode in ((self.prefix, 493), (self.journal, 448), (self.work, 448)):
+        for path, mode in (
+            (self.prefix, 0o755),
+            (self.journal, 0o700),
+            (Path(self.context["publication_journal"]), 0o700),
+            (self.work, 0o700),
+        ):
             path.mkdir(mode=mode)
             path.chmod(mode)
             self.owned.append((path, self.identity(path)))
@@ -513,6 +526,9 @@ class Observer:
         # product processes have separate isolated imports and never receive it.
         helper = self.inputs / "scripts/validation_timeouts.py"
         self.result["watchdog_helper_before"] = self.metadata(helper)
+        self.result["publication_helper_before"] = self.metadata(
+            self.inputs / "scripts/native_checkpoint_publication_remote.py"
+        )
         sys.path.insert(0, str(self.inputs))
         from scripts.validation_timeouts import Deadline
 
@@ -622,8 +638,12 @@ class Observer:
 
     def prepare_context(self) -> None:
         self.launches.chmod(0o555)
-        for binding in self.context["contexts"].values():
-            Path(binding["authority"]).mkdir(mode=0o700, exist_ok=True)
+        for binding in (
+            *self.context["contexts"].values(),
+            *self.context["publication_contexts"].values(),
+        ):
+            Path(binding["authority"]).mkdir(mode=0o700, exist_ok=True, parents=True)
+            Path(binding["journal"]).mkdir(mode=0o700, exist_ok=True, parents=True)
             contact = self.prefix
             for component in Path(binding["endpoint"]).parent.relative_to(self.prefix).parts:
                 contact /= component
@@ -669,14 +689,26 @@ class Observer:
         self.finish(actor)
         self.unchanged()
 
-    def transferred_descriptor(self, actor: dict[str, Any], name: str, *, prefix: bool) -> None:
+    def transferred_descriptor(
+        self,
+        actor: dict[str, Any],
+        name: str,
+        *,
+        prefix: bool,
+        payload: bytes = b"inspect\n",
+        endpoint: str | None = None,
+        command: str = "inspect",
+        cases: list[dict[str, Any]] | None = None,
+    ) -> None:
         receiving, exporting = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         self.borrowed.extend((receiving, exporting))
         receiving.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
         receiving.settimeout(self.c["child_timeout"])
         request: dict[str, Any] = {"export": True, "control_fd": exporting.fileno()}
+        if endpoint is not None:
+            request["endpoint"] = endpoint
         if prefix:
-            request["prefix"] = b"insp".hex()
+            request["prefix"] = payload[:4].hex()
         entry, connected = self.client(name + "-source", request, inherited=(exporting.fileno(),))
         assert connected["stage"] == "connected"
         exporting.close()
@@ -710,14 +742,14 @@ class Observer:
                 name + "-receiver",
                 {
                     "connection_fd": descriptor,
-                    "parts": [(b"ect\n" if prefix else b"inspect\n").hex()],
+                    "parts": [(payload[4:] if prefix else payload).hex()],
                 },
                 uid=foreign_uid,
                 gid=foreign_gid,
                 inherited=(descriptor,),
             )
             assert connected["stage"] == "connected"
-            self.send(actor, "inspect")
+            self.send(actor, command)
             self.send(receiver, "send")
             terminal = self.message(receiver)
             status = self.message(actor)
@@ -729,11 +761,12 @@ class Observer:
             after = self.descriptors(actor["pid"])
             assert before == after
             self.unchanged()
-            self.result["cases"].append(
+            (self.result["cases"] if cases is None else cases).append(
                 {
                     "name": name,
                     "outcome": "refused",
                     "server": status,
+                    "server_message_index": len(actor["messages"]) - 1,
                     "terminal": terminal,
                     "client_actor": receiver["label"],
                     "source_actor": entry["label"],
@@ -976,6 +1009,14 @@ class Observer:
         self.unsafe_parent()
         self.interrupted_contact()
         self.path_extents()
+        from scripts.native_checkpoint_publication_remote import exercise
+
+        origin = sys.modules["scripts.native_checkpoint_publication_remote"].__file__
+        assert (
+            isinstance(origin, str)
+            and Path(origin) == self.inputs / "scripts/native_checkpoint_publication_remote.py"
+        )
+        exercise(self)
         self.unchanged()
         self.result["authority_after"] = self.snapshot(self.authority)
         self.result["journal_after"] = self.snapshot(self.journal)
@@ -992,6 +1033,10 @@ class Observer:
             self.inputs / "scripts/validation_timeouts.py"
         )
         assert self.result["watchdog_helper_before"] == self.result["watchdog_helper_after"]
+        self.result["publication_helper_after"] = self.metadata(
+            self.inputs / "scripts/native_checkpoint_publication_remote.py"
+        )
+        assert self.result["publication_helper_before"] == self.result["publication_helper_after"]
         self.result["status"] = "observed"
 
     def cleanup(self) -> None:
