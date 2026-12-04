@@ -66,7 +66,7 @@ from scripts.run_stats import RunStats, valid_stats
 from scripts.validation import source_identity
 from scripts.validation_timeouts import Deadline, current, invocation, watchdog
 
-VERSION = "1:8.2.2+ds-0ubuntu1.18"
+VERSION = "1:8.2.2+ds-0ubuntu1.20"
 PACKAGES = ("qemu-system-x86", "qemu-utils")
 QEMU = Path("/usr/bin/qemu-system-x86_64")
 COMMAND_ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}
