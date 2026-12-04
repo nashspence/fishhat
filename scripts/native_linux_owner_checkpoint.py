@@ -17,7 +17,6 @@ from scripts import native_linux_owner_entrypoint as entrypoint
 from scripts import native_linux_owner_wheels as wheels
 from scripts.native_checkpoint_fixture import REMOTE
 from scripts.native_checkpoint_probe import PROGRAM
-from scripts.native_checkpoint_sink import checkpoint_sink
 from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import watchdog
@@ -241,6 +240,8 @@ def qualify_checkpoint(
     progress: Callable[[str], AbstractContextManager[None]],
     report: dict[str, Any],
     storage: dict[str, Any],
+    *,
+    observation_sink: dict[str, Any],
 ) -> None:
     from scripts.native_checkpoint_observation import verify_observation
 
@@ -262,11 +263,7 @@ def qualify_checkpoint(
         resources_destroyed_with_guest=False,
     )
     try:
-        report["observation_storage"] = {}
-        with (
-            checkpoint_sink(guest, storage["filesystems"], report["observation_storage"]) as sink,
-            tempfile.TemporaryDirectory(prefix="fh-checkpoint-", dir=temporary) as directory,
-        ):
+        with tempfile.TemporaryDirectory(prefix="fh-checkpoint-", dir=temporary) as directory:
             with progress("guest-owner-checkpoint-inputs"):
                 path, inputs = _prepare_inputs(guest, Path(directory))
             report["inputs"] = inputs
@@ -281,7 +278,7 @@ def qualify_checkpoint(
                 "peer_uid": identity["uid"],
                 "peer_gid": identity["gid"],
                 "storage": storage["filesystems"],
-                "observation_sink": sink,
+                "observation_sink": observation_sink,
                 "cases": list(CASES),
                 "heads": [
                     hashlib.sha256(("checkpoint-head-" + name).encode()).hexdigest()

@@ -5,7 +5,7 @@ import base64
 import copy
 import hashlib
 import json
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
@@ -146,6 +146,7 @@ def test_missing_prerequisite_refuses_before_any_native_tool(tmp_path, failure):
             {},
             storage,
             checkpoint,
+            observation_sink={},
             root_command=lambda *_: pytest.fail("native root action"),
         )
 
@@ -174,10 +175,6 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
     sink = {"configuration": {"mount": "/run/fixture-observation"}}
     calls, checks = [], []
     observation = {"actors": [], "observer_pid": 123}
-
-    @contextmanager
-    def storage_sink(*args):
-        yield sink
 
     def guarded(argv, enrollment, boot, **kwargs):
         assert enrollment == subject.enrollment and boot == subject.observed["boot_id"]
@@ -213,7 +210,6 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
     subject.guarded = guarded
     monkeypatch.setattr(native.owner_launcher, "provision_tools", lambda *_: {"controlled": True})
     monkeypatch.setattr(native, "_prepare_inputs", lambda *_: (path, inputs))
-    monkeypatch.setattr(native, "checkpoint_sink", storage_sink)
     monkeypatch.setattr(reader, "verify_observation", verify)
     report = {}
     storage = {
@@ -229,6 +225,7 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
         report,
         storage,
         {"status": "passed"},
+        observation_sink=sink,
         root_command=lambda *_: pytest.fail("root execution"),
     )
     if failure == "none":

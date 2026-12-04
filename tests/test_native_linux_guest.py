@@ -28,7 +28,7 @@ from scripts.run_stats import valid_stats
 CHECK_PURPOSE = {
     "purpose": "validation-tooling",
     "authority": ["scripts/native_linux_guest.py", "scripts/native_linux_enrollment.py"],
-    "scope": "private seed/key custody, exact SSH options, loopback process ownership and guest OS/kernel/boot/enrollment guards with required statistics and ordered reboot/storage/process/transport/exhaustion/release/cleanup/partial-quota handoffs and controller-reap-before-cold-snapshot and separately reported retained-input cold-controller-replacement handoffs",
+    "scope": "private seed/key custody, exact SSH options, loopback process ownership and guest OS/kernel/boot/enrollment guards with required statistics and ordered reboot/storage/process/transport/exhaustion/release/cleanup/partial-quota handoffs and one verified observation-sink lifetime across separately cleaned checkpoint/inspection experiments and controller-reap-before-cold-snapshot and separately reported retained-input cold-controller-replacement handoffs",
     "relationship": "no-product-claim",
     "reason": "Controlled tool/SSH observations and execution of the production remote guard against fake filesystem reads challenge tooling only. No image is downloaded, QEMU started or native owner qualified; actual guest behavior requires the separate enrolled main run.",
     "claims": [],
@@ -806,20 +806,52 @@ def controlled_owner_entrypoint(
     result["controlled_observation"] = True
 
 
+def controlled_checkpoint_sink(fixture, report, calls, guest, storage, result):
+    assert guest is fixture["guest"] and storage is report["storage"]["filesystems"]
+    assert result is report["owner_checkpoint"]["observation_storage"]
+    assert result is report["owner_checkpoint_inspection"]["observation_storage"]
+    assert not calls
+    fixture["checkpoint_sink"] = {"configuration": {"mount": "/controlled/observation"}}
+    return nullcontext(fixture["checkpoint_sink"])
+
+
 def controlled_checkpoint_inspection(
-    fixture, report, calls, guest, temporary, progress, result, storage, checkpoint, *, root_command
+    fixture,
+    report,
+    calls,
+    guest,
+    temporary,
+    progress,
+    result,
+    storage,
+    checkpoint,
+    *,
+    observation_sink,
+    root_command,
 ):
     assert guest is fixture["guest"] and temporary == fixture["temporary"]
     assert result is report["owner_checkpoint_inspection"]
     assert storage is report["storage"] and checkpoint is report["owner_checkpoint"]
     assert calls == ["checkpoint"]
+    assert observation_sink is fixture["checkpoint_sink"]
     assert root_command is native.root_run and guest.observation is not None
     calls.append("inspection")
     result["controlled_observation"] = True
 
 
 def controlled_owner_checkpoint(
-    fixture, report, storage_calls, events, calls, guest, temporary, progress, result, storage
+    fixture,
+    report,
+    storage_calls,
+    events,
+    calls,
+    guest,
+    temporary,
+    progress,
+    result,
+    storage,
+    *,
+    observation_sink,
 ):
     assert guest is fixture["guest"] and result is report["owner_checkpoint"]
     assert temporary == fixture["temporary"] and storage is report["storage"]
@@ -832,6 +864,7 @@ def controlled_owner_checkpoint(
         in arguments
     )
     assert set(guest.inputs.files) == {"base.img", "root.qcow2", "control.qcow2", "data.qcow2"}
+    assert observation_sink is fixture["checkpoint_sink"]
     calls.append("checkpoint")
     result["controlled_observation"] = True
 
@@ -931,6 +964,7 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
         assert report["boot_verified"] and report["peer_authenticated"]
         assert report["denied_mutation_canary_absent"]
         assert inject_failure is storage_error
+        result["filesystems"] = {"root": {}, "control": {}, "data": {}}
         storage_calls.append("storage")
         if storage_error:
             raise native.GuestStorageError("controlled-storage-refusal")
@@ -948,6 +982,12 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
     monkeypatch.setattr(native, "qualify_storage", qualify)
 
     checkpoint_calls = []
+
+    monkeypatch.setattr(
+        native,
+        "checkpoint_sink",
+        partial(controlled_checkpoint_sink, fixture, report, checkpoint_calls),
+    )
 
     monkeypatch.setattr(
         native,
@@ -1353,3 +1393,80 @@ def test_captured_restored_boot_failure_propagates_without_restart_or_acceptance
     with pytest.raises(guests.GuestBootError, match="controlled-restored-boot-failure"):
         native.captured_guest_checks(guest, custody, snapshots, temporary, "c" * 64, report)
     assert "retained_restart" not in report
+
+
+@pytest.mark.parametrize("failure", [None, "checkpoint", "inspection", "verify", "cleanup"])
+def test_checkpoint_experiments_keep_one_owned_sink_through_both_cleanups(
+    tmp_path, monkeypatch, failure
+):
+    subject = object()
+    storage = {"filesystems": {"root": {}, "control": {}, "data": {}}}
+    report = {"storage": storage}
+    sink = {"configuration": {"mount": "/controlled/observation"}}
+    events = []
+    original = guests.GuestBootError("controlled-" + str(failure))
+
+    @contextmanager
+    def owned(guest, filesystems, result):
+        assert guest is subject and filesystems is storage["filesystems"]
+        assert result is report["owner_checkpoint"]["observation_storage"]
+        assert result is report["owner_checkpoint_inspection"]["observation_storage"]
+        assert events == []
+        events.append("prepare")
+        try:
+            yield sink
+            events.append("verify")
+            if failure == "verify":
+                raise original
+        finally:
+            events.append("cleanup")
+            if failure == "cleanup":
+                raise original
+
+    def checkpoint(guest, temporary, progress, result, selected_storage, *, observation_sink):
+        assert guest is subject and temporary == tmp_path and selected_storage is storage
+        assert observation_sink is sink and result is report["owner_checkpoint"]
+        assert events == ["prepare"]
+        events.append("checkpoint-cleanup")
+        if failure == "checkpoint":
+            raise original
+        result["status"] = "passed"
+
+    def inspection(
+        guest,
+        temporary,
+        progress,
+        result,
+        selected_storage,
+        accepted_checkpoint,
+        *,
+        observation_sink,
+        root_command,
+    ):
+        assert guest is subject and temporary == tmp_path and selected_storage is storage
+        assert observation_sink is sink and result is report["owner_checkpoint_inspection"]
+        assert root_command is native.root_run
+        assert accepted_checkpoint is report["owner_checkpoint"]
+        assert accepted_checkpoint["status"] == "passed"
+        assert events == ["prepare", "checkpoint-cleanup"]
+        events.append("inspection-cleanup")
+        if failure == "inspection":
+            raise original
+        result["status"] = "passed"
+
+    monkeypatch.setattr(native, "checkpoint_sink", owned)
+    monkeypatch.setattr(native, "qualify_checkpoint", checkpoint)
+    monkeypatch.setattr(native, "qualify_inspection", inspection)
+    if failure is None:
+        native.qualify_checkpoint_experiments(subject, tmp_path, report)
+    else:
+        with pytest.raises(guests.GuestBootError) as error:
+            native.qualify_checkpoint_experiments(subject, tmp_path, report)
+        assert error.value is original
+    assert events == (
+        ["prepare", "checkpoint-cleanup", "cleanup"]
+        if failure == "checkpoint"
+        else ["prepare", "checkpoint-cleanup", "inspection-cleanup", "cleanup"]
+        if failure == "inspection"
+        else ["prepare", "checkpoint-cleanup", "inspection-cleanup", "verify", "cleanup"]
+    )

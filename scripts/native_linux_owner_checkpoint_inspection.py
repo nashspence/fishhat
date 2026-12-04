@@ -23,7 +23,6 @@ from scripts.native_checkpoint_inspection_programs import (
     initialization_program,
     server_program,
 )
-from scripts.native_checkpoint_sink import checkpoint_sink
 from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import watchdog
@@ -216,6 +215,7 @@ def qualify_inspection(
     storage: dict[str, Any],
     checkpoint: dict[str, Any],
     *,
+    observation_sink: dict[str, Any],
     root_command: Callable[[list[str], str, float], None],
 ) -> None:
     """Observe one commissioned readonly context; confer no admission or writer authority."""
@@ -242,11 +242,7 @@ def qualify_inspection(
     try:
         tools = owner_launcher.provision_tools(guest.command, root_command, progress)
         report["build_tools"] = tools
-        report["observation_storage"] = {}
-        with (
-            checkpoint_sink(guest, storage["filesystems"], report["observation_storage"]) as sink,
-            tempfile.TemporaryDirectory(prefix="fh-inspection-", dir=temporary) as directory,
-        ):
+        with tempfile.TemporaryDirectory(prefix="fh-inspection-", dir=temporary) as directory:
             with progress("guest-owner-inspection-inputs"):
                 path, inputs = _prepare_inputs(guest, Path(directory), tools)
             report["inputs"] = inputs
@@ -282,7 +278,7 @@ def qualify_inspection(
                 "peer_uid": inputs["context"]["peer_uid"],
                 "peer_gid": inputs["context"]["peer_gid"],
                 "fixture_client_executable_sha256": identity["sha256"],
-                "observation_sink": sink,
+                "observation_sink": observation_sink,
                 "observer_pins": entrypoint.OBSERVER_PINS,
                 "trace_filter": TRACE_FILTER,
                 "string_limit": STRING_LIMIT,
@@ -339,7 +335,7 @@ def qualify_inspection(
             roots = [
                 inputs["context"]["prefix"],
                 inputs["context"]["contexts"]["valid"]["journal"],
-                sink["configuration"]["mount"] + "/inspection",
+                observation_sink["configuration"]["mount"] + "/inspection",
             ]
             cleanup = guest.guarded(
                 [
