@@ -104,6 +104,39 @@ except (ContractError, OSError) as error:
     ).encode("ascii")
 
 
+def publication_program(library: Path, binding: dict[str, Any]) -> bytes:
+    """Fixed publication action, with a separate private observer control pipe."""
+    return (
+        _preamble(library, binding)
+        + "from fishhat_owner.checkpoint_publication import _PublicationCustodian\n"
+        + r"""
+metrics = {}
+try:
+    with _PublicationCustodian(binding, metrics) as custodian:
+        print(json.dumps({"stage":"ready","pid":os.getpid()},sort_keys=True),flush=True)
+        for command in sys.stdin:
+            if command == "close\n":
+                break
+            assert command in ("inspect\n", "publish\n")
+            try:
+                if command == "inspect\n":
+                    custodian.inspect_once()
+                else:
+                    custodian.publish_once()
+            except (ContractError, OSError) as error:
+                result={"stage":"refused","error":type(error).__name__}
+            else:
+                result={"stage":"inspected" if command == "inspect\n" else "published","error":None}
+            print(json.dumps(result|{"pid":os.getpid(),"metrics":dict(metrics),
+                "fenced":custodian._publication_fenced},sort_keys=True),flush=True)
+    print(json.dumps({"stage":"closed","pid":os.getpid()},sort_keys=True),flush=True)
+except (ContractError, OSError) as error:
+    print(json.dumps({"stage":"failed","pid":os.getpid(),"error":type(error).__name__},sort_keys=True),flush=True)
+    raise SystemExit(2)
+"""
+    ).encode("ascii")
+
+
 CLIENT = r"""
 import array, errno, json, os, socket, struct, sys
 c=json.loads(sys.argv[1])

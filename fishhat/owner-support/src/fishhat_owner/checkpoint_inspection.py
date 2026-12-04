@@ -16,7 +16,7 @@ import stat
 import struct
 import sys
 import threading
-from collections.abc import MutableMapping
+from collections.abc import Callable, MutableMapping
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
@@ -149,11 +149,14 @@ def _credentials(ancillary: list[tuple[int, int, bytes]]) -> tuple[int, int, int
     return credentials[0] if credentials else None
 
 
-def _request(
+def _message(
     connection: socket.socket,
     binding: _InstalledBinding,
     metrics: MutableMapping[str, int],
-) -> None:
+    *,
+    length: int,
+    valid_fragment: Callable[[int, bytes], bool],
+) -> bytes:
     _require(
         connection.family == socket.AF_UNIX
         and connection.type == socket.SOCK_STREAM
@@ -168,6 +171,7 @@ def _request(
         "checkpoint principal rejected",
     )
     position = 0
+    received = bytearray()
     # One descriptor slot permits closing any delivered prefix. The protocol
     # accepts no descriptors; the kernel closes excess truncated rights.
     control_size = socket.CMSG_SPACE(_CREDENTIAL.size) + socket.CMSG_SPACE(
@@ -175,7 +179,7 @@ def _request(
     )
     while True:
         payload, ancillary, flags, _ = connection.recvmsg(
-            len(_REQUEST) - position + 1, control_size, socket.MSG_CMSG_CLOEXEC
+            length - position + 1, control_size, socket.MSG_CMSG_CLOEXEC
         )
         _count(metrics, "request_receives")
         _count(metrics, "request_bytes", len(payload))
@@ -192,14 +196,31 @@ def _request(
                 credentials in (None, peer, (0, 0, 0)),
                 "checkpoint sender changed",
             )
-            _require(position == len(_REQUEST), "incomplete checkpoint inspection request")
-            return
+            _require(position == length, "incomplete checkpoint request")
+            return bytes(received)
         _require(credentials == peer, "checkpoint sender changed or unavailable")
         _require(
-            payload == _REQUEST[position : position + len(payload)],
-            "closed checkpoint inspection request required",
+            len(payload) <= length - position and valid_fragment(position, payload),
+            "closed checkpoint request required",
         )
+        received.extend(payload)
         position += len(payload)
+
+
+def _request(
+    connection: socket.socket,
+    binding: _InstalledBinding,
+    metrics: MutableMapping[str, int],
+) -> None:
+    _message(
+        connection,
+        binding,
+        metrics,
+        length=len(_REQUEST),
+        valid_fragment=lambda position, payload: (
+            payload == _REQUEST[position : position + len(payload)]
+        ),
+    )
 
 
 class _InspectionCustodian:

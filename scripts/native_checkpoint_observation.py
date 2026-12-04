@@ -209,6 +209,7 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
     descriptors: dict[int, str] = {0: "<stdin>", 1: "<stdout>", 2: "<stderr>"}
     events: list[dict[str, Any]] = []
     opened: list[str] = []
+    opened_rows: list[dict[str, Any]] = []
     stdout = bytearray()
 
     def relative(directory: str, name: str) -> str:
@@ -227,6 +228,7 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
             path = relative(directory, os.fsdecode(_bytes(name)))
             descriptors[int(result)] = path
             opened.append(path)
+            opened_rows.append({"path": path, "index": number})
             if _owned_path(path, authority):
                 require(
                     "O_NOFOLLOW" in flags and "O_CLOEXEC" in flags, "unprotected-checkpoint-open"
@@ -305,7 +307,7 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
                         "index": number,
                     }
                 )
-    return {"events": events, "opened": opened, "stdout": bytes(stdout)}
+    return {"events": events, "opened": opened, "opened_rows": opened_rows, "stdout": bytes(stdout)}
 
 
 def _current_reads(events: list[dict[str, Any]], authority: str) -> list[bytes]:

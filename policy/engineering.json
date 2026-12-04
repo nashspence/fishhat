@@ -3777,7 +3777,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "769406a4ee5f9d2498f679ff20d25edfb141889a07b2ed9b0fcc2ad74cb92b8e",
         "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
       },
       "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.close",
@@ -3807,7 +3807,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "769406a4ee5f9d2498f679ff20d25edfb141889a07b2ed9b0fcc2ad74cb92b8e",
         "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
       },
       "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.inspect_once",
@@ -3837,11 +3837,41 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "769406a4ee5f9d2498f679ff20d25edfb141889a07b2ed9b0fcc2ad74cb92b8e",
         "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
       },
       "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.__init__",
       "work": "O(P + B) protected path bytes and complete selected record/request/reply bytes per exchange"
+    },
+    "owner.checkpoint-publication.publish": {
+      "capacity": [
+        "Installed contact policy and native socket/storage capacity; unavailable custody refuses"
+      ],
+      "extent": "One exact installation-selected context and complete current record; no history scan",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.checkpoint-publication.publish",
+      "limits": [
+        [
+          "request_receive_bytes",
+          139
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_checkpoint_publication.py::test_complete_publications_have_linear_path_and_record_work",
+        "tests/test_checkpoint_publication.py::test_publication_retains_complete_refused_record_bytes"
+      ],
+      "proofs": [
+        "tests/test_checkpoint_publication.py::test_complete_publications_have_linear_path_and_record_work",
+        "tests/test_checkpoint_publication.py::test_publication_retains_complete_refused_record_bytes"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_publication.py": "cef8a31fb86d100fcc23a687680587f583e16413ec0ef9a2d0bea1196e51e607",
+        "tests/test_checkpoint_publication.py": "5ef574a6ef6baf461075a11684ab43d63d238a2baf0d5149253d8659545c2179"
+      },
+      "symbol": "fishhat_owner.checkpoint_publication:_PublicationCustodian.publish_once",
+      "work": "O(P + B) complete protected path and current-record bytes per exchange; linear complete serial exchanges"
     },
     "owner.checkpoint-store.initialize": {
       "capacity": [

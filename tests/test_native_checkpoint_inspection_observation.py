@@ -25,7 +25,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_inspection_remote.py",
         "scripts/native_linux_owner_checkpoint_inspection.py",
     ],
-    "scope": "invented syscall, credential, process and file originals plus mocked admission and positive cleanup handoffs for the separate readonly inspection experiment",
+    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication inputs and positive cleanup handoffs",
     "relationship": "no-product-claim",
     "reason": "Original-evidence corruption and orchestration controls execute only offline readers with controlled guest/tool responses; they cannot qualify native identity, permissions, recovery or performance.",
     "claims": [],
@@ -330,8 +330,22 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
         )
         context = json.loads(archive.read("context.json"))
         assert context == native.fixture_context(subject) == inputs["context"]
-        assert set(inputs["programs"]) == set(context["contexts"]) | {"genesis"}
-        assert len(calls) == len(inputs["programs"]) == 7
+        expected_programs = set(context["contexts"]) | {"genesis"}
+        for name in context["publication_contexts"]:
+            expected_programs.add("publication-" + name)
+            if name != "foreign":
+                expected_programs.update(
+                    ("publication-genesis-" + name, "publication-inspection-" + name)
+                )
+        assert set(inputs["programs"]) == expected_programs
+        assert len(calls) == len(inputs["programs"]) == 20
+        helper = "scripts/native_checkpoint_publication_remote.py"
+        assert archive.read(helper) == Path(helper).read_bytes()
+        assert context["publication_journal"] != context["contexts"]["valid"]["journal"]
+        assert all(
+            Path(binding["journal"]).parent == Path(context["publication_journal"])
+            for binding in context["publication_contexts"].values()
+        )
         for name, row in inputs["programs"].items():
             assert reader.original(row) == archive.read("programs/" + name + ".py")
             for role, original in inputs["builds"][name]["files_original"].items():
