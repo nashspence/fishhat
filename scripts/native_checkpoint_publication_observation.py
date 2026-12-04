@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import re
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 from typing import Any
 
@@ -117,15 +118,24 @@ def frame(
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[str], int]:
     actor = rows[row["server_actor"]]
     trace = traces[row["server_actor"]]
-    matches = [(begin, end) for value, begin, end in trace["frames"] if value == row["server"]]
-    require(len(matches) == 1 and row["server"] in actor["messages"], "server-frame-unbound")
-    begin, end = matches[0]
-    events = [
-        event
-        for event in trace["events"]
-        if begin <= event["index"] <= end and event["kind"] != "reply"
-    ]
-    lines = trace["raw"].splitlines()[begin : end + 1]
+    # Equal refusals can retain identical metrics. Bind the actual stdout
+    # ordinal, and index original ranges without rescanning the whole trace.
+    index = row["server_message_index"]
+    require(
+        type(index) is int
+        and 0 <= index < len(trace["frames"])
+        and len(trace["frames"]) == len(actor["messages"]),
+        "server-frame-unbound",
+    )
+    value, begin, end = trace["frames"][index]
+    require(value == row["server"] == actor["messages"][index], "server-frame-unbound")
+    if "line_rows" not in trace:
+        trace["line_rows"] = trace["raw"].splitlines()
+        trace["event_indices"] = [event["index"] for event in trace["events"]]
+    indices = trace["event_indices"]
+    selected = trace["events"][bisect_left(indices, begin) : bisect_right(indices, end)]
+    events = [event for event in selected if event["kind"] != "reply"]
+    lines = trace["line_rows"][begin : end + 1]
     return trace, events, lines, begin
 
 

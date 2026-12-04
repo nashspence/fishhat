@@ -23,7 +23,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_publication_remote.py",
         "scripts/native_checkpoint_inspection_programs.py",
     ],
-    "scope": "invented complete canonical records, request credentials, socket replies and file/syscall order; parsed inert fixed-program material",
+    "scope": "invented complete canonical records, request credentials, socket replies, original stdout ordinals and file/syscall order; parsed inert fixed-program material",
     "relationship": "no-product-claim",
     "reason": "Offline data readers and source parsing protect observation integrity only. No native process, socket, privilege change, filesystem authority or guest program executes.",
     "claims": [],
@@ -85,6 +85,7 @@ def packet():
         "descriptor_before": {"5": "anchor"},
         "descriptor_after": {"5": "anchor"},
         "server_actor": "server",
+        "server_message_index": 0,
         "client_actor": "client",
         "server": status,
         "terminal": terminal,
@@ -294,6 +295,36 @@ def test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply(scenar
     )
     traces = trace(lines, authority, row["server"])
     if change == "none":
+        reader.verify_exchange(row, c, rows, traces)
+    else:
+        with pytest.raises(GuestBootError):
+            reader.verify_exchange(row, c, rows, traces)
+
+
+@pytest.mark.parametrize(
+    "index, accepted",
+    [(0, True), (1, False), (2, False), (False, False)],
+    ids=["first-original", "second-original", "absent", "boolean"],
+)
+def test_identical_refusals_bind_the_original_stdout_ordinal(index, accepted):
+    row, rows, c, _, authority = packet()
+    row.update(
+        name="publication-conflict-fenced",
+        outcome="fenced",
+        after=copy.deepcopy(row["before"]),
+        server_message_index=index,
+    )
+    status = {"stage": "refused", "pid": 99, "fenced": True}
+    row["server"] = status
+    rows["server"]["messages"] = [dict(status), dict(status)]
+    raw = canonical(status)
+    first = f"write(1, {quoted(raw)}, {len(raw)}) = {len(raw)}"
+    # Identical status bytes follow a different actual receive window. Only
+    # the first window can demonstrate refusal without another request.
+    lines = [first, *credential_trace(), first]
+    traces = trace(lines, authority, status)
+    traces["server"]["frames"] = [(dict(status), 0, 0), (dict(status), 1, len(lines) - 1)]
+    if accepted:
         reader.verify_exchange(row, c, rows, traces)
     else:
         with pytest.raises(GuestBootError):

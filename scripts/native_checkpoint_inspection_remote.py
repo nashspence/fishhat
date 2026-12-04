@@ -766,6 +766,7 @@ class Observer:
                     "name": name,
                     "outcome": "refused",
                     "server": status,
+                    "server_message_index": len(actor["messages"]) - 1,
                     "terminal": terminal,
                     "client_actor": receiver["label"],
                     "source_actor": entry["label"],

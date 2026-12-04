@@ -10839,147 +10839,163 @@
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_fenced_instance_refuses_without_accepting_or_modifying_state[additional-receive]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_fenced_instance_refuses_without_accepting_or_modifying_state[none]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_fenced_instance_refuses_without_accepting_or_modifying_state[not-fenced]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_fenced_instance_refuses_without_accepting_or_modifying_state[state]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
+    },
+    {
+      "node": "tests/test_native_checkpoint_publication_observation.py::test_identical_refusals_bind_the_original_stdout_ordinal[absent]",
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
+    },
+    {
+      "node": "tests/test_native_checkpoint_publication_observation.py::test_identical_refusals_bind_the_original_stdout_ordinal[boolean]",
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
+    },
+    {
+      "node": "tests/test_native_checkpoint_publication_observation.py::test_identical_refusals_bind_the_original_stdout_ordinal[first-original]",
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
+    },
+    {
+      "node": "tests/test_native_checkpoint_publication_observation.py::test_identical_refusals_bind_the_original_stdout_ordinal[second-original]",
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_publication_material_uses_fixed_installed_context_and_separate_private_actions",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[anchor]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[directory-sync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[early-read]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[early-reply]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[early-unlock]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[file-sync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[fragment]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[frame]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[missing-write]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[no-eof]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[none]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[peer]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[record]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[reply]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_reader_binds_complete_authenticated_cas_and_durable_socket_reply[socket-extent]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[acknowledged-directory-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[acknowledged-file-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[acknowledged-lost-after-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[acknowledged-lost-before-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[none-directory-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[none-file-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[none-lost-after-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[none-lost-before-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[not-fenced-directory-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[not-fenced-file-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[not-fenced-lost-after-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[not-fenced-lost-before-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[wrong-record-directory-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[wrong-record-file-fsync]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[wrong-record-lost-after-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_publication_observation.py::test_uncertainty_keeps_complete_state_and_actual_failed_or_lost_reply[wrong-record-lost-before-send]",
-      "purpose_sha256": "668729b642a7d04ec97f9b28905d7eb0fa8fed055b1646ec58af47ec1ea3cb0b"
+      "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
       "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[extra]",

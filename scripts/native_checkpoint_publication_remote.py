@@ -91,6 +91,7 @@ class Publication:
             gid=gid,
         )
         status = None
+        server_index = None
         if connected["stage"] == "connect-rejected":
             assert outcome == "kernel-refusal"
             terminal = connected
@@ -107,6 +108,7 @@ class Publication:
                 joined = self.o.message(entry)
                 assert joined["stage"] == "joined" and joined["wait_status"] == 0
             status = self.o.message(actor)
+            server_index = len(actor["messages"]) - 1
             if outcome == "accepted":
                 expected = Path(self.contexts[name]["authority"], "current").read_bytes()
                 assert status["stage"] == ("inspected" if command == "inspect" else "published")
@@ -131,6 +133,7 @@ class Publication:
             "server_actor": actor["label"],
             "client_actor": entry["label"],
             "server": status,
+            "server_message_index": server_index,
             "terminal": terminal,
             "descriptor_before": fds,
             "descriptor_after": after_fds,
@@ -146,7 +149,13 @@ class Publication:
         refusal = self.o.message(actor)
         assert refusal["stage"] == "refused" and refusal["fenced"] is True
         self.remember(
-            {"name": label, "outcome": "fenced", "server_actor": actor["label"], "server": refusal},
+            {
+                "name": label,
+                "outcome": "fenced",
+                "server_actor": actor["label"],
+                "server": refusal,
+                "server_message_index": len(actor["messages"]) - 1,
+            },
             before,
             name,
         )
@@ -301,6 +310,7 @@ class Publication:
         replacement = self.o.metadata(endpoint)
         self.o.send(actor, "publish")
         refusal = self.o.message(actor)
+        server_index = len(actor["messages"]) - 1
         assert refusal["stage"] == "refused" and refusal["fenced"] is False
         self.o.send(actor, "close")
         assert self.o.message(actor)["stage"] == "failed"
@@ -309,6 +319,7 @@ class Publication:
         self.remember(
             {
                 "name": "publication-endpoint-substitution",
+                "server_message_index": server_index,
                 "outcome": "endpoint-refused",
                 "server_actor": actor["label"],
                 "server": refusal,
