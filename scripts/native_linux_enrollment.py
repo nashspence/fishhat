@@ -24,6 +24,7 @@ from contextlib import AbstractContextManager, ExitStack, contextmanager
 from pathlib import Path
 from typing import Any
 
+from scripts.native_checkpoint_sink import checkpoint_sink
 from scripts.native_linux_download import Failure, classification
 from scripts.native_linux_exhaustion import (
     qualify_allocation_cleanup,
@@ -888,6 +889,32 @@ def captured_guest_checks(
     )
 
 
+def qualify_checkpoint_experiments(guest: Guest, temporary: Path, report: dict[str, Any]) -> None:
+    """Own one observation filesystem across both separately cleaned experiments."""
+    observation: dict[str, Any] = {}
+    report["owner_checkpoint"] = {"observation_storage": observation}
+    report["owner_checkpoint_inspection"] = {"observation_storage": observation}
+    with checkpoint_sink(guest, report["storage"]["filesystems"], observation) as sink:
+        qualify_checkpoint(
+            guest,
+            temporary,
+            stage,
+            report["owner_checkpoint"],
+            report["storage"],
+            observation_sink=sink,
+        )
+        qualify_inspection(
+            guest,
+            temporary,
+            stage,
+            report["owner_checkpoint_inspection"],
+            report["storage"],
+            report["owner_checkpoint"],
+            observation_sink=sink,
+            root_command=root_run,
+        )
+
+
 def boot_guest(
     inputs: GuestInputs,
     tools: dict[str, Any],
@@ -957,20 +984,7 @@ def boot_guest(
                 with stage("guest-storage"):
                     qualify_storage(guest, stage, report["storage"], inject_failure=storage_failure)
                 if not storage_failure and not reboot_failure:
-                    report["owner_checkpoint"] = {}
-                    qualify_checkpoint(
-                        guest, temporary, stage, report["owner_checkpoint"], report["storage"]
-                    )
-                    report["owner_checkpoint_inspection"] = {}
-                    qualify_inspection(
-                        guest,
-                        temporary,
-                        stage,
-                        report["owner_checkpoint_inspection"],
-                        report["storage"],
-                        report["owner_checkpoint"],
-                        root_command=root_run,
-                    )
+                    qualify_checkpoint_experiments(guest, temporary, report)
                 report["process_kill"] = {}
                 with stage("guest-process-kill"):
                     qualify_process_kill(guest, stage, temporary, report["process_kill"])

@@ -470,7 +470,7 @@ def test_qualification_refuses_missing_enrollment_or_storage_before_actions(tmp_
     else:
         storage["filesystems"].pop("control")
     with pytest.raises(GuestBootError):
-        native.qualify_checkpoint(guest, tmp_path, lambda _: None, {}, storage)
+        native.qualify_checkpoint(guest, tmp_path, lambda _: None, {}, storage, observation_sink={})
 
 
 @pytest.mark.parametrize(
@@ -491,13 +491,6 @@ def test_guarded_coordinator_retains_originals_cleanup_and_scoped_statistics(
     from contextlib import nullcontext
 
     guest = guest_fixture()
-    from contextlib import contextmanager
-
-    @contextmanager
-    def inert_sink(*args):
-        yield {"configuration": {"mount": guest.observation.mount}, "state": {}}
-
-    monkeypatch.setattr(native, "checkpoint_sink", inert_sink)
     context = native.fixture_context(guest)
     inputs = {
         "context": context,
@@ -577,10 +570,24 @@ def test_guarded_coordinator_retains_originals_cleanup_and_scoped_statistics(
         "filesystems": {"root": {}, "control": {}, "data": {}},
     }
     if failure is None:
-        native.qualify_checkpoint(guest, tmp_path, lambda _: nullcontext(), report, storage)
+        native.qualify_checkpoint(
+            guest,
+            tmp_path,
+            lambda _: nullcontext(),
+            report,
+            storage,
+            observation_sink={"configuration": {"mount": guest.observation.mount}, "state": {}},
+        )
     else:
         with pytest.raises(GuestBootError) as caught:
-            native.qualify_checkpoint(guest, tmp_path, lambda _: nullcontext(), report, storage)
+            native.qualify_checkpoint(
+                guest,
+                tmp_path,
+                lambda _: nullcontext(),
+                report,
+                storage,
+                observation_sink={"configuration": {"mount": guest.observation.mount}, "state": {}},
+            )
         if failure.startswith("transport"):
             assert caught.value is transport_error
     assert report["status"] == ("passed" if failure is None else "failed")
