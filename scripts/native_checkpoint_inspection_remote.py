@@ -721,15 +721,17 @@ class Observer:
         descriptors: list[int] = []
         credentials = []
         try:
-            for level, kind, payload in ancillary:
+            for level, kind, control_payload in ancillary:
                 assert level == socket.SOL_SOCKET
                 if kind == socket.SCM_RIGHTS:
                     values = array.array("i")
-                    values.frombytes(payload)
+                    values.frombytes(control_payload)
                     descriptors.extend(values)
                 else:
-                    assert kind == socket.SCM_CREDENTIALS and len(payload) == credential.size
-                    credentials.append(credential.unpack(payload))
+                    assert (
+                        kind == socket.SCM_CREDENTIALS and len(control_payload) == credential.size
+                    )
+                    credentials.append(credential.unpack(control_payload))
             assert raw == b"F" and flags & ~socket.MSG_CMSG_CLOEXEC == 0
             assert len(descriptors) == 1
             assert credentials == [(entry["process"].pid, self.c["peer_uid"], self.c["peer_gid"])]

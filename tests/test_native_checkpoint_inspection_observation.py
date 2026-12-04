@@ -1,10 +1,13 @@
 """Synthetic original-evidence controls; no fixture, compiler or native program runs."""
 
+import array
 import ast
 import base64
 import copy
 import hashlib
 import json
+import socket
+import struct
 from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
@@ -13,6 +16,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import native_checkpoint_inspection_observation as reader
+from scripts import native_checkpoint_inspection_remote as remote
 from scripts import native_linux_owner_checkpoint_inspection as native
 from scripts.native_linux_guest import GuestBootError
 from scripts.run_stats import valid_stats
@@ -25,7 +29,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_inspection_remote.py",
         "scripts/native_linux_owner_checkpoint_inspection.py",
     ],
-    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication inputs and positive cleanup handoffs",
+    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication inputs, descriptor-transfer operands and positive cleanup handoffs",
     "relationship": "no-product-claim",
     "reason": "Original-evidence corruption and orchestration controls execute only offline readers with controlled guest/tool responses; they cannot qualify native identity, permissions, recovery or performance.",
     "claims": [],
@@ -422,3 +426,132 @@ def test_interruption_snapshot_requires_actual_complete_partial_receive(change):
     else:
         with pytest.raises(GuestBootError):
             reader.partial_request(raw, (123, 45001, 45001))
+
+
+@pytest.mark.parametrize(
+    "payload, command",
+    [
+        pytest.param(b"inspect\n", "inspect", id="inspection"),
+        pytest.param(
+            b"publish " + b"-" * 64 + b" " + b"1" * 64 + b"\n", "publish", id="publication"
+        ),
+    ],
+)
+@pytest.mark.parametrize("prefix", [False, True], ids=["complete", "after-prefix"])
+def test_descriptor_transfer_preserves_request_bytes_and_closes_received_resources(
+    monkeypatch, payload, command, prefix
+):
+    requests, sent, finished, closed = [], [], [], []
+    source = {"label": "transfer-source", "process": SimpleNamespace(pid=123)}
+    receiver = {"label": "transfer-receiver"}
+    server = {"pid": 456, "messages": []}
+    cases = []
+    ancillary = [
+        (socket.SOL_SOCKET, socket.SCM_CREDENTIALS, struct.pack("=iII", 123, 45001, 45001)),
+        (socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [17]).tobytes()),
+    ]
+
+    class ControlSocket:
+        def __init__(self, descriptor):
+            self.descriptor = descriptor
+            self.closed = False
+
+        def fileno(self):
+            return self.descriptor
+
+        def setsockopt(self, *_):
+            pass
+
+        def settimeout(self, *_):
+            pass
+
+        def recvmsg(self, *_):
+            return b"F", ancillary, 0, None
+
+        def close(self):
+            self.closed = True
+
+    receiving, exporting = ControlSocket(19), ControlSocket(18)
+    monkeypatch.setattr(
+        remote,
+        "socket",
+        SimpleNamespace(
+            **{
+                name: getattr(socket, name)
+                for name in (
+                    "AF_UNIX",
+                    "SOCK_SEQPACKET",
+                    "SOL_SOCKET",
+                    "SO_PASSCRED",
+                    "SCM_CREDENTIALS",
+                    "SCM_RIGHTS",
+                    "MSG_CMSG_CLOEXEC",
+                    "CMSG_SPACE",
+                )
+            },
+            socketpair=lambda *_: (receiving, exporting),
+        ),
+    )
+    monkeypatch.setattr(
+        remote,
+        "os",
+        SimpleNamespace(
+            get_inheritable=lambda _: False,
+            fstat=lambda _: SimpleNamespace(st_dev=1, st_ino=2, st_mode=0o140660),
+            close=closed.append,
+        ),
+    )
+
+    def client(name, request, **options):
+        requests.append((name, request, options))
+        actor = source if name.endswith("-source") else receiver
+        return actor, {"stage": "connected"}
+
+    def message(actor):
+        if actor is server:
+            refused = {"stage": "refused"}
+            server["messages"].append(refused)
+            return refused
+        return {"stage": "exported"} if actor is source else {"reply_hex": ""}
+
+    observer = SimpleNamespace(
+        c={"child_timeout": 1, "peer_uid": 45001, "peer_gid": 45001},
+        borrowed=[],
+        result={"cases": []},
+        client=client,
+        descriptors=lambda _: {},
+        other_principal=lambda: (45002, 45002),
+        send=lambda actor, value: sent.append((actor, value)),
+        message=message,
+        finish=finished.append,
+        unchanged=lambda: None,
+    )
+    remote.Observer.transferred_descriptor(
+        observer,
+        server,
+        "transfer",
+        prefix=prefix,
+        payload=payload,
+        endpoint="/fixed/checkpoint.sock",
+        command=command,
+        cases=cases if command == "publish" else None,
+    )
+    source_request, source_options = requests[0][1:]
+    receiver_request, receiver_options = requests[1][1:]
+    assert source_request == {
+        "export": True,
+        "control_fd": 18,
+        "endpoint": "/fixed/checkpoint.sock",
+        **({"prefix": payload[:4].hex()} if prefix else {}),
+    }
+    assert source_options == {"inherited": (18,)}
+    assert receiver_request == {
+        "connection_fd": 17,
+        "parts": [(payload[4:] if prefix else payload).hex()],
+    }
+    assert receiver_options == {"uid": 45002, "gid": 45002, "inherited": (17,)}
+    assert sent == [(server, command), (receiver, "send"), (source, "close")]
+    assert finished == [receiver, source]
+    assert closed == [17] and receiving.closed and exporting.closed
+    recorded = cases if command == "publish" else observer.result["cases"]
+    assert len(recorded) == 1 and recorded[0]["outcome"] == "refused"
