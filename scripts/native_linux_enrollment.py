@@ -36,6 +36,7 @@ from scripts.native_linux_images import GuestInputError, GuestInputs, guest_inpu
 from scripts.native_linux_install_inputs import qualify_inputs
 from scripts.native_linux_owner_bootstrap import qualify_bootstrap
 from scripts.native_linux_owner_checkpoint import qualify_checkpoint
+from scripts.native_linux_owner_checkpoint_inspection import qualify_inspection
 from scripts.native_linux_owner_entrypoint import qualify_entrypoint
 from scripts.native_linux_owner_launcher import qualify_launcher
 from scripts.native_linux_owner_python import qualify_python
@@ -960,6 +961,16 @@ def boot_guest(
                     qualify_checkpoint(
                         guest, temporary, stage, report["owner_checkpoint"], report["storage"]
                     )
+                    report["owner_checkpoint_inspection"] = {}
+                    qualify_inspection(
+                        guest,
+                        temporary,
+                        stage,
+                        report["owner_checkpoint_inspection"],
+                        report["storage"],
+                        report["owner_checkpoint"],
+                        root_command=root_run,
+                    )
                 report["process_kill"] = {}
                 with stage("guest-process-kill"):
                     qualify_process_kill(guest, stage, temporary, report["process_kill"])
@@ -1045,6 +1056,12 @@ def verify_restored_boot_cleanup(restored: dict[str, Any]) -> None:
     restored["resources_destroyed_with_guest"] = True
 
 
+def mark_checkpoint_resources_destroyed(guest: dict[str, Any]) -> None:
+    for name in ("owner_checkpoint", "owner_checkpoint_inspection"):
+        if isinstance(guest.get(name), dict):
+            guest[name]["resources_destroyed_with_guest"] = True
+
+
 def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
     # Destroy the whole owned guest, not a guessed set of mounts or descendants.
     # Context owners verify their directory identities before removing resources.
@@ -1058,7 +1075,13 @@ def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
     ):
         raise GuestStorageError("guest-resources-not-removed")
     observation = guest.get("observation_storage")
-    if isinstance(guest.get("owner_checkpoint"), dict) and observation is None:
+    if (
+        any(
+            isinstance(guest.get(name), dict)
+            for name in ("owner_checkpoint", "owner_checkpoint_inspection")
+        )
+        and observation is None
+    ):
         raise GuestStorageError("observation-storage-missing")
     if observation is not None:
         if (
@@ -1076,8 +1099,7 @@ def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
     endpoint_closed(guest["endpoint"])
     guest["endpoint"]["closed_after_cleanup"] = True
     guest["storage"]["resources_destroyed_with_guest"] = True
-    if isinstance(guest.get("owner_checkpoint"), dict):
-        guest["owner_checkpoint"]["resources_destroyed_with_guest"] = True
+    mark_checkpoint_resources_destroyed(guest)
     if isinstance(guest.get("reboot"), dict):
         guest["reboot"]["resources_destroyed_with_guest"] = True
     if isinstance(guest.get("private_restore"), dict):

@@ -3755,6 +3755,94 @@
       "symbol": "fishhat_owner.adapter_state:AdapterCoordinator._publish",
       "work": "O(B) changed records and affected scope identities per atomic delta; O(sum(B)) across complete prepare/dispatch/observation/retry histories"
     },
+    "owner.checkpoint-inspection.close": {
+      "capacity": [
+        "Installed contact timeout and native socket/descriptor capacity; unavailable evidence refuses"
+      ],
+      "extent": "One exact installed binding and complete current checkpoint; no journal-history scan",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.checkpoint-inspection.close",
+      "limits": [
+        [
+          "request_receive_bytes",
+          9
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work"
+      ],
+      "proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
+      },
+      "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.close",
+      "work": "O(P + B) protected path bytes and complete selected record/request/reply bytes per exchange"
+    },
+    "owner.checkpoint-inspection.inspect": {
+      "capacity": [
+        "Installed contact timeout and native socket/descriptor capacity; unavailable evidence refuses"
+      ],
+      "extent": "One exact installed binding and complete current checkpoint; no journal-history scan",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.checkpoint-inspection.inspect",
+      "limits": [
+        [
+          "request_receive_bytes",
+          9
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work",
+        "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained"
+      ],
+      "proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work",
+        "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
+      },
+      "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.inspect_once",
+      "work": "O(P + B) protected path bytes and complete selected record/request/reply bytes per exchange"
+    },
+    "owner.checkpoint-inspection.open": {
+      "capacity": [
+        "Installed contact timeout and native socket/descriptor capacity; unavailable evidence refuses"
+      ],
+      "extent": "One exact installed binding and complete current checkpoint; no journal-history scan",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.checkpoint-inspection.open",
+      "limits": [
+        [
+          "request_receive_bytes",
+          9
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work",
+        "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained"
+      ],
+      "proofs": [
+        "tests/test_checkpoint_inspection.py::test_complete_custodian_exchanges_preserve_record_and_linear_work",
+        "tests/test_checkpoint_inspection.py::test_complete_checkpoint_refusal_bytes_are_retained"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/checkpoint_inspection.py": "54a14cbbb0e024480eb498e478c77afbfcb992a1766451580df4f13f9b2dc3ff",
+        "tests/test_checkpoint_inspection.py": "fbaf67d2b2e52379c42f281ded16be6c8577f0c4b2a03e86a8f7d5f5ce1472d2"
+      },
+      "symbol": "fishhat_owner.checkpoint_inspection:_InspectionCustodian.__init__",
+      "work": "O(P + B) protected path bytes and complete selected record/request/reply bytes per exchange"
+    },
     "owner.checkpoint-store.initialize": {
       "capacity": [
         "Protected authority storage capacity; uncertainty prevents continued publication"
