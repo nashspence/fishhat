@@ -149,12 +149,28 @@ def process(facts: dict[str, Any], c: dict[str, Any], path: str) -> None:
     )
 
 
-def stopped_process(row: dict[str, Any], facts: dict[str, Any], raw: str, *, resumed: bool) -> None:
+def stopped_process(
+    row: dict[str, Any], facts: dict[str, Any], raw: str, *, tracer_pid: int, resumed: bool
+) -> None:
     require(
         row["pid"] == facts["pid"] and row["start_ticks"] == facts["start_ticks"],
         "stopped-process-identity",
     )
-    require(row["state_original"].split() == ["State:", "T", "(stopped)"], "stopped-process-state")
+    require(
+        row["state_original"].split()
+        in (["State:", "T", "(stopped)"], ["State:", "t", "(tracing", "stop)"]),
+        "stopped-process-state",
+    )
+    require(
+        type(tracer_pid) is int
+        and tracer_pid > 1
+        and row["tracer_pid_original"].split() == ["TracerPid:", str(tracer_pid)],
+        "stopped-process-tracer",
+    )
+    require(
+        row["trace_tail_original"] == "--- stopped by SIGSTOP ---\n",
+        "stopped-process-current-tail",
+    )
     control = lines(raw)
     stop = [i for i, line in enumerate(control) if line == "--- stopped by SIGSTOP ---"]
     resume = [i for i, line in enumerate(control) if line.startswith("--- SIGCONT ")]
@@ -857,11 +873,18 @@ def verify_process_scope(value: dict[str, Any], c: dict[str, Any]) -> None:
             root_pid = actor["messages"][0]["pid"]
             require(created(originals[root_pid]) == {pid}, "prejoin-parentage-original")
             facts = row["before_join"]["facts"]
-            stopped_process(row["before_join"]["stopped"], facts, originals[pid], resumed=False)
+            stopped_process(
+                row["before_join"]["stopped"],
+                facts,
+                originals[pid],
+                tracer_pid=actor["tracer_or_process_pid"],
+                resumed=False,
+            )
             stopped_process(
                 row["commission"]["injected_stop"],
                 actor["live_processes"][0],
                 originals[root_pid],
+                tracer_pid=actor["tracer_or_process_pid"],
                 resumed=True,
             )
             require(

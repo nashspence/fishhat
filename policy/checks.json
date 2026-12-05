@@ -18314,67 +18314,243 @@
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[advanced-tail-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[advanced-tail-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[exited-tracer-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[exited-tracer-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[foreign-tracer-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[foreign-tracer-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[missing-stop-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[missing-stop-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[missing-trace-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[missing-trace-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[none-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[none-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[running-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[running-traced-group-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[tracing-False]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[untraced-signal-stop]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[tracing-True]",
+      "node": "tests/test_native_process_scope_evidence.py::test_stop_witness_requires_current_group_stop_and_exact_live_tracer[untraced-traced-group-stop]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[advanced-tail-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[advanced-tail-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[advanced-tail-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[advanced-tail-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[foreign-tracer-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[foreign-tracer-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[foreign-tracer-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[foreign-tracer-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-tail-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-tail-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-tail-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-tail-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-traced-group-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[untraced-signal-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[untraced-signal-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[untraced-traced-group-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[untraced-traced-group-stop-True]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
