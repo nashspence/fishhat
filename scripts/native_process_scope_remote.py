@@ -154,17 +154,42 @@ class ProcessScopeWitness:
 
     def stopped(self, actor: dict[str, Any], pid: int) -> dict[str, Any]:
         observed: dict[str, Any] = {}
+        marker = b"--- stopped by SIGSTOP ---\n"
+        trace = self.o.traces / (actor["label"] + "." + str(pid))
 
         def available() -> bool:
-            facts = self.alive(pid)
+            assert actor["process"].poll() is None
             raw = Path("/proc", str(pid), "status").read_text()
-            state = next(line for line in raw.splitlines() if line.startswith("State:"))
-            if state.split()[1] != "T":
+            fields = {line.split(":", 1)[0]: line for line in raw.splitlines() if ":" in line}
+            state, tracer = fields["State"], fields["TracerPid"]
+            # PTRACE_LISTEN preserves a group stop while /proc can report a
+            # tracing stop. Neither state alone identifies the injected stop.
+            if state.split() not in (
+                ["State:", "T", "(stopped)"],
+                ["State:", "t", "(tracing", "stop)"],
+            ):
                 return False
-            trace = (self.o.traces / (actor["label"] + "." + str(pid))).read_text()
-            if not trace.rstrip().endswith("--- stopped by SIGSTOP ---"):
+            if tracer.split() != ["TracerPid:", str(actor["process"].pid)]:
                 return False
-            observed.update(pid=pid, start_ticks=facts["start_ticks"], state_original=state)
+            try:
+                with trace.open("rb") as stream:
+                    stream.seek(max(0, stream.seek(0, os.SEEK_END) - len(marker)))
+                    tail = stream.read(len(marker))
+            except FileNotFoundError:
+                return False
+            if tail != marker:
+                return False
+            # Capture the expensive identity only after the exact stopped tail;
+            # complete original traces remain checked after the actor exits.
+            facts = self.alive(pid)
+            assert actor["process"].poll() is None
+            observed.update(
+                pid=pid,
+                start_ticks=facts["start_ticks"],
+                state_original=state,
+                tracer_pid_original=tracer,
+                trace_tail_original=tail.decode(),
+            )
             return True
 
         self.observe_until(available)

@@ -608,12 +608,34 @@ def test_canary_reader_requires_the_existing_complete_observation_lifetime(chang
 
 @pytest.mark.parametrize("resumed", [False, True])
 @pytest.mark.parametrize(
-    "change",
-    ["none", "pid", "start", "running", "tracing", "missing-stop", "duplicate-stop", "resume"],
+    "state", ["T (stopped)", "t (tracing stop)"], ids=["signal-stop", "traced-group-stop"]
 )
-def test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption(resumed, change):
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "pid",
+        "start",
+        "running",
+        "foreign-tracer",
+        "untraced",
+        "missing-tail",
+        "advanced-tail",
+        "missing-stop",
+        "duplicate-stop",
+        "resume",
+    ],
+)
+def test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption(
+    resumed, state, change
+):
     facts = {"pid": 123, "start_ticks": "456"}
-    stopped = {**facts, "state_original": "State:\tT (stopped)"}
+    stopped = {
+        **facts,
+        "state_original": "State:\t" + state,
+        "tracer_pid_original": "TracerPid:\t77",
+        "trace_tail_original": "--- stopped by SIGSTOP ---\n",
+    }
     raw = ["--- stopped by SIGSTOP ---"]
     if resumed:
         raw.append("--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER} ---")
@@ -623,8 +645,14 @@ def test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption(
         stopped["start_ticks"] = "457"
     elif change == "running":
         stopped["state_original"] = "State:\tR (running)"
-    elif change == "tracing":
-        stopped["state_original"] = "State:\tt (tracing stop)"
+    elif change == "foreign-tracer":
+        stopped["tracer_pid_original"] = "TracerPid:\t78"
+    elif change == "untraced":
+        stopped["tracer_pid_original"] = "TracerPid:\t0"
+    elif change == "missing-tail":
+        stopped["trace_tail_original"] = ""
+    elif change == "advanced-tail":
+        stopped["trace_tail_original"] += 'read(0, "", 1) = 0\n'
     elif change == "missing-stop":
         raw.pop(0)
     elif change == "duplicate-stop":
@@ -635,7 +663,81 @@ def test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption(
         else:
             raw.append("--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER} ---")
     if change == "none":
-        reader.stopped_process(stopped, facts, "\n".join(raw), resumed=resumed)
+        reader.stopped_process(stopped, facts, "\n".join(raw), tracer_pid=77, resumed=resumed)
     else:
         with pytest.raises(GuestBootError):
-            reader.stopped_process(stopped, facts, "\n".join(raw), resumed=resumed)
+            reader.stopped_process(stopped, facts, "\n".join(raw), tracer_pid=77, resumed=resumed)
+
+
+@pytest.mark.parametrize(
+    "state", ["T (stopped)", "t (tracing stop)"], ids=["signal-stop", "traced-group-stop"]
+)
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "running",
+        "foreign-tracer",
+        "untraced",
+        "missing-trace",
+        "missing-stop",
+        "advanced-tail",
+        "exited-tracer",
+    ],
+)
+def test_stop_witness_requires_current_group_stop_and_exact_live_tracer(
+    monkeypatch, tmp_path, state, change
+):
+    marker = "--- stopped by SIGSTOP ---\n"
+    status = tmp_path / "status"
+    tracer = 78 if change == "foreign-tracer" else 0 if change == "untraced" else 77
+    status.write_text(
+        "State:\t"
+        + ("R (running)" if change == "running" else state)
+        + "\nTracerPid:\t"
+        + str(tracer)
+        + "\n"
+    )
+    trace = tmp_path / "prejoin.123"
+    if change != "missing-trace":
+        trace.write_text(
+            ('read(0, "", 1) = 0\n' if change == "missing-stop" else marker)
+            + ('read(0, "", 1) = 0\n' if change == "advanced-tail" else "")
+        )
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(traces=tmp_path)
+    identities = []
+
+    def alive(pid):
+        identities.append(pid)
+        return {"pid": pid, "start_ticks": "456"}
+
+    witness.alive = alive
+
+    def observe(predicate):
+        if not predicate():
+            raise TimeoutError("controlled unavailable stop")
+
+    witness.observe_until = observe
+    monkeypatch.setattr(
+        remote,
+        "Path",
+        lambda *parts: status if parts == ("/proc", "123", "status") else Path(*parts),
+    )
+    actor = {
+        "label": "prejoin",
+        "process": SimpleNamespace(pid=77, poll=lambda: 0 if change == "exited-tracer" else None),
+    }
+    if change == "none":
+        assert witness.stopped(actor, 123) == {
+            "pid": 123,
+            "start_ticks": "456",
+            "state_original": "State:\t" + state,
+            "tracer_pid_original": "TracerPid:\t77",
+            "trace_tail_original": marker,
+        }
+        assert identities == [123]
+    else:
+        with pytest.raises((AssertionError, TimeoutError)):
+            witness.stopped(actor, 123)
+        assert identities == []
