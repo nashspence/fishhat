@@ -156,7 +156,10 @@ def test_all_persistence_is_owned_and_baseline_fixtures_match():
     inventory = tomllib.loads((ROOT / "state/inventory.toml").read_text())
     assert {owner["id"] for owner in inventory["owners"]} == {"owner-journal", "reported-events"}
     assert {journal["id"] for journal in inventory["journals"]} == {"workflow-journal"}
-    assert {record["id"] for record in inventory["records"]} == {"owner-checkpoint"}
+    assert {record["id"] for record in inventory["records"]} == {
+        "owner-checkpoint",
+        "owner-writer-fence",
+    }
     assert all(record["qualification"] == "reference-model" for record in inventory["records"])
     assert all(journal["qualification"] == "reference-model" for journal in inventory["journals"])
     assert all(owner["qualification"] == "reference-model" for owner in inventory["owners"])

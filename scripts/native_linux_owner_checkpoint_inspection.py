@@ -26,6 +26,7 @@ from scripts.native_checkpoint_inspection_programs import (
 )
 from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.native_process_scope_programs import custodian_program, worker_program
+from scripts.native_writer_fence_programs import program as writer_fence_program
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import watchdog
 
@@ -98,6 +99,20 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
     publication["foreign"] = publication["valid"] | {
         "owner_id": str(uuid.uuid5(token, "unselected-publication-owner"))
     }
+    writer_fences = {}
+    for name in ("valid", "fsync-1", "fsync-2", "reply-loss", "missing", "namespace"):
+        root = prefix / "writer-fence" / name
+        writer_fences[name] = binding | {
+            "authority": str(root / "authority"),
+            "journal": str(journal.with_name("publication-" + token.hex) / "writer-fence" / name),
+            "journal_id": str(uuid.uuid5(token, "writer-fence-journal-" + name)),
+            "fence": str(root / "fence"),
+            "boot_id": guest.observed["boot_id"],
+            "scope": "/sys/fs/cgroup/fh-scope-" + token.hex + "/writer",
+        }
+    writer_fences["foreign"] = writer_fences["valid"] | {
+        "owner_id": str(uuid.uuid5(token, "unselected-writer-fence-owner")),
+    }
     return {
         "scope": SCOPE,
         "enrollment": guest.enrollment,
@@ -111,6 +126,7 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         "peer_gid": peer["gid"],
         "contexts": contexts,
         "publication_contexts": publication,
+        "writer_fence_contexts": writer_fences,
         "publication_journal": str(journal.with_name("publication-" + token.hex)),
         "process_scope_root": "/sys/fs/cgroup/fh-scope-" + token.hex,
     }
@@ -141,6 +157,13 @@ def _prepare_inputs(
         if name != "foreign":
             programs["publication-inspection-" + name] = server_program(library, binding)
             programs["publication-genesis-" + name] = initialization_program(library, binding)
+    for name, binding in context["writer_fence_contexts"].items():
+        programs["writer-fence-" + name] = writer_fence_program(library, binding)
+        if name != "foreign":
+            checkpoint_binding = {key: binding[key] for key in context["contexts"]["valid"]}
+            programs["writer-fence-genesis-" + name] = initialization_program(
+                library, checkpoint_binding
+            )
     builds: dict[str, Any] = {}
     bindings = {}
     program_originals = {}
@@ -217,6 +240,9 @@ def _prepare_inputs(
             "scripts/__init__.py": b"",
             "scripts/native_checkpoint_publication_remote.py": Path(__file__)
             .with_name("native_checkpoint_publication_remote.py")
+            .read_bytes(),
+            "scripts/native_writer_fence_remote.py": Path(__file__)
+            .with_name("native_writer_fence_remote.py")
             .read_bytes(),
             "scripts/native_process_scope_remote.py": Path(__file__)
             .with_name("native_process_scope_remote.py")
@@ -387,7 +413,9 @@ def qualify_inspection(
                 report["unparsed_original_reply"] = raw
                 raise GuestBootError("owner-checkpoint-inspection-invalid-original-reply") from None
             report["original_observation"] = value
-            all_actors = value["actors"] + value["process_scope"]["actors"]
+            all_actors = (
+                value["actors"] + value["process_scope"]["actors"] + value["writer_fence"]["actors"]
+            )
             pids = {actor["tracer_or_process_pid"] for actor in all_actors}
             pids.update(row["pid"] for actor in all_actors for row in actor["trace_originals"])
             pids.update(

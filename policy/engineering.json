@@ -4103,6 +4103,156 @@
       "symbol": "fishhat_owner.process_scope:_ProcessScope.launch",
       "work": "O(sum selected path, launcher and argument bytes + tracked launches + state polls); kernel subtree retirement remains a separate native growth obligation"
     },
+    "owner.writer-fence.begin": {
+      "capacity": [
+        "Protected installed filesystem and descriptor capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete single current exclusion record and selected attempts; no history or record-size ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.writer-fence.begin",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
+        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+      },
+      "symbol": "fishhat_owner.writer_fence:_WriterFence.begin",
+      "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
+    },
+    "owner.writer-fence.close": {
+      "capacity": [
+        "Protected installed filesystem and descriptor capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete single current exclusion record and selected attempts; no history or record-size ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.writer-fence.close",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
+        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+      },
+      "symbol": "fishhat_owner.writer_fence:_WriterFence.close",
+      "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
+    },
+    "owner.writer-fence.initialize": {
+      "capacity": [
+        "Protected installed filesystem and descriptor capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete single current exclusion record and selected attempts; no history or record-size ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.writer-fence.initialize",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
+        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+      },
+      "symbol": "fishhat_owner.writer_fence:_WriterFence.initialize",
+      "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
+    },
+    "owner.writer-fence.open": {
+      "capacity": [
+        "Protected installed filesystem and descriptor capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete single current exclusion record and selected attempts; no history or record-size ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.writer-fence.open",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
+        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+      },
+      "symbol": "fishhat_owner.writer_fence:_WriterFence.open",
+      "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
+    },
+    "owner.writer-fence.read": {
+      "capacity": [
+        "Protected installed filesystem and descriptor capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete single current exclusion record and selected attempts; no history or record-size ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.writer-fence.read",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "proofs": [
+        "tests/test_writer_fence.py::test_complete_fence_work_and_rejected_retries_are_linear",
+        "tests/test_writer_fence.py::test_complete_protected_path_work_is_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
+        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+      },
+      "symbol": "fishhat_owner.writer_fence:_WriterFence.read",
+      "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
+    },
     "record-delivery.chunk": {
       "capacity": [],
       "extent": "one-record-chunk",
