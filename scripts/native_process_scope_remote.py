@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
+import math
 import os
 import resource
 import select
 import selectors
 import signal
+import stat
 import time
 from pathlib import Path
 from typing import Any
@@ -18,7 +21,7 @@ SCOPE = "disposable-guest-protected-process-subtree-only"
 TRACE_FILTER = "trace=%file,%process,%creds,close,close_range,read,write,writev,fcntl,flistxattr,fgetxattr,fstatfs,pidfd_open,pidfd_send_signal,poll,ppoll,prctl,capset,capget,setsid,umask"
 PREJOIN_DELAY = "--inject=fstatfs:delay_enter=5s:when=1"
 CANARY = r"""import json,os,signal,sys
-signal.alarm(160)
+signal.alarm(int(sys.argv[1]))
 print(json.dumps({"stage":"ready","pid":os.getpid()},sort_keys=True),flush=True)
 assert sys.stdin.readline()=="close\n"
 """
@@ -39,6 +42,8 @@ class ProcessScopeWitness:
             parent.inputs / "scripts/native_process_scope_remote.py"
         )
         self.value["groups"] = []
+        self.value["mount_operations"] = []
+        self.overlay: dict[str, Any] | None = None
         self.handles: dict[int, int] = {}
         self.groups: dict[Path, tuple[int, int]] = {}
         self.root_identity: tuple[int, int] | None = None
@@ -56,19 +61,38 @@ class ProcessScopeWitness:
                 raise TimeoutError("native scope observation unavailable")
             time.sleep(min(0.01, remaining))
 
-    def group(self, path: Path) -> dict[str, Any]:
-        identity = self.o.identity(path)
-        assert identity == self.groups[path]
-        metadata = self.o.metadata(path)
-        assert metadata["mode"] == 0o700
-        raw = (path / "cgroup.events").read_text()
+    def group(self, path: Path, *, descriptor: int | None = None) -> dict[str, Any]:
+        access = path
+        if descriptor is None:
+            identity = self.o.identity(path)
+            assert identity == self.groups[path]
+            metadata = self.o.metadata(path)
+        else:
+            assert self.overlay is not None and descriptor == self.overlay["descriptor"]
+            info = os.fstat(descriptor)
+            assert stat.S_ISDIR(info.st_mode)
+            assert (info.st_dev, info.st_ino) == self.overlay["original_identity"]
+            metadata = {
+                "device": info.st_dev,
+                "inode": info.st_ino,
+                "uid": info.st_uid,
+                "gid": info.st_gid,
+                "mode": stat.S_IMODE(info.st_mode),
+                "kind": "directory",
+                "links": info.st_nlink,
+                "mtime_ns": info.st_mtime_ns,
+                "ctime_ns": info.st_ctime_ns,
+            }
+            access = Path("/proc/self/fd") / str(descriptor)
+        assert metadata["uid"] == metadata["gid"] == 0 and metadata["mode"] == 0o700
+        raw = (access / "cgroup.events").read_text()
         events = {}
         for line in raw.splitlines():
             key, value = line.split(" ")
             assert key in ("populated", "frozen") and key not in events and value in ("0", "1")
             events[key] = int(value)
         assert set(events) == {"populated", "frozen"}
-        members = (path / "cgroup.procs").read_text()
+        members = (access / "cgroup.procs").read_text()
         pids = [int(value) for value in members.splitlines()]
         assert len(pids) == len(set(pids))
         return {
@@ -151,7 +175,7 @@ class ProcessScopeWitness:
             "-S",
             "-B",
             selected["program"]["path"],
-            path.name.removeprefix("retained-"),
+            path.name,
         ]
         assert (
             bytes.fromhex(facts["cmdline_hex"])
@@ -365,6 +389,96 @@ class ProcessScopeWitness:
             }
         )
 
+    def mount_call(self, operation: str, path: Path, source: Path | None = None) -> None:
+        # Only the admitted disposable guest observer invokes these native calls.
+        libc = ctypes.CDLL(None, use_errno=True)
+        ctypes.set_errno(0)
+        if operation == "bind":
+            assert source is not None
+            call = libc.mount
+            call.argtypes = [
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_ulong,
+                ctypes.c_void_p,
+            ]
+            call.restype = ctypes.c_int
+            result = call(os.fsencode(source), os.fsencode(path), None, 4096, None)
+        else:
+            assert operation == "unmount" and source is None
+            call = libc.umount2
+            call.argtypes = [ctypes.c_char_p, ctypes.c_int]
+            call.restype = ctypes.c_int
+            result = call(os.fsencode(path), 0)
+        error = ctypes.get_errno() if result else 0
+        self.value["mount_operations"].append(
+            {
+                "operation": operation,
+                "target": str(path),
+                "source": str(source) if source is not None else None,
+                "returncode": result,
+                "errno": error,
+            }
+        )
+        if result:
+            raise OSError(error, "owned scope substitution unavailable")
+
+    def substitute_scope(self, path: Path) -> dict[str, Any]:
+        assert self.overlay is None
+        backing = path.with_name("replacement-" + path.name)
+        backing.mkdir(mode=0o700)
+        backing.chmod(0o700)
+        self.groups[backing] = self.o.identity(backing)
+        descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        self.overlay = {
+            "path": path,
+            "backing": backing,
+            "descriptor": descriptor,
+            "original_identity": self.groups[path],
+            "backing_identity": self.groups[backing],
+            "mounted": False,
+        }
+        before = Path("/proc/self/mountinfo").read_text()
+        self.mount_call("bind", path, backing)
+        self.overlay["mounted"] = True
+        self.groups[path] = self.groups[backing]
+        assert self.o.identity(path) == self.groups[backing] != self.overlay["original_identity"]
+        return {
+            "mountinfo_before": before,
+            "mountinfo_substituted": Path("/proc/self/mountinfo").read_text(),
+            "backing": str(backing),
+            "descriptor": descriptor,
+            "descriptor_target": os.readlink(Path("/proc/self/fd") / str(descriptor)),
+            "retained": self.group(path, descriptor=descriptor),
+            "replacement": self.group(path),
+        }
+
+    def restore_scope(self) -> dict[str, Any] | None:
+        overlay = self.overlay
+        if overlay is None:
+            return None
+        path, backing = overlay["path"], overlay["backing"]
+        current = self.o.identity(path)
+        if current == overlay["backing_identity"]:
+            rows = [line.split() for line in Path("/proc/self/mountinfo").read_text().splitlines()]
+            selected = [row for row in rows if row[4] == str(path)]
+            assert len(selected) == 1
+            row = selected[0]
+            assert row[3] == "/" + str(backing.relative_to("/sys/fs/cgroup"))
+            assert row[row.index("-") + 1] == "cgroup2"
+            self.mount_call("unmount", path)
+        else:
+            assert not overlay["mounted"] and current == overlay["original_identity"]
+        assert self.o.identity(path) == overlay["original_identity"]
+        self.groups[path] = overlay["original_identity"]
+        restored = self.group(path)
+        after = Path("/proc/self/mountinfo").read_text()
+        assert not any(line.split()[4] == str(path) for line in after.splitlines())
+        os.close(overlay["descriptor"])
+        self.overlay = None
+        return {"state": restored, "mountinfo_restored": after, "descriptor_closed": True}
+
     def lost_custody(self, *, changed: bool) -> None:
         case = "changed-identity" if changed else "custodian-loss"
         actor = self.start(case)
@@ -373,17 +487,11 @@ class ProcessScopeWitness:
         row: dict[str, Any] = {"name": case, "commission": commissioned, "launch": launched}
         path = self.root / case
         if changed:
-            retained = path.with_name("retained-" + case)
-            path.rename(retained)
-            self.groups[retained] = self.groups.pop(path)
-            path.mkdir(mode=0o700)
-            path.chmod(0o700)
-            self.groups[path] = self.o.identity(path)
-            row["replacement"] = self.group(path)
-            row["retained"] = self.group(retained)
+            row["substitution"] = self.substitute_scope(path)
+            row["replacement"] = row["substitution"]["replacement"]
+            row["retained"] = row["substitution"]["retained"]
             row["refused_launch"] = self.command(actor, "launch", case, "refused")
             row["refused_exclusion"] = self.command(actor, "exclude", case, "refused")
-            path = retained
         self.kill(actor["pid"])
         with selectors.DefaultSelector() as selector:
             selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
@@ -394,11 +502,15 @@ class ProcessScopeWitness:
         row["premature_reuse"] = self.command(contender, "commission", case, "refused")
         self.send(contender, "quit", case)
         self.finish(contender)
+        if changed:
+            row["restoration"] = self.restore_scope()
         row["external_retirement"] = self.external_retire(path)
         for facts in launched["facts"]:
             self.absent(facts["pid"])
         if changed:
-            row["replacement_retirement"] = self.external_retire(self.root / case)
+            row["replacement_retirement"] = self.external_retire(
+                self.root / ("replacement-" + case)
+            )
         finished = self.finish(actor, killed=True)
         row["actor"] = finished["label"]
         self.value["cases"].append(row)
@@ -450,7 +562,16 @@ class ProcessScopeWitness:
         self.value["root_before"] = self.o.metadata(self.root)
         self.value["mountinfo_original"] = Path("/proc/self/mountinfo").read_text()
         self.canary = self.o.spawn(
-            "unrelated-canary", ["/usr/bin/python3", "-I", "-S", "-B", "-c", CANARY]
+            "unrelated-canary",
+            [
+                "/usr/bin/python3",
+                "-I",
+                "-S",
+                "-B",
+                "-c",
+                CANARY,
+                str(math.ceil(self.o.c["observation_timeout"])),
+            ],
         )
         ready = self.o.message(self.canary)
         assert ready["stage"] == "ready"
@@ -471,6 +592,23 @@ class ProcessScopeWitness:
         self.o.send(self.canary, "close")
         self.finish(self.canary)
         self.value["status"] = "observed"
+
+    def retire_owned_groups(self) -> None:
+        try:
+            self.restore_scope()
+        except BaseException as error:
+            self.value["cleanup_errors"].append(
+                {"stage": "scope-unmount", "type": type(error).__name__}
+            )
+        for path in tuple(self.groups):
+            if self.overlay is not None:
+                break
+            try:
+                self.external_retire(path)
+            except BaseException as error:
+                self.value["cleanup_errors"].append(
+                    {"stage": "scope-retire", "path": str(path), "type": type(error).__name__}
+                )
 
     def cleanup(self) -> None:
         # Stop the pinned custodians first: a pending direct child must not enter
@@ -499,13 +637,7 @@ class ProcessScopeWitness:
                 self.value["cleanup_errors"].append(
                     {"stage": "custodian-stop", "type": type(error).__name__}
                 )
-        for path in tuple(self.groups):
-            try:
-                self.external_retire(path)
-            except BaseException as error:
-                self.value["cleanup_errors"].append(
-                    {"stage": "scope-retire", "path": str(path), "type": type(error).__name__}
-                )
+        self.retire_owned_groups()
         for actor in self.o.children:
             try:
                 if not actor["finished"]:
