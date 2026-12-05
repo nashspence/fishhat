@@ -182,7 +182,7 @@ class Observer:
             "--inject=fsync:error=EIO:when=2",
         ) or (
             self.c["scope"] == "disposable-guest-protected-process-subtree-only"
-            and inject == "--inject=fstatfs:delay_enter=5s:when=1"
+            and inject == "--inject=fstatfs:signal=SIGSTOP:when=1"
         )
         assert inject is None or traced
         command = argv

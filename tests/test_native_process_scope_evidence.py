@@ -169,16 +169,23 @@ def test_reader_rejects_unjoined_or_privileged_application_start(change):
             reader.controlled_entry("\n".join(rows), config, "extent-1")
 
 
-@pytest.mark.parametrize("change", ["none", "joined", "executed", "not-delayed"])
+@pytest.mark.parametrize("change", ["none", "joined", "executed", "not-stopped", "resumed"])
 def test_prejoin_reader_requires_actual_interruption_before_membership(change):
     rows, config = fixture_trace()
-    trace = [*rows[:5], "fstatfs(6, 0x123) = ? (DELAYED)", rows[-1]]
+    trace = [
+        *rows[:5],
+        "fstatfs(6, {f_type=CGROUP2_SUPER_MAGIC}) = 0",
+        "--- stopped by SIGSTOP ---",
+        rows[-1],
+    ]
     if change == "joined":
         trace.insert(-1, rows[6])
     elif change == "executed":
         trace.insert(-1, rows[-2])
-    elif change == "not-delayed":
-        trace[5] = "fstatfs(6, 0x123) = ?"
+    elif change == "not-stopped":
+        trace.pop(6)
+    elif change == "resumed":
+        trace.insert(-1, "--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER} ---")
     if change == "none":
         reader.controlled_entry("\n".join(trace), config, "extent-1", prejoin=True)
     else:
@@ -597,3 +604,38 @@ def test_canary_reader_requires_the_existing_complete_observation_lifetime(chang
     else:
         with pytest.raises(GuestBootError):
             reader.actors({"actors": [row]}, {"observation_timeout": 4800.25})
+
+
+@pytest.mark.parametrize("resumed", [False, True])
+@pytest.mark.parametrize(
+    "change",
+    ["none", "pid", "start", "running", "tracing", "missing-stop", "duplicate-stop", "resume"],
+)
+def test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption(resumed, change):
+    facts = {"pid": 123, "start_ticks": "456"}
+    stopped = {**facts, "state_original": "State:\tT (stopped)"}
+    raw = ["--- stopped by SIGSTOP ---"]
+    if resumed:
+        raw.append("--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER} ---")
+    if change == "pid":
+        stopped["pid"] = 124
+    elif change == "start":
+        stopped["start_ticks"] = "457"
+    elif change == "running":
+        stopped["state_original"] = "State:\tR (running)"
+    elif change == "tracing":
+        stopped["state_original"] = "State:\tt (tracing stop)"
+    elif change == "missing-stop":
+        raw.pop(0)
+    elif change == "duplicate-stop":
+        raw.insert(0, raw[0])
+    elif change == "resume":
+        if resumed:
+            raw.reverse()
+        else:
+            raw.append("--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER} ---")
+    if change == "none":
+        reader.stopped_process(stopped, facts, "\n".join(raw), resumed=resumed)
+    else:
+        with pytest.raises(GuestBootError):
+            reader.stopped_process(stopped, facts, "\n".join(raw), resumed=resumed)

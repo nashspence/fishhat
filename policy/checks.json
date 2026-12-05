@@ -18238,7 +18238,11 @@
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
-      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[not-delayed]",
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[not-stopped]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[resumed]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {
@@ -18307,6 +18311,70 @@
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_scope_overlay_restoration_requires_exact_owned_mount_and_original_inode[wrong-filesystem]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[duplicate-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[missing-stop-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[none-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[pid-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[resume-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[running-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[start-True]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[tracing-False]",
+      "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_stopped_process_reader_requires_pinned_group_stop_and_exact_resumption[tracing-True]",
       "purpose_sha256": "5d5170736ad4d3de22ff657d140a53df0345ebef51bdfe57288612df3dc85c31"
     },
     {

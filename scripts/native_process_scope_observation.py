@@ -15,7 +15,7 @@ from scripts import native_checkpoint_observation as checkpoint
 from scripts import native_linux_owner_entrypoint as entrypoint
 from scripts.native_linux_guest import GuestBootError
 from scripts.native_process_scope_programs import CASES, selected
-from scripts.native_process_scope_remote import CANARY, PREJOIN_DELAY, SCOPE, TRACE_FILTER
+from scripts.native_process_scope_remote import CANARY, PREJOIN_STOP, SCOPE, TRACE_FILTER
 
 
 def require(value: bool, reason: str) -> None:
@@ -149,6 +149,22 @@ def process(facts: dict[str, Any], c: dict[str, Any], path: str) -> None:
     )
 
 
+def stopped_process(row: dict[str, Any], facts: dict[str, Any], raw: str, *, resumed: bool) -> None:
+    require(
+        row["pid"] == facts["pid"] and row["start_ticks"] == facts["start_ticks"],
+        "stopped-process-identity",
+    )
+    require(row["state_original"].split() == ["State:", "T", "(stopped)"], "stopped-process-state")
+    control = lines(raw)
+    stop = [i for i, line in enumerate(control) if line == "--- stopped by SIGSTOP ---"]
+    resume = [i for i, line in enumerate(control) if line.startswith("--- SIGCONT ")]
+    require(len(stop) == 1, "stopped-process-original")
+    require(
+        (len(resume) == 1 and stop[0] < resume[0]) if resumed else not resume,
+        "stopped-process-resumption",
+    )
+
+
 def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = False) -> None:
     calls = lines(raw)
     starts = executions(raw)
@@ -170,8 +186,9 @@ def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = 
     procs = '"' + "".join(f"\\x{byte:02x}" for byte in b"cgroup.procs") + '"'
     if prejoin:
         require(
-            "DELAYED" in raw
-            and not any(line.startswith("openat(") and procs in line for line in calls),
+            "--- stopped by SIGSTOP ---" in calls
+            and not any(line.startswith("openat(") and procs in line for line in calls)
+            and not any(line.startswith("--- SIGCONT ") for line in calls),
             "prejoin-not-interrupted",
         )
         require(raw.rstrip().endswith("+++ killed by SIGKILL +++"), "prejoin-not-killed")
@@ -322,7 +339,7 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
             TRACE_FILTER,
             "-o",
             c["observation_sink"]["configuration"]["mount"] + "/inspection/scope-traces/" + label,
-            *([PREJOIN_DELAY] if label == "prejoin" else []),
+            *([PREJOIN_STOP] if label == "prejoin" else []),
             *row["argv"],
         ]
         require(row["observer_argv"] == expected, "observer-selection")
@@ -840,6 +857,13 @@ def verify_process_scope(value: dict[str, Any], c: dict[str, Any]) -> None:
             root_pid = actor["messages"][0]["pid"]
             require(created(originals[root_pid]) == {pid}, "prejoin-parentage-original")
             facts = row["before_join"]["facts"]
+            stopped_process(row["before_join"]["stopped"], facts, originals[pid], resumed=False)
+            stopped_process(
+                row["commission"]["injected_stop"],
+                actor["live_processes"][0],
+                originals[root_pid],
+                resumed=True,
+            )
             require(
                 facts["pid"] == pid
                 and facts["parent_pid"] == root_pid
