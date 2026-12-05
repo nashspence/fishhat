@@ -126,9 +126,31 @@ def build(
     tools: dict[str, Any],
 ) -> dict[str, Any]:
     """Compile fixed approved targets; leave any partial build for owned teardown."""
+    return _build(
+        command,
+        directory,
+        interpreter=interpreter,
+        program=program,
+        tools=tools,
+        source=SOURCE.read_bytes(),
+        flags=FLAGS,
+    )
+
+
+def _build(
+    command: Command,
+    directory: Path,
+    *,
+    interpreter: dict[str, str],
+    program: dict[str, str],
+    tools: dict[str, Any],
+    source: bytes,
+    flags: tuple[str, ...],
+) -> dict[str, Any]:
+    """Retain one caller-owned fixed source/configuration and actual build closure."""
     header = target_header(interpreter["path"], program["path"])
     directory.mkdir(mode=0o700)
-    for name, raw in (("launch.c", SOURCE.read_bytes()), ("targets.h", header)):
+    for name, raw in (("launch.c", source), ("targets.h", header)):
         descriptor = os.open(
             directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
         )
@@ -138,7 +160,7 @@ def build(
             os.fsync(stream.fileno())
     argv = [
         str(TOOLS["driver"]),
-        *FLAGS,
+        *flags,
         str(directory / "launch.c"),
         "-o",
         str(directory / "launch"),

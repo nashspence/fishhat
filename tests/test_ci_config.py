@@ -106,6 +106,9 @@ class WorkflowSafety(unittest.TestCase):
         self.assertIn("tests/test_native_linux_processes.py", str(regressions))
         self.assertIn("tests/test_native_linux_transport.py", str(regressions))
         self.assertIn("owned guest process kill/reaping", job["env"]["CHECK_SCOPE"])
+        self.assertIn(
+            "protected process-subtree exclusion prerequisites", job["env"]["CHECK_SCOPE"]
+        )
         commands = "\n".join(step.get("run", "") for step in job["steps"])
         self.assertIn("scripts.native_linux_enrollment --github-hosted-only", commands)
         self.assertNotIn("secrets.", str(job))
@@ -290,6 +293,10 @@ class SecurityGates(unittest.TestCase):
         self.assertIn("python3 -I -S", prepare["run"])
         self.assertIn('Path("fishhat/host-ops/launcher/targets.h").open("xb")', prepare["run"])
         self.assertIn("codeql-launcher-source-sha256=", prepare["run"])
+        self.assertIn('Path("fishhat/owner-support/native/targets.h").open("xb")', prepare["run"])
+        self.assertIn("#define SCOPE_UID 45001U", prepare["run"])
+        self.assertIn("#define SCOPE_GID 45001U", prepare["run"])
+        self.assertIn("codeql-scope-entry-source-sha256=", prepare["run"])
         self.assertLess(job["steps"].index(prepare), job["steps"].index(init))
         self.assertEqual(init["with"]["queries"], "security-extended")
         self.assertEqual(init["with"]["build-mode"], "none")

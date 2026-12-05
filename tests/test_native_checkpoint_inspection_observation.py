@@ -178,7 +178,7 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
     path.write_bytes(b"zip")
     sink = {"configuration": {"mount": "/run/fixture-observation"}}
     calls, checks = [], []
-    observation = {"actors": [], "observer_pid": 123}
+    observation = {"actors": [], "observer_pid": 123, "process_scope": {"actors": []}}
 
     def guarded(argv, enrollment, boot, **kwargs):
         assert enrollment == subject.enrollment and boot == subject.observed["boot_id"]
@@ -288,10 +288,18 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
                 archive.writestr(name, raw)
         return path, prepared
 
-    def build(command, directory, *, interpreter, program, tools):
+    def build(command, directory, *, interpreter, program, tools, **principal):
         assert command is subject.command and tools == {"controlled": True}
         directory.mkdir()
-        manifest = {"interpreter": interpreter, "program": program}
+        if directory.name == "build-scope-entry":
+            assert principal == {"uid": 45001, "gid": 45001}
+        else:
+            assert principal == {}
+        manifest = {
+            "interpreter": interpreter,
+            "program": program,
+            "files": {"launch": {"sha256": hashlib.sha256(b"inert launch").hexdigest()}},
+        }
         for name in native.LAUNCHER_FILES:
             raw = (
                 json.dumps(manifest).encode()
@@ -318,6 +326,7 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
         native.entrypoint, "_runtime_payloads", lambda _: {"runtime": {"kind": "directory"}}
     )
     monkeypatch.setattr(native.owner_launcher, "build", build)
+    monkeypatch.setattr(native.scope_launcher, "build", build)
     path, inputs = native._prepare_inputs(subject, tmp_path, {"controlled": True})
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
@@ -333,8 +342,15 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
             == Path("scripts/validation_timeouts.py").read_bytes()
         )
         context = json.loads(archive.read("context.json"))
-        assert context == native.fixture_context(subject) == inputs["context"]
-        expected_programs = set(context["contexts"]) | {"genesis"}
+        assert context == inputs["context"]
+        assert {
+            key: value for key, value in context.items() if key != "process_scope"
+        } == native.fixture_context(subject)
+        assert (
+            context["process_scope"]["launcher_sha256"]
+            == hashlib.sha256(b"inert launch").hexdigest()
+        )
+        expected_programs = set(context["contexts"]) | {"genesis", "scope-entry", "scope-custodian"}
         for name in context["publication_contexts"]:
             expected_programs.add("publication-" + name)
             if name != "foreign":
@@ -342,7 +358,7 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
                     ("publication-genesis-" + name, "publication-inspection-" + name)
                 )
         assert set(inputs["programs"]) == expected_programs
-        assert len(calls) == len(inputs["programs"]) == 20
+        assert len(calls) == len(inputs["programs"]) == 22
         helper = "scripts/native_checkpoint_publication_remote.py"
         assert archive.read(helper) == Path(helper).read_bytes()
         assert context["publication_journal"] != context["contexts"]["valid"]["journal"]

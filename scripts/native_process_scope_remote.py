@@ -1,0 +1,598 @@
+"""Independent root observer extension, executed only in the admitted guest."""
+
+from __future__ import annotations
+
+import json
+import os
+import resource
+import select
+import selectors
+import signal
+import time
+from pathlib import Path
+from typing import Any
+
+from scripts.validation_timeouts import Deadline
+
+SCOPE = "disposable-guest-protected-process-subtree-only"
+TRACE_FILTER = "trace=%file,%process,%creds,close,close_range,read,write,writev,fcntl,flistxattr,fgetxattr,fstatfs,pidfd_open,pidfd_send_signal,poll,ppoll,prctl,capset,capget,setsid,umask"
+PREJOIN_DELAY = "--inject=fstatfs:delay_enter=5s:when=1"
+CANARY = r"""import json,os,signal,sys
+signal.alarm(160)
+print(json.dumps({"stage":"ready","pid":os.getpid()},sort_keys=True),flush=True)
+assert sys.stdin.readline()=="close\n"
+"""
+
+
+class ProcessScopeWitness:
+    def __init__(self, parent: Any) -> None:
+        self.parent = parent
+        self.o = type(parent)(parent.c | {"scope": SCOPE, "trace_filter": TRACE_FILTER})
+        for name in ("observer", "observer_env", "launches"):
+            setattr(self.o, name, getattr(parent, name))
+        self.o.traces = parent.work / "scope-traces"
+        self.o.traces.mkdir(mode=0o700)
+        self.binding = parent.context["process_scope"]
+        self.root = Path(self.binding["root"])
+        self.value: dict[str, Any] = self.o.result
+        self.value["helper_before"] = parent.metadata(
+            parent.inputs / "scripts/native_process_scope_remote.py"
+        )
+        self.value["groups"] = []
+        self.handles: dict[int, int] = {}
+        self.groups: dict[Path, tuple[int, int]] = {}
+        self.root_identity: tuple[int, int] | None = None
+        self.canary: dict[str, Any] | None = None
+        self.started = time.monotonic()
+        self.cpu = time.process_time()
+        self.children_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        self.observer_usage = resource.getrusage(resource.RUSAGE_SELF)
+
+    def observe_until(self, predicate: Any) -> None:
+        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+        while not predicate():
+            remaining = deadline.remaining()
+            if not remaining:
+                raise TimeoutError("native scope observation unavailable")
+            time.sleep(min(0.01, remaining))
+
+    def group(self, path: Path) -> dict[str, Any]:
+        identity = self.o.identity(path)
+        assert identity == self.groups[path]
+        metadata = self.o.metadata(path)
+        assert metadata["mode"] == 0o700
+        raw = (path / "cgroup.events").read_text()
+        events = {}
+        for line in raw.splitlines():
+            key, value = line.split(" ")
+            assert key in ("populated", "frozen") and key not in events and value in ("0", "1")
+            events[key] = int(value)
+        assert set(events) == {"populated", "frozen"}
+        members = (path / "cgroup.procs").read_text()
+        pids = [int(value) for value in members.splitlines()]
+        assert len(pids) == len(set(pids))
+        return {
+            "path": str(path),
+            "metadata": metadata,
+            "events_original": raw,
+            "events": events,
+            "members_original": members,
+            "members": pids,
+        }
+
+    def pin(self, pid: int) -> None:
+        assert type(pid) is int and pid > 1 and pid not in self.handles
+        self.handles[pid] = os.pidfd_open(pid)
+
+    def alive(self, pid: int) -> dict[str, Any]:
+        handle = self.handles[pid]
+        poll = select.poll()
+        poll.register(handle, select.POLLIN)
+        assert poll.poll(0) == []
+        facts: dict[str, Any] = self.o.process(pid)
+        return facts
+
+    def absent(self, pid: int) -> None:
+        handle = self.handles[pid]
+        with selectors.DefaultSelector() as selector:
+            selector.register(handle, selectors.EVENT_READ)
+            deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+            assert selector.select(deadline.remaining())
+        self.observe_until(lambda: not Path("/proc", str(pid)).exists())
+
+    def kill(self, pid: int, number: int = signal.SIGKILL) -> None:
+        signal.pidfd_send_signal(self.handles[pid], number)
+
+    def start(self, label: str, *, prejoin: bool = False) -> dict[str, Any]:
+        actor: dict[str, Any] = self.o.spawn(
+            label,
+            [str(self.o.launches / "scope-custodian/launch")],
+            traced=True,
+            inject=PREJOIN_DELAY if prejoin else None,
+        )
+        message = self.o.message(actor)
+        assert message["stage"] == "ready"
+        self.o.observe(actor, message)
+        actor["pid"] = message["pid"]
+        self.pin(message["pid"])
+        return actor
+
+    def send(self, actor: dict[str, Any], action: str, case: str) -> None:
+        self.o.send(actor, json.dumps({"action": action, "case": case}, sort_keys=True))
+
+    def command(
+        self, actor: dict[str, Any], action: str, case: str, expected: str
+    ) -> dict[str, Any]:
+        self.send(actor, action, case)
+        value: dict[str, Any] = self.o.message(actor)
+        assert value["stage"] == expected and value["pid"] == actor["pid"]
+        return value
+
+    def commission(self, actor: dict[str, Any], case: str) -> dict[str, Any]:
+        message = self.command(actor, "commission", case, "commissioned")
+        path = self.root / case
+        self.groups[path] = self.o.identity(path)
+        state = self.group(path)
+        assert state["events"]["populated"] == 0 and state["members"] == []
+        return {"message": message, "state": state}
+
+    def workload(self, pid: int, path: Path, *, pin: bool = False) -> dict[str, Any]:
+        if pin:
+            self.pin(pid)
+        facts = self.alive(pid)
+        self.o.native_principal(facts, self.binding["uid"], self.binding["gid"])
+        assert facts["status"]["Groups"] == ""
+        selected = self.parent.c["inputs"]["bindings"]["scope-entry"]
+        assert facts["executable"] == selected["interpreter"]["path"]
+        assert facts["executable_sha256"] == selected["interpreter"]["sha256"]
+        expected = [
+            selected["interpreter"]["path"],
+            "-I",
+            "-S",
+            "-B",
+            selected["program"]["path"],
+            path.name.removeprefix("retained-"),
+        ]
+        assert (
+            bytes.fromhex(facts["cmdline_hex"])
+            == b"\0".join(os.fsencode(v) for v in expected) + b"\0"
+        )
+        proc = Path("/proc", str(pid))
+        fields = dict(line.split(":", 1) for line in (proc / "status").read_text().splitlines())
+        assert fields["NoNewPrivs"].strip() == "1"
+        cgroup = (proc / "cgroup").read_text()
+        assert cgroup == "0::/" + str(path.relative_to("/sys/fs/cgroup")) + "\n"
+        descriptors = self.o.descriptors(pid)
+        assert set(descriptors) == {"0", "1", "2"}
+        assert all(value.startswith("pipe:[") for value in descriptors.values())
+        assert facts["start_ticks"] == self.o.process(pid)["start_ticks"]
+        return facts | {
+            "cgroup_original": cgroup,
+            "no_new_privs": fields["NoNewPrivs"].strip(),
+            "descriptors": descriptors,
+        }
+
+    def launch(self, actor: dict[str, Any], case: str, count: int) -> dict[str, Any]:
+        message = self.command(actor, "launch", case, "launched")
+        claims = message["workloads"]
+        assert len(message["children"]) == count and len(claims) == count * 2
+        path = self.root / case
+        state = self.group(path)
+        assert state["events"] == {"populated": 1, "frozen": 0}
+        assert {row["pid"] for row in claims} == set(state["members"])
+        facts = [self.workload(row["pid"], path, pin=True) for row in claims]
+        by_pid = {row["pid"]: row for row in facts}
+        leaders = [row for row in claims if row["role"] == "leader"]
+        descendants = [row for row in claims if row["role"] == "descendant"]
+        assert len(leaders) == len(descendants) == count
+        leader_ids = set(message["children"])
+        assert len(leader_ids) == count and {row["pid"] for row in leaders} == leader_ids
+        for row in leaders:
+            assert by_pid[row["pid"]]["parent_pid"] == actor["pid"]
+            assert by_pid[row["pid"]]["session"] == row["pid"]
+        for row in descendants:
+            assert by_pid[row["pid"]]["parent_pid"] in leader_ids
+            assert by_pid[row["pid"]]["session"] == row["pid"]
+        return {"message": message, "state": state, "facts": facts}
+
+    def finish(self, actor: dict[str, Any], *, killed: bool = False) -> dict[str, Any]:
+        child = actor["process"]
+        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+        output, error = child.communicate(timeout=deadline.remaining())
+        actor["stdout"].extend(output)
+        assert not bytes(actor["buffer"]) + output, "unconsumed root actor output"
+        assert killed or (child.returncode == 0 and error == b"")
+        traces = []
+        for path in self.o.traces.glob(actor["label"] + ".*"):
+            pid = int(path.name.rsplit(".", 1)[1])
+            self.observe_until(lambda pid=pid: not Path("/proc", str(pid)).exists())
+            traces.append(
+                {
+                    "pid": pid,
+                    "metadata": self.o.metadata(path),
+                    "original": path.read_text(),
+                    "absent": True,
+                }
+            )
+        assert bool(traces) == actor["traced"]
+        for pid, _ in actor["pidfds"]:
+            self.absent(pid)
+        record = {
+            key: value
+            for key, value in actor.items()
+            if key not in ("process", "buffer", "stdout", "pidfds", "finished")
+        } | {
+            "tracer_or_process_pid": child.pid,
+            "returncode": child.returncode,
+            "stdout": bytes(actor["stdout"]).decode(),
+            "stderr": error.decode(),
+            "trace_originals": traces,
+            "joined": True,
+            "processes_absent": True,
+        }
+        actor["finished"] = True
+        self.value["actors"].append(record)
+        return record
+
+    def retire(self, actor: dict[str, Any], case: str, launched: dict[str, Any]) -> dict[str, Any]:
+        excluded = self.command(actor, "exclude", case, "excluded")
+        state = self.group(self.root / case)
+        assert state["events"]["populated"] == 0 and state["members"] == []
+        for facts in launched["facts"]:
+            self.absent(facts["pid"])
+        refused = self.command(actor, "launch", case, "refused")
+        closed = self.command(actor, "close", case, "closed")
+        assert len(closed["child_terminals"]) == len(launched["message"]["children"])
+        assert all(
+            row["returncode"] == -signal.SIGKILL
+            and row["stdout_tail_hex"] == row["stderr_hex"] == ""
+            for row in closed["child_terminals"]
+        )
+        self.value["groups"].append(state | {"removed_by": "custodian", "absent": True})
+        assert not (self.root / case).exists()
+        del self.groups[self.root / case]
+        self.send(actor, "quit", case)
+        finished = self.finish(actor)
+        return {
+            "excluded": excluded,
+            "empty": state,
+            "fenced": refused,
+            "closed": closed,
+            "actor": finished["label"],
+        }
+
+    def surviving_pulse(self, actor: dict[str, Any], case: str, pid: int) -> dict[str, Any]:
+        before = self.workload(pid, self.root / case)
+        self.kill(pid, signal.SIGUSR1)
+        pulse = self.command(actor, "collect", case, "collected")
+        assert pulse["workload"] == {"pid": pid, "stage": "pulse"}
+        after = self.workload(pid, self.root / case)
+        assert before["start_ticks"] == after["start_ticks"]
+        return {"before": before, "pulse": pulse, "after": after}
+
+    def external_retire(self, path: Path) -> dict[str, Any]:
+        before = self.group(path)
+        (path / "cgroup.kill").write_text("1\n")
+        self.observe_until(lambda: self.group(path)["events"]["populated"] == 0)
+        after = self.group(path)
+        assert after["members"] == []
+        assert self.o.identity(path) == self.groups[path]
+        path.rmdir()
+        del self.groups[path]
+        row = {
+            "before": before,
+            "after": after,
+            "removed_by": "independent-observer",
+            "absent": not path.exists(),
+        }
+        assert row["absent"]
+        self.value["groups"].append(row)
+        return row
+
+    def ordinary_case(self, case: str, count: int = 1) -> None:
+        started = time.monotonic_ns()
+        actor = self.start(case)
+        commissioned = self.commission(actor, case)
+        launched = self.launch(actor, case, count)
+        row: dict[str, Any] = {"name": case, "commission": commissioned, "launch": launched}
+        if case == "leader-loss":
+            leader = launched["message"]["children"][0]
+            self.kill(leader)
+            with selectors.DefaultSelector() as selector:
+                selector.register(self.handles[leader], selectors.EVENT_READ)
+                deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                assert selector.select(deadline.remaining())
+            descendant = next(
+                v["pid"] for v in launched["message"]["workloads"] if v["role"] == "descendant"
+            )
+            row["surviving_work"] = self.surviving_pulse(actor, case, descendant)
+        elif case == "suspended":
+            path = self.root / case
+            (path / "cgroup.freeze").write_text("1\n")
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 1)
+            row["suspended"] = self.group(path)
+            (path / "cgroup.freeze").write_text("0\n")
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 0)
+            pid = launched["message"]["children"][0]
+            row["resumed_work"] = self.surviving_pulse(actor, case, pid)
+            (path / "cgroup.freeze").write_text("1\n")
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 1)
+            row["suspended_before_retirement"] = self.group(path)
+        if case == "boundary-denied":
+            attempted = self.command(actor, "untrusted-entry", case, "entry-attempted")
+            assert attempted["returncode"] == 126 and attempted["stdout_hex"] == ""
+            assert bytes.fromhex(attempted["stderr_hex"]) == b"Protected scope unavailable\n"
+            row["untrusted_entry"] = attempted
+            row["still_live"] = [
+                self.workload(facts["pid"], self.root / case) for facts in launched["facts"]
+            ]
+        row["retirement"] = self.retire(actor, case, launched)
+        row["elapsed_ns"] = time.monotonic_ns() - started
+        self.value["cases"].append(row)
+
+    def contender(self) -> None:
+        case = "contender"
+        actors = [self.start("contender-" + str(index)) for index in (1, 2)]
+        for actor in actors:
+            self.send(actor, "commission", case)
+        replies = [self.o.message(actor) for actor in actors]
+        assert sorted(row["stage"] for row in replies) == ["commissioned", "refused"]
+        winner = next(
+            actor
+            for actor, reply in zip(actors, replies, strict=True)
+            if reply["stage"] == "commissioned"
+        )
+        loser = next(actor for actor in actors if actor is not winner)
+        self.groups[self.root / case] = self.o.identity(self.root / case)
+        commissioned = self.group(self.root / case)
+        launched = self.launch(winner, case, 1)
+        refused = self.command(loser, "commission", case, "refused")
+        live = [self.workload(row["pid"], self.root / case) for row in launched["facts"]]
+        self.send(loser, "quit", case)
+        self.finish(loser)
+        self.value["cases"].append(
+            {
+                "name": case,
+                "commission": replies,
+                "initial_state": commissioned,
+                "both_commands_sent_before_read": True,
+                "winner": winner["label"],
+                "loser": loser["label"],
+                "premature_reuse": refused,
+                "still_live": live,
+                "launch": launched,
+                "retirement": self.retire(winner, case, launched),
+            }
+        )
+
+    def lost_custody(self, *, changed: bool) -> None:
+        case = "changed-identity" if changed else "custodian-loss"
+        actor = self.start(case)
+        commissioned = self.commission(actor, case)
+        launched = self.launch(actor, case, 1)
+        row: dict[str, Any] = {"name": case, "commission": commissioned, "launch": launched}
+        path = self.root / case
+        if changed:
+            retained = path.with_name("retained-" + case)
+            path.rename(retained)
+            self.groups[retained] = self.groups.pop(path)
+            path.mkdir(mode=0o700)
+            path.chmod(0o700)
+            self.groups[path] = self.o.identity(path)
+            row["replacement"] = self.group(path)
+            row["retained"] = self.group(retained)
+            row["refused_launch"] = self.command(actor, "launch", case, "refused")
+            row["refused_exclusion"] = self.command(actor, "exclude", case, "refused")
+            path = retained
+        self.kill(actor["pid"])
+        with selectors.DefaultSelector() as selector:
+            selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
+            deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+            assert selector.select(deadline.remaining())
+        row["still_live"] = [self.workload(facts["pid"], path) for facts in launched["facts"]]
+        contender = self.start(case + "-contender")
+        row["premature_reuse"] = self.command(contender, "commission", case, "refused")
+        self.send(contender, "quit", case)
+        self.finish(contender)
+        row["external_retirement"] = self.external_retire(path)
+        for facts in launched["facts"]:
+            self.absent(facts["pid"])
+        if changed:
+            row["replacement_retirement"] = self.external_retire(self.root / case)
+        finished = self.finish(actor, killed=True)
+        row["actor"] = finished["label"]
+        self.value["cases"].append(row)
+
+    def prejoin(self) -> None:
+        case = "prejoin"
+        actor = self.start(case, prejoin=True)
+        commissioned = self.commission(actor, case)
+        launched = self.command(actor, "start", case, "launched")
+        assert len(launched["children"]) == 1
+        pid = launched["children"][0]
+        self.pin(pid)
+        facts = self.alive(pid)
+        self.o.native_principal(facts, 0, 0)
+        assert (
+            facts["parent_pid"] == actor["pid"]
+            and facts["process_group"] == facts["session"] == pid
+        )
+        scope_entry = self.parent.c["inputs"]["bindings"]["scope-entry"]
+        assert facts["executable"] == str(Path(self.binding["launcher"]))
+        assert facts["executable_sha256"] == self.binding["launcher_sha256"]
+        assert facts["executable_sha256"] != scope_entry["interpreter"]["sha256"]
+        state = self.group(self.root / case)
+        assert state["members"] == [] and state["events"]["populated"] == 0
+        before = {
+            "facts": facts,
+            "cgroup_original": Path("/proc", str(pid), "cgroup").read_text(),
+            "scope": state,
+        }
+        assert (
+            str((self.root / case).relative_to("/sys/fs/cgroup")) not in before["cgroup_original"]
+        )
+        retirement = self.retire(actor, case, {"facts": [facts], "message": launched})
+        self.value["cases"].append(
+            {
+                "name": case,
+                "commission": commissioned,
+                "launch": launched,
+                "before_join": before,
+                "retirement": retirement,
+            }
+        )
+
+    def run_cases(self) -> None:
+        assert self.root.parent == Path("/sys/fs/cgroup")
+        self.root.mkdir(mode=0o700)
+        self.root.chmod(0o700)
+        self.root_identity = self.o.identity(self.root)
+        self.value["root_before"] = self.o.metadata(self.root)
+        self.value["mountinfo_original"] = Path("/proc/self/mountinfo").read_text()
+        self.canary = self.o.spawn(
+            "unrelated-canary", ["/usr/bin/python3", "-I", "-S", "-B", "-c", CANARY]
+        )
+        ready = self.o.message(self.canary)
+        assert ready["stage"] == "ready"
+        self.o.observe(self.canary, ready)
+        self.canary["pid"] = ready["pid"]
+        self.pin(ready["pid"])
+        self.value["canary_before"] = self.alive(ready["pid"])
+        for count in (1, 2, 4):
+            self.ordinary_case("extent-" + str(count), count)
+        for case in ("leader-loss", "suspended", "boundary-denied"):
+            self.ordinary_case(case)
+        self.contender()
+        self.lost_custody(changed=False)
+        self.lost_custody(changed=True)
+        self.prejoin()
+        self.value["canary_after"] = self.alive(ready["pid"])
+        assert self.value["canary_before"] == self.value["canary_after"]
+        self.o.send(self.canary, "close")
+        self.finish(self.canary)
+        self.value["status"] = "observed"
+
+    def cleanup(self) -> None:
+        # Stop the pinned custodians first: a pending direct child must not enter
+        # after an observer's empty-subtree observation. Unknown state stays failed.
+        for actor in self.o.children:
+            if actor.get("finished"):
+                continue
+            try:
+                if "pid" in actor and actor["pid"] in self.handles:
+                    try:
+                        self.kill(actor["pid"])
+                    except ProcessLookupError:
+                        pass
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
+                        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                        assert selector.select(deadline.remaining())
+                if actor["traced"] and actor["process"].poll() is None:
+                    # Failure cleanup only: the exact owned tracer's exit kills
+                    # every tracee, including an entry not yet reported by its
+                    # dying parent. This never supplies a successful case proof.
+                    actor["process"].kill()
+                    deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                    actor["process"].wait(timeout=deadline.remaining())
+            except BaseException as error:
+                self.value["cleanup_errors"].append(
+                    {"stage": "custodian-stop", "type": type(error).__name__}
+                )
+        for path in tuple(self.groups):
+            try:
+                self.external_retire(path)
+            except BaseException as error:
+                self.value["cleanup_errors"].append(
+                    {"stage": "scope-retire", "path": str(path), "type": type(error).__name__}
+                )
+        for actor in self.o.children:
+            try:
+                if not actor["finished"]:
+                    self.finish(actor, killed=True)
+            except BaseException as error:
+                self.value["cleanup_errors"].append(
+                    {"stage": "actor-join", "label": actor["label"], "type": type(error).__name__}
+                )
+            finally:
+                for _, descriptor in actor["pidfds"]:
+                    os.close(descriptor)
+                for stream in (
+                    actor["process"].stdin,
+                    actor["process"].stdout,
+                    actor["process"].stderr,
+                ):
+                    if stream is not None:
+                        stream.close()
+        for descriptor in self.handles.values():
+            os.close(descriptor)
+        if self.root_identity is not None:
+            try:
+                assert self.o.identity(self.root) == self.root_identity and not self.groups
+                self.root.rmdir()
+                self.value["root_after"] = {
+                    "path": str(self.root),
+                    "identity": list(self.root_identity),
+                    "absent": not self.root.exists(),
+                }
+                assert self.value["root_after"]["absent"]
+            except BaseException as error:
+                self.value["cleanup_errors"].append(
+                    {"stage": "scope-parent", "type": type(error).__name__}
+                )
+        self.value["helper_after"] = self.parent.metadata(
+            self.parent.inputs / "scripts/native_process_scope_remote.py"
+        )
+        assert self.value["helper_before"] == self.value["helper_after"]
+        if self.value["cleanup_errors"]:
+            self.value["status"] = "failed"
+
+    def run(self) -> dict[str, Any]:
+        try:
+            self.run_cases()
+        except BaseException as error:
+            self.value["primary_error"] = {"stage": "process-scope", "type": type(error).__name__}
+        finally:
+            self.cleanup()
+            children = resource.getrusage(resource.RUSAGE_CHILDREN)
+            observer = resource.getrusage(resource.RUSAGE_SELF)
+            self.value["statistics"] = {
+                "non_contractual": True,
+                "scope": "process-scope-observer-extension-and-waited-children; parent guest scope also includes this work",
+                "elapsed_seconds": time.monotonic() - self.started,
+                "observer_cpu_seconds": time.process_time() - self.cpu,
+                "waited_children_cpu_seconds": children.ru_utime
+                + children.ru_stime
+                - self.children_usage.ru_utime
+                - self.children_usage.ru_stime,
+                "children_maxrss_bytes": children.ru_maxrss * 1024,
+                "io_read_bytes": 512
+                * (
+                    children.ru_inblock
+                    - self.children_usage.ru_inblock
+                    + observer.ru_inblock
+                    - self.observer_usage.ru_inblock
+                ),
+                "io_write_bytes": 512
+                * (
+                    children.ru_oublock
+                    - self.children_usage.ru_oublock
+                    + observer.ru_oublock
+                    - self.observer_usage.ru_oublock
+                ),
+                "io_scope": "Linux rusage block-I/O deltas for observer extension and waited children; excludes cached I/O",
+                "memory_scope": "maximum waited child peak since guest observer start; not aggregate or extension-only",
+                "trace_bytes": sum(
+                    row["metadata"]["bytes"]
+                    for actor in self.value["actors"]
+                    for row in actor["trace_originals"]
+                ),
+            }
+        return self.value
+
+
+def exercise(parent: Any) -> None:
+    witness = ProcessScopeWitness(parent)
+    parent.result["process_scope"] = witness.value
+    witness.run()
+    assert witness.value["status"] == "observed" and witness.value["primary_error"] is None

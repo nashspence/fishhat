@@ -82,6 +82,12 @@ jobs:
           header = installer["_owner_launcher_header"]("/codeql/selected-interpreter", "/codeql/selected-program.py")
           with Path("fishhat/host-ops/launcher/targets.h").open("xb") as output:
               output.write(header)
+          scope_header = header + b"#define SCOPE_UID 45001U\n#define SCOPE_GID 45001U\n"
+          with Path("fishhat/owner-support/native/targets.h").open("xb") as output:
+              output.write(scope_header)
+          scope_source = Path("fishhat/owner-support/native/scope-entry.c").read_bytes()
+          print("codeql-scope-entry-source-sha256=" + hashlib.sha256(scope_source).hexdigest())
+          print("codeql-scope-entry-header-sha256=" + hashlib.sha256(scope_header).hexdigest())
           source = Path("fishhat/host-ops/launcher/launch.c").read_bytes()
           print("codeql-launcher-source-sha256=" + hashlib.sha256(source).hexdigest())
           print("codeql-launcher-header-sha256=" + hashlib.sha256(header).hexdigest())

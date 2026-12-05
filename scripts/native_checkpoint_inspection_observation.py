@@ -16,7 +16,7 @@ from typing import Any
 
 from scripts import native_checkpoint_observation as checkpoint
 from scripts import native_linux_owner_entrypoint as entrypoint
-from scripts import owner_launcher
+from scripts import owner_launcher, scope_launcher
 from scripts.native_checkpoint_inspection_programs import (
     CLIENT,
     initialization_program,
@@ -24,6 +24,7 @@ from scripts.native_checkpoint_inspection_programs import (
     server_program,
 )
 from scripts.native_linux_guest import GuestBootError
+from scripts.native_process_scope_programs import custodian_program, worker_program
 
 SCOPE = "disposable-guest-commissioned-checkpoint-inspection-only"
 ACCEPTED = {
@@ -127,7 +128,19 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             and manifest["program"] == binding["program"],
             "launcher-selection",
         )
-        require(payloads["launch.c"] == owner_launcher.SOURCE.read_bytes(), "launcher-source")
+        source = scope_launcher.SOURCE if name == "scope-entry" else owner_launcher.SOURCE
+        require(payloads["launch.c"] == source.read_bytes(), "launcher-source")
+        if name == "scope-entry":
+            expected_flags = [
+                *owner_launcher.FLAGS,
+                f"-DSCOPE_UID={inputs['context']['peer_uid']}U",
+                f"-DSCOPE_GID={inputs['context']['peer_gid']}U",
+            ]
+            argv = manifest["build"]["argv"]
+            require(
+                argv[1:-3] == expected_flags and argv[0] == str(owner_launcher.TOOLS["driver"]),
+                "scope-principal-build",
+            )
         require(
             payloads["targets.h"]
             == owner_launcher.target_header(
@@ -153,7 +166,7 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             }
     checkpoint._inventory(value["installed_before"]["launches"], launches)
     context = inputs["context"]
-    expected_programs = set(context["contexts"]) | {"genesis"}
+    expected_programs = set(context["contexts"]) | {"genesis", "scope-entry", "scope-custodian"}
     for name in context["publication_contexts"]:
         expected_programs.add("publication-" + name)
         if name != "foreign":
@@ -167,7 +180,19 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
         "installed-program-extent",
     )
     for name, row in inputs["programs"].items():
-        if name.startswith("publication-genesis-"):
+        if name == "scope-entry":
+            raw = original(row)
+            require(
+                raw == worker_program(Path(context["process_scope_root"])),
+                "literal-scope-worker-changed",
+            )
+        elif name == "scope-custodian":
+            raw = original(row)
+            require(
+                raw == custodian_program(Path(context["library"]), context["process_scope"]),
+                "literal-scope-custodian-changed",
+            )
+        elif name.startswith("publication-genesis-"):
             binding = context["publication_contexts"][name.removeprefix("publication-genesis-")]
             renderer = initialization_program
         elif name.startswith("publication-inspection-"):
@@ -180,7 +205,8 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             binding = context["contexts"]["valid" if name == "genesis" else name]
             renderer = initialization_program if name == "genesis" else server_program
         raw = original(row)
-        require(raw == renderer(Path(context["library"]), binding), "literal-program-changed")
+        if name not in {"scope-entry", "scope-custodian"}:
+            require(raw == renderer(Path(context["library"]), binding), "literal-program-changed")
         entrypoint._file_metadata(
             value["programs_before"][name + ".py"],
             {
@@ -824,6 +850,9 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
             exchange(row, rows, traces, c, raw)
     custody_cases(cases, rows, traces, c)
     verify_publication(value, c, rows, traces)
+    from scripts.native_process_scope_observation import verify_process_scope
+
+    verify_process_scope(value["process_scope"], c)
     expected_roots = {
         context["prefix"],
         context["contexts"]["valid"]["journal"],

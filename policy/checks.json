@@ -67,7 +67,7 @@
       ],
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
-      "scope": "explicitly enrolled disposable controller dependency, paused TCG/QMP identities and owned-controller fault cleanup and authenticated guest boot/SSH identity and owned disks, isolated guest filesystems/account permissions and partial-storage setup cleanup and owned guest process kill/reaping and independently observed SSH transport loss/retry and isolated real project-quota exhaustion and exact owned allocation release/reuse and known allocation destruction with independent absence/retry after an unadmitted cleanup reply and protected partial quota custody/selected interruption recovery and independently observed graceful same-controller reboot/persisted root canary and separately interrupted reboot observation with exact whole-guest cleanup and verified offline standalone snapshots of stopped owned guest disks and exact protected boot-input borrowing across an original-disk cold controller replacement and complete independently owned private restored disk inputs from verified sealed snapshots and independently authenticated fresh boot of private restored disks under an explicitly owned writable lifetime and exact same-run approved host wheel payload custody with isolated root/peer imports and permission/refusal/interruption witnesses and fixed static bootstrap input/source custody with actual root/peer loader-environment clearing, effective unsanitized controls and interrupted candidate/fresh retry and a repository-built fixed static launch primitive with original-credential rejection, complete literal argv, inherited descriptor closure and independently observed cleanup and a fixed installed host command with exact protected runtime/wheel custody, actual root/peer offline invocation, independent live process/file-origin traces, untraced credential rejection and preserved interruption/fresh retry and installed protected checkpoint serialization/CAS, exact-current synchronization, retained uncertainty and owned actor cleanup on distinct authority/journal filesystems; no native owner qualification; no full pre/post-snapshot roundtrip qualification",
+      "scope": "explicitly enrolled disposable controller dependency, paused TCG/QMP identities and owned-controller fault cleanup and authenticated guest boot/SSH identity and owned disks, isolated guest filesystems/account permissions and partial-storage setup cleanup and owned guest process kill/reaping and independently observed SSH transport loss/retry and isolated real project-quota exhaustion and exact owned allocation release/reuse and known allocation destruction with independent absence/retry after an unadmitted cleanup reply and protected partial quota custody/selected interruption recovery and independently observed graceful same-controller reboot/persisted root canary and separately interrupted reboot observation with exact whole-guest cleanup and verified offline standalone snapshots of stopped owned guest disks and exact protected boot-input borrowing across an original-disk cold controller replacement and complete independently owned private restored disk inputs from verified sealed snapshots and independently authenticated fresh boot of private restored disks under an explicitly owned writable lifetime and exact same-run approved host wheel payload custody with isolated root/peer imports and permission/refusal/interruption witnesses and fixed static bootstrap input/source custody with actual root/peer loader-environment clearing, effective unsanitized controls and interrupted candidate/fresh retry and a repository-built fixed static launch primitive with original-credential rejection, complete literal argv, inherited descriptor closure and independently observed cleanup and a fixed installed host command with exact protected runtime/wheel custody, actual root/peer offline invocation, independent live process/file-origin traces, untraced credential rejection and preserved interruption/fresh retry and installed protected checkpoint serialization/CAS, exact-current synchronization, retained uncertainty and owned actor cleanup on distinct authority/journal filesystems and installed authenticated checkpoint inspection/publication and protected process-subtree exclusion prerequisites; no native owner qualification; no full pre/post-snapshot roundtrip qualification",
       "work_sha256": "652a10188239ff9fdbfe9d37d94583ce01dbb9b251a2e196c00308883439243f"
     },
     ".github/workflows/ci.yml:native-prerequisites": {
@@ -187,7 +187,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "repository checks; no product or native qualification",
-      "work_sha256": "3be5eae20bec8fb8f3a97e5136a872f47cbe9a91147ffbda69e6a66c73f479b1"
+      "work_sha256": "4b279a99c56a361f7a36241ec9e26065caa9de9a08d6c2bca9edeb1a17371ac1"
     },
     ".github/workflows/codeql.yml:watchdogs": {
       "authority": "scripts/validation_workflows.py",
@@ -18138,6 +18138,122 @@
       "purpose_sha256": "4f48b4170a17592379853a7c4ce224a4ec494e27314ed7300d3250e18f1d54b1"
     },
     {
+      "node": "tests/test_native_process_scope_evidence.py::test_complete_child_retirement_reader_visits_each_original_once_at_increasing_extents",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_failed_observer_cleanup_waits_for_custodian_before_retiring_tracer",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_fixed_fixture_material_quotes_the_complete_installation_without_execution",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[duplicate-events]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[duplicate-members]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[foreign-path]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[invented-empty]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[none]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[omitted]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[extra-selector]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[hash]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[import-root]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[nan]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[principal]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[relative-root]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_original_decoder_preserves_split_writes_and_completed_fork_identity",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[executed]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[joined]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[none]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[not-delayed]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[capabilities]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[early-exec]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[foreign-program]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[missing-join]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[none]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[privilege-gain]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[retained-fds]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[root-uid]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[wrong-group]",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
       "node": "tests/test_native_smoke.py::test_account_failure_preserves_primary_exit_and_reports_cleanup[cleanup-failure]",
       "purpose_sha256": "56cc9ac6f293e965f08eeb5c5bec1e90fd0cd5cceeca44de6458260d0e807c35"
     },
@@ -22236,6 +22352,70 @@
     {
       "node": "tests/test_process_resource_admission.py::test_reconciliation_has_a_fresh_control_admission_without_changing_original_effect",
       "purpose_sha256": "6938ad21e583e6b26c23e01175f5131a79b9b2c65bba2bcfea5a4e3fc7865db8"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_bad_pidfd_poll_record_is_not_positive_cessation",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_changed_custody_refuses_before_process_signaling_or_group_mutation[boot]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_changed_custody_refuses_before_process_signaling_or_group_mutation[inherited]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_changed_custody_refuses_before_process_signaling_or_group_mutation[inode]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_changed_custody_refuses_before_process_signaling_or_group_mutation[permissions]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear",
+      "purpose_sha256": "cc6706f2f6e1fe0748086ed1aba00123d8b841865b2a676475b5d42b0edd78b5"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_direct_children_are_stopped_before_subtree_exclusion_and_scope_retirement",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_existing_scope_never_becomes_new_empty_authority",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_failed_pidfd_acquisition_retains_exact_direct_child_for_safe_retirement",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_incomplete_subtree_cessation_fences_reuse_and_preserves_scope",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_missing_or_malformed_kernel_observation_cannot_establish_exclusion[duplicate-key]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_missing_or_malformed_kernel_observation_cannot_establish_exclusion[empty]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_missing_or_malformed_kernel_observation_cannot_establish_exclusion[invalid-state]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_missing_or_malformed_kernel_observation_cannot_establish_exclusion[missing-frozen]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_missing_or_malformed_kernel_observation_cannot_establish_exclusion[unexpected-key]",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
+    },
+    {
+      "node": "tests/test_process_scope.py::test_stream_close_failure_releases_remaining_owned_handles_without_regrant",
+      "purpose_sha256": "11a83e196b3db5edfd77826d3891c16788ff3d6562b97eab2a20ad9f18213437"
     },
     {
       "node": "tests/test_protected_bundle_staging.py::test_complete_staging_copy_hash_and_path_work_is_linear",
@@ -26556,6 +26736,38 @@
     {
       "node": "tests/test_schema_regex_profile.py::test_unrepresentable_repeat_counts_are_typed_capacity_rejections[unbounded]",
       "purpose_sha256": "4c28a183b4bf4b46e02a679c1c7aa3a16f8c7ed21d1c7a37860a684d68dd4061"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_complete_scope_entry_source_has_acyclic_calls_and_single_pass_input_walks",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[boolean-uid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[negative-uid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[root-gid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[root-uid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[sentinel-uid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_invalid_installation_principal_refused_before_build_or_file_creation[text-uid]",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
+    },
+    {
+      "node": "tests/test_scope_launcher.py::test_scope_entry_reuses_pinned_build_without_changing_normal_launcher",
+      "purpose_sha256": "fdf92cb9714b616b912a0a888941bdced34d6a26c4bf5176cc39e806879bba59"
     },
     {
       "node": "tests/test_secret_bundle_extent.py::test_archive_capacity_counts_actual_ustar_bytes",

@@ -180,6 +180,9 @@ class Observer:
             None,
             "--inject=fsync:error=EIO:when=1",
             "--inject=fsync:error=EIO:when=2",
+        ) or (
+            self.c["scope"] == "disposable-guest-protected-process-subtree-only"
+            and inject == "--inject=fstatfs:delay_enter=5s:when=1"
         )
         assert inject is None or traced
         command = argv
@@ -1019,6 +1022,14 @@ class Observer:
             and Path(origin) == self.inputs / "scripts/native_checkpoint_publication_remote.py"
         )
         exercise(self)
+        from scripts.native_process_scope_remote import exercise as exercise_scope
+
+        scope_origin = sys.modules["scripts.native_process_scope_remote"].__file__
+        assert (
+            isinstance(scope_origin, str)
+            and Path(scope_origin) == self.inputs / "scripts/native_process_scope_remote.py"
+        )
+        exercise_scope(self)
         self.unchanged()
         self.result["authority_after"] = self.snapshot(self.authority)
         self.result["journal_after"] = self.snapshot(self.journal)

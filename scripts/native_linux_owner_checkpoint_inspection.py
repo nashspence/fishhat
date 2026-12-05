@@ -17,7 +17,7 @@ from typing import Any
 
 from scripts import native_linux_owner_entrypoint as entrypoint
 from scripts import native_linux_owner_wheels as wheels
-from scripts import owner_launcher
+from scripts import owner_launcher, scope_launcher
 from scripts.native_checkpoint_inspection_programs import (
     CLIENT,
     initialization_program,
@@ -25,6 +25,7 @@ from scripts.native_checkpoint_inspection_programs import (
     server_program,
 )
 from scripts.native_linux_guest import Guest, GuestBootError
+from scripts.native_process_scope_programs import custodian_program, worker_program
 from scripts.run_stats import RunStats, valid_stats
 from scripts.validation_timeouts import watchdog
 
@@ -110,6 +111,7 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         "contexts": contexts,
         "publication_contexts": publication,
         "publication_journal": str(journal.with_name("publication-" + token.hex)),
+        "process_scope_root": "/sys/fs/cgroup/fh-scope-" + token.hex,
     }
 
 
@@ -126,7 +128,10 @@ def _prepare_inputs(
         candidate = source.read("bundle.zip")
     members, expected_observer = entrypoint._observer_payloads(guest, temporary)
     library = Path(context["library"])
-    programs = {"genesis": initialization_program(library, context["contexts"]["valid"])}
+    programs = {
+        "scope-entry": worker_program(Path(context["process_scope_root"])),
+        "genesis": initialization_program(library, context["contexts"]["valid"]),
+    }
     programs.update(
         {name: server_program(library, binding) for name, binding in context["contexts"].items()}
     )
@@ -135,10 +140,22 @@ def _prepare_inputs(
         if name != "foreign":
             programs["publication-inspection-" + name] = server_program(library, binding)
             programs["publication-genesis-" + name] = initialization_program(library, binding)
-    builds = {}
+    builds: dict[str, Any] = {}
     bindings = {}
     program_originals = {}
-    for name, raw in programs.items():
+    for name in (*programs, "scope-custodian"):
+        if name == "scope-custodian":
+            context["process_scope"] = {
+                "root": context["process_scope_root"],
+                "boot_id": context["boot_id"],
+                "launcher": str(PurePosixPath(context["prefix"]) / "launches/scope-entry/launch"),
+                "launcher_sha256": builds["scope-entry"]["manifest"]["files"]["launch"]["sha256"],
+                "contact_seconds": 15.0,
+                "uid": context["peer_uid"],
+                "gid": context["peer_gid"],
+            }
+            programs[name] = custodian_program(library, context["process_scope"])
+        raw = programs[name]
         program = {
             "path": str(PurePosixPath(context["prefix"]) / (name + ".py")),
             "sha256": hashlib.sha256(raw).hexdigest(),
@@ -148,13 +165,24 @@ def _prepare_inputs(
             "sha256": prepared["runtime_executable_sha256"],
         }
         directory = temporary / ("build-" + name)
-        built = owner_launcher.build(
-            guest.command,
-            directory,
-            interpreter=interpreter,
-            program=program,
-            tools=tools,
-        )
+        if name == "scope-entry":
+            built = scope_launcher.build(
+                guest.command,
+                directory,
+                interpreter=interpreter,
+                program=program,
+                tools=tools,
+                uid=context["peer_uid"],
+                gid=context["peer_gid"],
+            )
+        else:
+            built = owner_launcher.build(
+                guest.command,
+                directory,
+                interpreter=interpreter,
+                program=program,
+                tools=tools,
+            )
         originals = {}
         for role in LAUNCHER_FILES:
             payload = (directory / role).read_bytes()
@@ -188,6 +216,9 @@ def _prepare_inputs(
             "scripts/__init__.py": b"",
             "scripts/native_checkpoint_publication_remote.py": Path(__file__)
             .with_name("native_checkpoint_publication_remote.py")
+            .read_bytes(),
+            "scripts/native_process_scope_remote.py": Path(__file__)
+            .with_name("native_process_scope_remote.py")
             .read_bytes(),
             "scripts/validation_timeouts.py": Path(__file__)
             .with_name("validation_timeouts.py")
@@ -354,16 +385,18 @@ def qualify_inspection(
                 report["unparsed_original_reply"] = raw
                 raise GuestBootError("owner-checkpoint-inspection-invalid-original-reply") from None
             report["original_observation"] = value
-            pids = {actor["tracer_or_process_pid"] for actor in value["actors"]}
-            pids.update(row["pid"] for actor in value["actors"] for row in actor["trace_originals"])
+            all_actors = value["actors"] + value["process_scope"]["actors"]
+            pids = {actor["tracer_or_process_pid"] for actor in all_actors}
+            pids.update(row["pid"] for actor in all_actors for row in actor["trace_originals"])
             pids.update(
-                row["pid"] for actor in value["actors"] for row in actor.get("live_processes", [])
+                row["pid"] for actor in all_actors for row in actor.get("live_processes", [])
             )
             roots = [
                 inputs["context"]["prefix"],
                 inputs["context"]["contexts"]["valid"]["journal"],
                 inputs["context"]["publication_journal"],
                 observation_sink["configuration"]["mount"] + "/inspection",
+                inputs["context"]["process_scope_root"],
             ]
             cleanup = guest.guarded(
                 [

@@ -3991,6 +3991,118 @@
       "symbol": "fishhat_owner.checkpoint_store:CheckpointStore.read",
       "work": "O(P + B) complete protected path bytes and selected current-record bytes"
     },
+    "owner.process-scope.close": {
+      "capacity": [
+        "Installed scope contact deadline and native process/descriptor capacity"
+      ],
+      "extent": "Complete installation-selected process subtree and every tracked direct launch; no process-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.process-scope.close",
+      "limits": [
+        [
+          "control_read_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/process_scope.py": "a0a96709039d80946bc568d785a9c7f3794020ed6685e9323fe5f955b706eea4",
+        "tests/test_process_scope.py": "c350e685e7e8141ee6956ee169376e1e75fe5946bd27e2c8baf18c796c10a80f"
+      },
+      "symbol": "fishhat_owner.process_scope:_ProcessScope.close",
+      "work": "O(sum selected path, launcher and argument bytes + tracked launches + state polls); kernel subtree retirement remains a separate native growth obligation"
+    },
+    "owner.process-scope.commission": {
+      "capacity": [
+        "Installed scope contact deadline and native process/descriptor capacity"
+      ],
+      "extent": "Complete installation-selected process subtree and every tracked direct launch; no process-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.process-scope.commission",
+      "limits": [
+        [
+          "control_read_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/process_scope.py": "a0a96709039d80946bc568d785a9c7f3794020ed6685e9323fe5f955b706eea4",
+        "tests/test_process_scope.py": "c350e685e7e8141ee6956ee169376e1e75fe5946bd27e2c8baf18c796c10a80f"
+      },
+      "symbol": "fishhat_owner.process_scope:_ProcessScope.commission",
+      "work": "O(sum selected path, launcher and argument bytes + tracked launches + state polls); kernel subtree retirement remains a separate native growth obligation"
+    },
+    "owner.process-scope.exclude": {
+      "capacity": [
+        "Installed scope contact deadline and native process/descriptor capacity"
+      ],
+      "extent": "Complete installation-selected process subtree and every tracked direct launch; no process-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.process-scope.exclude",
+      "limits": [
+        [
+          "control_read_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/process_scope.py": "a0a96709039d80946bc568d785a9c7f3794020ed6685e9323fe5f955b706eea4",
+        "tests/test_process_scope.py": "c350e685e7e8141ee6956ee169376e1e75fe5946bd27e2c8baf18c796c10a80f"
+      },
+      "symbol": "fishhat_owner.process_scope:_ProcessScope.exclude",
+      "work": "O(sum selected path, launcher and argument bytes + tracked launches + state polls); kernel subtree retirement remains a separate native growth obligation"
+    },
+    "owner.process-scope.launch": {
+      "capacity": [
+        "Installed scope contact deadline and native process/descriptor capacity"
+      ],
+      "extent": "Complete installation-selected process subtree and every tracked direct launch; no process-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.process-scope.launch",
+      "limits": [
+        [
+          "control_read_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "proofs": [
+        "tests/test_process_scope.py::test_complete_scope_work_and_refused_retries_are_linear"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/process_scope.py": "a0a96709039d80946bc568d785a9c7f3794020ed6685e9323fe5f955b706eea4",
+        "tests/test_process_scope.py": "c350e685e7e8141ee6956ee169376e1e75fe5946bd27e2c8baf18c796c10a80f"
+      },
+      "symbol": "fishhat_owner.process_scope:_ProcessScope.launch",
+      "work": "O(sum selected path, launcher and argument bytes + tracked launches + state polls); kernel subtree retirement remains a separate native growth obligation"
+    },
     "record-delivery.chunk": {
       "capacity": [],
       "extent": "one-record-chunk",
