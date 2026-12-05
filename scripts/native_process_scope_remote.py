@@ -19,7 +19,7 @@ from scripts.validation_timeouts import Deadline
 
 SCOPE = "disposable-guest-protected-process-subtree-only"
 TRACE_FILTER = "trace=%file,%process,%creds,close,close_range,read,write,writev,fcntl,flistxattr,fgetxattr,fstatfs,pidfd_open,pidfd_send_signal,poll,ppoll,prctl,capset,capget,setsid,umask"
-PREJOIN_DELAY = "--inject=fstatfs:delay_enter=5s:when=1"
+PREJOIN_STOP = "--inject=fstatfs:signal=SIGSTOP:when=1"
 CANARY = r"""import json,os,signal,sys
 signal.alarm(int(sys.argv[1]))
 print(json.dumps({"stage":"ready","pid":os.getpid()},sort_keys=True),flush=True)
@@ -132,7 +132,7 @@ class ProcessScopeWitness:
             label,
             [str(self.o.launches / "scope-custodian/launch")],
             traced=True,
-            inject=PREJOIN_DELAY if prejoin else None,
+            inject=PREJOIN_STOP if prejoin else None,
         )
         message = self.o.message(actor)
         assert message["stage"] == "ready"
@@ -152,13 +152,43 @@ class ProcessScopeWitness:
         assert value["stage"] == expected and value["pid"] == actor["pid"]
         return value
 
-    def commission(self, actor: dict[str, Any], case: str) -> dict[str, Any]:
-        message = self.command(actor, "commission", case, "commissioned")
+    def stopped(self, actor: dict[str, Any], pid: int) -> dict[str, Any]:
+        observed: dict[str, Any] = {}
+
+        def available() -> bool:
+            facts = self.alive(pid)
+            raw = Path("/proc", str(pid), "status").read_text()
+            state = next(line for line in raw.splitlines() if line.startswith("State:"))
+            if state.split()[1] != "T":
+                return False
+            trace = (self.o.traces / (actor["label"] + "." + str(pid))).read_text()
+            if not trace.rstrip().endswith("--- stopped by SIGSTOP ---"):
+                return False
+            observed.update(pid=pid, start_ticks=facts["start_ticks"], state_original=state)
+            return True
+
+        self.observe_until(available)
+        return observed
+
+    def commission(
+        self, actor: dict[str, Any], case: str, *, prejoin: bool = False
+    ) -> dict[str, Any]:
+        injected: dict[str, Any] = {}
+        if prejoin:
+            self.send(actor, "commission", case)
+            # The fixed custodian checks cgroupfs before it starts the entry.
+            # Resume only its pinned, independently observed first injected stop.
+            injected["injected_stop"] = self.stopped(actor, actor["pid"])
+            self.kill(actor["pid"], signal.SIGCONT)
+            message = self.o.message(actor)
+            assert message["stage"] == "commissioned" and message["pid"] == actor["pid"]
+        else:
+            message = self.command(actor, "commission", case, "commissioned")
         path = self.root / case
         self.groups[path] = self.o.identity(path)
         state = self.group(path)
         assert state["events"]["populated"] == 0 and state["members"] == []
-        return {"message": message, "state": state}
+        return {"message": message, "state": state, **injected}
 
     def workload(self, pid: int, path: Path, *, pin: bool = False) -> dict[str, Any]:
         if pin:
@@ -518,11 +548,12 @@ class ProcessScopeWitness:
     def prejoin(self) -> None:
         case = "prejoin"
         actor = self.start(case, prejoin=True)
-        commissioned = self.commission(actor, case)
+        commissioned = self.commission(actor, case, prejoin=True)
         launched = self.command(actor, "start", case, "launched")
         assert len(launched["children"]) == 1
         pid = launched["children"][0]
         self.pin(pid)
+        stopped = self.stopped(actor, pid)
         facts = self.alive(pid)
         self.o.native_principal(facts, 0, 0)
         assert (
@@ -537,6 +568,7 @@ class ProcessScopeWitness:
         assert state["members"] == [] and state["events"]["populated"] == 0
         before = {
             "facts": facts,
+            "stopped": stopped,
             "cgroup_original": Path("/proc", str(pid), "cgroup").read_text(),
             "scope": state,
         }
