@@ -12,6 +12,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from scripts.validation_timeouts import Deadline
+
 SCOPE = "disposable-guest-protected-process-subtree-only"
 TRACE_FILTER = "trace=%file,%process,%creds,close,close_range,read,write,writev,fcntl,flistxattr,fgetxattr,fstatfs,pidfd_open,pidfd_send_signal,poll,ppoll,prctl,capset,capget,setsid,umask"
 PREJOIN_DELAY = "--inject=fstatfs:delay_enter=5s:when=1"
@@ -46,11 +48,13 @@ class ProcessScopeWitness:
         self.children_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
         self.observer_usage = resource.getrusage(resource.RUSAGE_SELF)
 
-    def wait(self, predicate: Any) -> None:
-        end = time.monotonic() + self.binding["contact_seconds"]
+    def observe_until(self, predicate: Any) -> None:
+        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
         while not predicate():
-            assert time.monotonic() < end, "native scope observation unavailable"
-            time.sleep(0.01)
+            remaining = deadline.remaining()
+            if not remaining:
+                raise TimeoutError("native scope observation unavailable")
+            time.sleep(min(0.01, remaining))
 
     def group(self, path: Path) -> dict[str, Any]:
         identity = self.o.identity(path)
@@ -92,8 +96,9 @@ class ProcessScopeWitness:
         handle = self.handles[pid]
         with selectors.DefaultSelector() as selector:
             selector.register(handle, selectors.EVENT_READ)
-            assert selector.select(self.binding["contact_seconds"])
-        self.wait(lambda: not Path("/proc", str(pid)).exists())
+            deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+            assert selector.select(deadline.remaining())
+        self.observe_until(lambda: not Path("/proc", str(pid)).exists())
 
     def kill(self, pid: int, number: int = signal.SIGKILL) -> None:
         signal.pidfd_send_signal(self.handles[pid], number)
@@ -192,14 +197,15 @@ class ProcessScopeWitness:
 
     def finish(self, actor: dict[str, Any], *, killed: bool = False) -> dict[str, Any]:
         child = actor["process"]
-        output, error = child.communicate(timeout=self.o.c["child_timeout"])
+        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+        output, error = child.communicate(timeout=deadline.remaining())
         actor["stdout"].extend(output)
         assert not bytes(actor["buffer"]) + output, "unconsumed root actor output"
         assert killed or (child.returncode == 0 and error == b"")
         traces = []
         for path in self.o.traces.glob(actor["label"] + ".*"):
             pid = int(path.name.rsplit(".", 1)[1])
-            self.wait(lambda pid=pid: not Path("/proc", str(pid)).exists())
+            self.observe_until(lambda pid=pid: not Path("/proc", str(pid)).exists())
             traces.append(
                 {
                     "pid": pid,
@@ -267,7 +273,7 @@ class ProcessScopeWitness:
     def external_retire(self, path: Path) -> dict[str, Any]:
         before = self.group(path)
         (path / "cgroup.kill").write_text("1\n")
-        self.wait(lambda: self.group(path)["events"]["populated"] == 0)
+        self.observe_until(lambda: self.group(path)["events"]["populated"] == 0)
         after = self.group(path)
         assert after["members"] == []
         assert self.o.identity(path) == self.groups[path]
@@ -294,7 +300,8 @@ class ProcessScopeWitness:
             self.kill(leader)
             with selectors.DefaultSelector() as selector:
                 selector.register(self.handles[leader], selectors.EVENT_READ)
-                assert selector.select(self.binding["contact_seconds"])
+                deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                assert selector.select(deadline.remaining())
             descendant = next(
                 v["pid"] for v in launched["message"]["workloads"] if v["role"] == "descendant"
             )
@@ -302,14 +309,14 @@ class ProcessScopeWitness:
         elif case == "suspended":
             path = self.root / case
             (path / "cgroup.freeze").write_text("1\n")
-            self.wait(lambda: self.group(path)["events"]["frozen"] == 1)
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 1)
             row["suspended"] = self.group(path)
             (path / "cgroup.freeze").write_text("0\n")
-            self.wait(lambda: self.group(path)["events"]["frozen"] == 0)
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 0)
             pid = launched["message"]["children"][0]
             row["resumed_work"] = self.surviving_pulse(actor, case, pid)
             (path / "cgroup.freeze").write_text("1\n")
-            self.wait(lambda: self.group(path)["events"]["frozen"] == 1)
+            self.observe_until(lambda: self.group(path)["events"]["frozen"] == 1)
             row["suspended_before_retirement"] = self.group(path)
         if case == "boundary-denied":
             attempted = self.command(actor, "untrusted-entry", case, "entry-attempted")
@@ -380,7 +387,8 @@ class ProcessScopeWitness:
         self.kill(actor["pid"])
         with selectors.DefaultSelector() as selector:
             selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
-            assert selector.select(self.binding["contact_seconds"])
+            deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+            assert selector.select(deadline.remaining())
         row["still_live"] = [self.workload(facts["pid"], path) for facts in launched["facts"]]
         contender = self.start(case + "-contender")
         row["premature_reuse"] = self.command(contender, "commission", case, "refused")
@@ -478,13 +486,15 @@ class ProcessScopeWitness:
                         pass
                     with selectors.DefaultSelector() as selector:
                         selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
-                        assert selector.select(self.binding["contact_seconds"])
+                        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                        assert selector.select(deadline.remaining())
                 if actor["traced"] and actor["process"].poll() is None:
                     # Failure cleanup only: the exact owned tracer's exit kills
                     # every tracee, including an entry not yet reported by its
                     # dying parent. This never supplies a successful case proof.
                     actor["process"].kill()
-                    actor["process"].wait(timeout=self.binding["contact_seconds"])
+                    deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+                    actor["process"].wait(timeout=deadline.remaining())
             except BaseException as error:
                 self.value["cleanup_errors"].append(
                     {"stage": "custodian-stop", "type": type(error).__name__}

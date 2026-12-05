@@ -18139,115 +18139,119 @@
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_complete_child_retirement_reader_visits_each_original_once_at_increasing_extents",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
+    },
+    {
+      "node": "tests/test_native_process_scope_evidence.py::test_failed_observer_cleanup_waits_for_custodian_before_retiring_tracer",
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_fixed_fixture_material_quotes_the_complete_installation_without_execution",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[duplicate-events]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[duplicate-members]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[foreign-path]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[invented-empty]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[none]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_kernel_state_reader_requires_complete_observed_membership[omitted]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[extra-selector]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[hash]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[import-root]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[nan]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[principal]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_material_refuses_unselected_or_invalid_installation[relative-root]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_original_decoder_preserves_split_writes_and_completed_fork_identity",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[executed]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[joined]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[none]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_prejoin_reader_requires_actual_interruption_before_membership[not-delayed]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[capabilities]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[early-exec]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[foreign-program]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[missing-join]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[none]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[privilege-gain]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[retained-fds]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[root-uid]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_process_scope_evidence.py::test_reader_rejects_unjoined_or_privileged_application_start[wrong-group]",
-      "purpose_sha256": "17864bd14c2b5bebb7982e1b13519fa384b331b53fa1fddc4d1a217ed1eeaf66"
+      "purpose_sha256": "340aef941aedffe3aa45c8be6c0f122015e7900f694edde8d5a5e2b87bf8ec78"
     },
     {
       "node": "tests/test_native_smoke.py::test_account_failure_preserves_primary_exit_and_reports_cleanup[cleanup-failure]",

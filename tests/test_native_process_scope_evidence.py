@@ -2,12 +2,15 @@
 
 import ast
 import copy
+import io
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from scripts import native_process_scope_observation as reader
 from scripts import native_process_scope_programs as material
+from scripts import native_process_scope_remote as remote
 from scripts.native_linux_guest import GuestBootError
 from scripts.native_process_scope_remote import TRACE_FILTER
 from tests.test_native_owner_checkpoint import metadata, quoted
@@ -17,8 +20,9 @@ CHECK_PURPOSE = {
     "authority": [
         "scripts/native_process_scope_programs.py",
         "scripts/native_process_scope_observation.py",
+        "scripts/native_process_scope_remote.py",
     ],
-    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent",
+    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent, plus failed-observer cleanup with process/selector/descriptor effects replaced",
     "relationship": "no-product-claim",
     "reason": "Rendering, AST inspection and invented trace decoding do not execute the entry or establish native process exclusion, growth or performance.",
     "claims": [],
@@ -260,3 +264,83 @@ def test_complete_child_retirement_reader_visits_each_original_once_at_increasin
             reader.child_retirement(control, children, len(control) - 1)
         with pytest.raises(GuestBootError, match="before-subtree"):
             reader.child_retirement(control[:-1], children, len(control))
+
+
+def test_failed_observer_cleanup_waits_for_custodian_before_retiring_tracer(monkeypatch, tmp_path):
+    events = []
+
+    class Selector:
+        def __enter__(self):
+            self.active = True
+            return self
+
+        def __exit__(self, *_):
+            self.active = False
+
+        def register(self, handle, event):
+            assert handle == 51
+
+        def select(self, remaining):
+            assert self.active and remaining > 0
+            events.append("custodian-exited")
+            return [(51, 1)]
+
+    class Child:
+        stdin, stdout, stderr = (io.BytesIO() for _ in range(3))
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            events.append("tracer-kill")
+
+        def wait(self, *, timeout):
+            assert timeout > 0
+            events.append("tracer-joined")
+            return 0
+
+    actor = {"pid": 123, "traced": True, "process": Child(), "finished": False, "pidfds": []}
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(children=[actor], c={"child_timeout": 15.0})
+    witness.value = {
+        "cleanup_errors": [],
+        "helper_before": {"controlled": True},
+        "status": "failed",
+    }
+    witness.parent = SimpleNamespace(inputs=tmp_path, metadata=lambda _: {"controlled": True})
+    witness.binding = dict(BINDING)
+    witness.handles = {123: 51}
+    witness.groups = {}
+    witness.root_identity = None
+    witness.kill = lambda pid: events.append("custodian-kill")
+
+    def finish(actor, *, killed):
+        assert killed
+        actor["finished"] = True
+        events.append("actor-finished")
+
+    witness.finish = finish
+    monkeypatch.setattr(
+        remote, "selectors", SimpleNamespace(DefaultSelector=Selector, EVENT_READ=1)
+    )
+    monkeypatch.setattr(
+        remote,
+        "os",
+        SimpleNamespace(
+            **(vars(remote.os) | {"close": lambda fd: events.append("descriptor-closed")})
+        ),
+    )
+    witness.cleanup()
+    assert witness.value["cleanup_errors"] == []
+    assert events == [
+        "custodian-kill",
+        "custodian-exited",
+        "tracer-kill",
+        "tracer-joined",
+        "actor-finished",
+        "descriptor-closed",
+    ]
+    assert all(
+        stream.closed
+        for stream in (actor["process"].stdin, actor["process"].stdout, actor["process"].stderr)
+    )
