@@ -6,6 +6,7 @@ import ctypes
 import json
 import math
 import os
+import re
 import resource
 import select
 import selectors
@@ -151,6 +152,53 @@ class ProcessScopeWitness:
         value: dict[str, Any] = self.o.message(actor)
         assert value["stage"] == expected and value["pid"] == actor["pid"]
         return value
+
+    def completed_stdout(self, actor: dict[str, Any]) -> None:
+        """Wait for complete traced writes before deliberately killing their owner."""
+        expected = bytes(actor["stdout"])
+        assert actor["traced"] and expected and not actor["buffer"]
+        path = self.o.traces / (actor["label"] + "." + str(actor["pid"]))
+        deadline = Deadline(time.monotonic() + self.o.c["child_timeout"])
+        offset = 0
+        pieces: list[bytes] = []
+        pending: bytes | None = None
+        with path.open("rb") as stream:
+            while offset < len(expected):
+                remaining = deadline.remaining()
+                if not remaining:
+                    raise TimeoutError("custodian stdout trace completion unavailable")
+                # Read each appended byte once. This page bounds individual reads,
+                # including lines larger than one page, without limiting extent.
+                piece = stream.readline(65536)
+                if not piece:
+                    time.sleep(min(0.01, remaining))
+                    continue
+                pieces.append(piece)
+                if not piece.endswith(b"\n"):
+                    continue
+                line = b"".join(pieces).removesuffix(b"\n")
+                pieces.clear()
+                if line.startswith(b"<... write resumed>"):
+                    assert pending is not None, "unpaired custodian stdout write"
+                    line = pending + line.removeprefix(b"<... write resumed>")
+                    pending = None
+                elif not line.startswith(b"write(1,"):
+                    continue
+                else:
+                    assert pending is None, "overlapping custodian stdout writes"
+                if line.endswith(b" <unfinished ...>"):
+                    pending = line.removesuffix(b" <unfinished ...>")
+                    continue
+                match = re.fullmatch(
+                    rb'write\(1, "((?:\\x[0-9a-f]{2})*)", ([0-9]+)\)\s+=\s+([0-9]+)',
+                    line,
+                )
+                assert match is not None, "custodian stdout write completion unconfirmed"
+                payload = bytes.fromhex(match[1].decode().replace("\\x", ""))
+                assert len(payload) == int(match[2]) == int(match[3]), "partial custodian stdout"
+                end = offset + len(payload)
+                assert end <= len(expected) and expected[offset:end] == payload
+                offset = end
 
     def stopped(self, actor: dict[str, Any], pid: int) -> dict[str, Any]:
         observed: dict[str, Any] = {}
@@ -547,6 +595,7 @@ class ProcessScopeWitness:
             row["retained"] = row["substitution"]["retained"]
             row["refused_launch"] = self.command(actor, "launch", case, "refused")
             row["refused_exclusion"] = self.command(actor, "exclude", case, "refused")
+        self.completed_stdout(actor)
         self.kill(actor["pid"])
         with selectors.DefaultSelector() as selector:
             selector.register(self.handles[actor["pid"]], selectors.EVENT_READ)
