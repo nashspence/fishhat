@@ -11,6 +11,7 @@ import re
 import socket
 import stat
 import struct
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -25,6 +26,7 @@ from scripts.native_checkpoint_inspection_programs import (
 )
 from scripts.native_linux_guest import GuestBootError
 from scripts.native_process_scope_programs import custodian_program, worker_program
+from scripts.native_writer_fence_programs import program as writer_fence_program
 
 SCOPE = "disposable-guest-commissioned-checkpoint-inspection-only"
 ACCEPTED = {
@@ -173,12 +175,17 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             expected_programs.update(
                 ("publication-genesis-" + name, "publication-inspection-" + name)
             )
+    for name in context["writer_fence_contexts"]:
+        expected_programs.add("writer-fence-" + name)
+        if name != "foreign":
+            expected_programs.add("writer-fence-genesis-" + name)
     require(set(inputs["programs"]) == expected_programs, "program-extent")
     require(
         set(value["programs_before"])
         == {name + ".py" for name in inputs["programs"]} | {"client.py"},
         "installed-program-extent",
     )
+    renderer: Callable[[Path, dict[str, Any]], bytes]
     for name, row in inputs["programs"].items():
         if name == "scope-entry":
             raw = original(row)
@@ -192,6 +199,15 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
                 raw == custodian_program(Path(context["library"]), context["process_scope"]),
                 "literal-scope-custodian-changed",
             )
+        elif name.startswith("writer-fence-genesis-"):
+            installed_fence = context["writer_fence_contexts"][
+                name.removeprefix("writer-fence-genesis-")
+            ]
+            binding = {key: installed_fence[key] for key in context["contexts"]["valid"]}
+            renderer = initialization_program
+        elif name.startswith("writer-fence-"):
+            binding = context["writer_fence_contexts"][name.removeprefix("writer-fence-")]
+            renderer = writer_fence_program
         elif name.startswith("publication-genesis-"):
             binding = context["publication_contexts"][name.removeprefix("publication-genesis-")]
             renderer = initialization_program
@@ -307,7 +323,9 @@ def frames(raw: str, events: list[dict[str, Any]]) -> list[tuple[dict[str, Any],
     return rows
 
 
-def traced_actor(row: dict[str, Any], c: dict[str, Any], authority: str) -> dict[str, Any]:
+def traced_actor(
+    row: dict[str, Any], c: dict[str, Any], authority: str, *, injection: str | None = None
+) -> dict[str, Any]:
     originals = row["trace_originals"]
     require(len(originals) == 1, "trace-descendant-extent")
     trace = originals[0]
@@ -360,7 +378,9 @@ def traced_actor(row: dict[str, Any], c: dict[str, Any], authority: str) -> dict
             "-o",
             c["observation_sink"]["configuration"]["mount"] + "/inspection/traces/" + row["label"],
             *(
-                ["--inject=fsync:error=EIO:when=" + row["label"].rsplit("-", 1)[1]]
+                [injection]
+                if injection is not None
+                else ["--inject=fsync:error=EIO:when=" + row["label"].rsplit("-", 1)[1]]
                 if row["label"] in {"publication-server-fsync-1", "publication-server-fsync-2"}
                 else []
             ),
@@ -853,6 +873,9 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     from scripts.native_process_scope_observation import verify_process_scope
 
     verify_process_scope(value["process_scope"], c)
+    from scripts.native_writer_fence_observation import verify_writer_fence
+
+    verify_writer_fence(value["writer_fence"], c)
     expected_roots = {
         context["prefix"],
         context["contexts"]["valid"]["journal"],

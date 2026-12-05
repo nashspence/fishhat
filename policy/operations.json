@@ -2954,7 +2954,7 @@
     "some-implementations/fishhat/software/homebrew/pyproject.toml": "b0f2e3dbe95c73a2dcf6864a1b39a808388282a2579bd0cfbf4e13cc1ac31a95",
     "some-implementations/fishhat/storage/ext4-filesystem/pyproject.toml": "c44f077b5697e948c3a6c2f7bcd4d2061d60521f45ad5b3596c67cbd0d9c1e3f",
     "some-implementations/fishhat/storage/xfs-project/pyproject.toml": "73e00e3691845add0fc45f4d7286bb87bff35a62083f3d310b63694b61da03af",
-    "tests/test_component_policy.py": "b8614cad68e264c97a3ea97b51dda147333781295cc64466ee3f8032aaae0efd",
+    "tests/test_component_policy.py": "6bbef6cfe9151a1d610e3577aa631bb20f0bd4d5abd62de4391a885f19fcc3e0",
     "tests/test_linear_growth.py": "e1f12f1500b7fd4f642605ea8e6aba80705fe9da70d19978cef853264acae846",
     "tests/test_operation_coverage.py": "d5c836a00ef48342b5138080f6891997acd4003739ceae5f7ba991f5a15d6769"
   }

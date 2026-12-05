@@ -1030,6 +1030,14 @@ class Observer:
             and Path(scope_origin) == self.inputs / "scripts/native_process_scope_remote.py"
         )
         exercise_scope(self)
+        from scripts.native_writer_fence_remote import exercise as exercise_fence
+
+        fence_origin = sys.modules["scripts.native_writer_fence_remote"].__file__
+        assert (
+            isinstance(fence_origin, str)
+            and Path(fence_origin) == self.inputs / "scripts/native_writer_fence_remote.py"
+        )
+        exercise_fence(self)
         self.unchanged()
         self.result["authority_after"] = self.snapshot(self.authority)
         self.result["journal_after"] = self.snapshot(self.journal)

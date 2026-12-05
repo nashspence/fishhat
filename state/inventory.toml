@@ -52,3 +52,15 @@ classification = "durable-reference-state"
 qualification = "reference-model"
 fixture = "state/fixtures/v1/owner-checkpoint.json"
 sha256 = "ca566056ab212f79502d813203a1c6b8d519f692269eb20f8e7969926630f695"
+
+[[records]]
+id = "owner-writer-fence"
+module = "fishhat_owner.writer_fence"
+source = "fishhat/owner-support/src/fishhat_owner/writer_fence.py"
+format_version = 1
+version_authority = "record-format"
+transition = "explicit-forward-only"
+classification = "durable-reference-state"
+qualification = "reference-model"
+fixture = "state/fixtures/v1/owner-writer-fence.json"
+sha256 = "38c5c8ecb1f393b2f5db263f4af9bd9d2d9c1aec0074837ecd3bad5acb557c65"

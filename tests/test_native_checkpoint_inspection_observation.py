@@ -29,7 +29,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_inspection_remote.py",
         "scripts/native_linux_owner_checkpoint_inspection.py",
     ],
-    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication inputs, descriptor-transfer operands and positive cleanup handoffs",
+    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication/fence inputs, descriptor-transfer operands and positive cleanup handoffs",
     "relationship": "no-product-claim",
     "reason": "Original-evidence corruption and orchestration controls execute only offline readers with controlled guest/tool responses; they cannot qualify native identity, permissions, recovery or performance.",
     "claims": [],
@@ -178,7 +178,12 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
     path.write_bytes(b"zip")
     sink = {"configuration": {"mount": "/run/fixture-observation"}}
     calls, checks = [], []
-    observation = {"actors": [], "observer_pid": 123, "process_scope": {"actors": []}}
+    observation = {
+        "actors": [],
+        "observer_pid": 123,
+        "process_scope": {"actors": []},
+        "writer_fence": {"actors": []},
+    }
 
     def guarded(argv, enrollment, boot, **kwargs):
         assert enrollment == subject.enrollment and boot == subject.observed["boot_id"]
@@ -357,8 +362,14 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
                 expected_programs.update(
                     ("publication-genesis-" + name, "publication-inspection-" + name)
                 )
+        for name in context["writer_fence_contexts"]:
+            expected_programs.add("writer-fence-" + name)
+            if name != "foreign":
+                expected_programs.add("writer-fence-genesis-" + name)
         assert set(inputs["programs"]) == expected_programs
-        assert len(calls) == len(inputs["programs"]) == 22
+        assert len(calls) == len(inputs["programs"]) == 35
+        fence_helper = "scripts/native_writer_fence_remote.py"
+        assert archive.read(fence_helper) == Path(fence_helper).read_bytes()
         helper = "scripts/native_checkpoint_publication_remote.py"
         assert archive.read(helper) == Path(helper).read_bytes()
         assert context["publication_journal"] != context["contexts"]["valid"]["journal"]
