@@ -22,7 +22,7 @@ CHECK_PURPOSE = {
         "scripts/native_process_scope_observation.py",
         "scripts/native_process_scope_remote.py",
     ],
-    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent, plus exact owned mount restoration and failed-observer cleanup with process, selector, mount and descriptor effects replaced",
+    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent, plus complete stdout synchronization before intentional custodian death, exact owned mount restoration and failed-observer cleanup with process, selector, mount and descriptor effects replaced",
     "relationship": "no-product-claim",
     "reason": "Rendering, AST inspection and invented trace decoding do not execute the entry or establish native process exclusion, growth or performance.",
     "claims": [],
@@ -209,8 +209,156 @@ def test_original_decoder_preserves_split_writes_and_completed_fork_identity():
     assert reader.quote(b"output\n") == quoted(b"output\n")
     with pytest.raises(GuestBootError):
         reader.output(raw.replace(", 6) = 6", ", 7) = 6"))
+    with pytest.raises(GuestBootError, match="stdout-original-truncated"):
+        reader.output(raw.replace(", 6) = 6", ", 6) = ?"))
     with pytest.raises(GuestBootError):
         reader.lines("<... vfork resumed>) = 124")
+
+
+@pytest.mark.parametrize("extent", [1, 4, 16, 64])
+def test_custodian_output_barrier_reads_complete_appended_trace_once(monkeypatch, extent):
+    payload = b"refused\n" * (256 * extent)
+    prefix = b'read(3, "ignored", 7) = 7\n' * extent
+    raw = prefix + f"write(1, {quoted(payload)}, {len(payload)}) = {len(payload)}\n".encode()
+
+    class Trace(io.BytesIO):
+        read_bytes = 0
+        reads = 0
+
+        def readline(self, size=-1):
+            assert size == 65536
+            self.reads += 1
+            value = super().readline(size)
+            self.read_bytes += len(value)
+            return value
+
+    trace = Trace(raw)
+    target = Path("/fixture/traces/selected.123")
+
+    def opened(path, mode):
+        assert path == target and mode == "rb"
+        return trace
+
+    monkeypatch.setattr(Path, "open", opened)
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(traces=target.parent, c={"child_timeout": 1})
+    actor = {
+        "traced": True,
+        "stdout": bytearray(payload),
+        "buffer": bytearray(),
+        "label": "selected",
+        "pid": 123,
+    }
+    witness.completed_stdout(actor)
+    assert (
+        trace.closed
+        and trace.read_bytes == len(raw)
+        and trace.reads == extent + (len(raw) - len(prefix) + 65535) // 65536
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["delayed", "split-line", "resumed", "unknown", "partial", "mismatched", "ellipsis", "timeout"],
+)
+def test_custodian_output_barrier_requires_observed_completed_write(monkeypatch, change):
+    payload = b"refused\n"
+    raw = f"write(1, {quoted(payload)}, {len(payload)}) = {len(payload)}\n".encode()
+    parts = [raw]
+    if change == "delayed":
+        parts = [b"", b"", raw]
+    elif change == "split-line":
+        parts = [raw[:8], b"", raw[8:]]
+    elif change == "resumed":
+        call, result = raw.split(b") = ")
+        parts = [
+            call + b" <unfinished ...>\n",
+            b"--- SIGCHLD {} ---\n",
+            b"<... write resumed>) = " + result,
+        ]
+    elif change == "unknown":
+        parts = [raw.replace(b" = 8", b" = ?")]
+    elif change == "partial":
+        parts = [raw.replace(b" = 8", b" = 7")]
+    elif change == "mismatched":
+        parts = [raw.replace(b"\\x72", b"\\x70")]
+    elif change == "ellipsis":
+        parts = [raw.replace(b'", 8)', b'"..., 8)')]
+    else:
+        parts = [b""]
+    events = []
+
+    class Trace(io.BytesIO):
+        def readline(self, size=-1):
+            assert size == 65536
+            events.append("read")
+            return parts.pop(0) if parts else b""
+
+    class Limit:
+        def __init__(self, end):
+            self.calls = 0
+
+        def remaining(self):
+            self.calls += 1
+            return 1.0 if self.calls <= 12 else 0.0
+
+    trace = Trace()
+    monkeypatch.setattr(Path, "open", lambda *_: trace)
+    monkeypatch.setattr(remote, "Deadline", Limit)
+    monkeypatch.setattr(remote.time, "sleep", lambda _: events.append("wait"))
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(traces=Path("/fixture/traces"), c={"child_timeout": 1})
+    actor = {
+        "traced": True,
+        "stdout": bytearray(payload),
+        "buffer": bytearray(),
+        "label": "selected",
+        "pid": 123,
+    }
+    if change in ("delayed", "split-line", "resumed"):
+        witness.completed_stdout(actor)
+        assert not parts
+        assert ("wait" in events) == (change != "resumed")
+    else:
+        with pytest.raises((AssertionError, TimeoutError)):
+            witness.completed_stdout(actor)
+    assert trace.closed
+
+
+@pytest.mark.parametrize("changed", [False, True])
+@pytest.mark.parametrize("complete", [False, True])
+def test_intentional_custodian_death_waits_for_complete_stdout(changed, complete):
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.root = Path("/fixture/scope")
+    actor = {"pid": 123}
+    events = []
+    witness.start = lambda _: actor
+    witness.commission = lambda *_: {}
+    witness.launch = lambda *_: {"facts": []}
+    witness.substitute_scope = lambda _: {"replacement": {}, "retained": {}}
+    witness.command = lambda _actor, action, *_args: events.append(action) or {}
+
+    def barrier(selected):
+        assert selected is actor
+        events.append("complete-output")
+        if not complete:
+            raise TimeoutError("controlled incomplete trace")
+
+    class ReachedKill(Exception):
+        pass
+
+    def kill(pid):
+        assert pid == actor["pid"]
+        events.append("kill")
+        raise ReachedKill
+
+    witness.completed_stdout = barrier
+    witness.kill = kill
+    with pytest.raises(ReachedKill if complete else TimeoutError):
+        witness.lost_custody(changed=changed)
+    assert events == (["launch", "exclude"] if changed else []) + ["complete-output"] + (
+        ["kill"] if complete else []
+    )
 
 
 @pytest.mark.parametrize(
