@@ -127,7 +127,7 @@ def process(facts: dict[str, Any], c: dict[str, Any], path: str) -> None:
         and facts["executable_sha256"] == installed["interpreter"]["sha256"],
         "live-runtime",
     )
-    case = Path(path).name.removeprefix("retained-")
+    case = Path(path).name
     argv = [installed["interpreter"]["path"], "-I", "-S", "-B", installed["program"]["path"], case]
     require(
         bytes.fromhex(facts["cmdline_hex"]) == b"\0".join(os.fsencode(v) for v in argv) + b"\0",
@@ -284,7 +284,16 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
                 "untraced-actor",
             )
             require(
-                row["argv"] == ["/usr/bin/python3", "-I", "-S", "-B", "-c", CANARY],
+                row["argv"]
+                == [
+                    "/usr/bin/python3",
+                    "-I",
+                    "-S",
+                    "-B",
+                    "-c",
+                    CANARY,
+                    str(math.ceil(c["observation_timeout"])),
+                ],
                 "canary-command",
             )
             continue
@@ -647,7 +656,8 @@ def case_details(row: dict[str, Any], actor: dict[str, Any], c: dict[str, Any]) 
                     "changed-scope-not-fenced",
                 )
             state(row["replacement"], path, populated=0)
-            state(row["retained"], root + "/retained-" + name, populated=1)
+            state(row["retained"], path, populated=1)
+            substitution(row, c)
             original = row["launch"]["state"]["metadata"]
             require(
                 all(
@@ -656,8 +666,52 @@ def case_details(row: dict[str, Any], actor: dict[str, Any], c: dict[str, Any]) 
                 and row["replacement"]["metadata"]["inode"] != original["inode"],
                 "changed-scope-identity",
             )
-            state(row["replacement_retirement"]["after"], path, populated=0)
+            state(
+                row["replacement_retirement"]["after"], root + "/replacement-" + name, populated=0
+            )
             require(row["replacement_retirement"]["absent"] is True, "replacement-cleanup")
+
+
+def substitution(row: dict[str, Any], c: dict[str, Any]) -> None:
+    root = c["inputs"]["context"]["process_scope"]["root"]
+    path, backing = root + "/changed-identity", root + "/replacement-changed-identity"
+    bound, restored = row["substitution"], row["restoration"]
+    require(
+        bound["backing"] == backing
+        and bound["descriptor_target"] == path
+        and type(bound["descriptor"]) is int
+        and bound["descriptor"] > 2,
+        "substitution-origin",
+    )
+    require(
+        bound["retained"] == row["retained"] and bound["replacement"] == row["replacement"],
+        "substitution-state",
+    )
+    before = bound["mountinfo_before"].splitlines()
+    mounted = bound["mountinfo_substituted"].splitlines()
+    after = restored["mountinfo_restored"].splitlines()
+    require(not any(line.split()[4] == path for line in before), "existing-substitution")
+    selected = [line for line in mounted if line.split()[4] == path]
+    require(len(selected) == 1, "substitution-mount-extent")
+    fields = selected[0].split()
+    require(
+        fields[3] == "/" + str(Path(backing).relative_to("/sys/fs/cgroup"))
+        and fields[fields.index("-") + 1] == "cgroup2"
+        and "rw" in fields[5].split(","),
+        "substitution-mount-origin",
+    )
+    require(
+        [line for line in mounted if line != selected[0]] == before == after,
+        "substitution-unrelated-mounts-or-restoration",
+    )
+    state(restored["state"], path, populated=1)
+    original = row["retained"]["metadata"]
+    require(
+        all(restored["state"]["metadata"][key] == original[key] for key in ("device", "inode"))
+        and set(restored["state"]["members"]) == set(row["retained"]["members"])
+        and restored["descriptor_closed"] is True,
+        "substitution-restored-custody",
+    )
 
 
 def cleanup(value: dict[str, Any], c: dict[str, Any]) -> None:
@@ -680,7 +734,7 @@ def cleanup(value: dict[str, Any], c: dict[str, Any]) -> None:
             )
     require(
         set(indexed)
-        == {root + "/" + name for name in CASES} | {root + "/retained-changed-identity"},
+        == {root + "/" + name for name in CASES} | {root + "/replacement-changed-identity"},
         "cleanup-complete-extent",
     )
 
@@ -751,6 +805,26 @@ def verify_process_scope(value: dict[str, Any], c: dict[str, Any]) -> None:
     indexed = actors(value, c)
     cases = {row["name"]: row for row in value["cases"]}
     require(set(cases) == set(CASES) and len(cases) == len(value["cases"]), "case-extent")
+    require(
+        value["mount_operations"]
+        == [
+            {
+                "operation": "bind",
+                "target": root + "/changed-identity",
+                "source": root + "/replacement-changed-identity",
+                "returncode": 0,
+                "errno": 0,
+            },
+            {
+                "operation": "unmount",
+                "target": root + "/changed-identity",
+                "source": None,
+                "returncode": 0,
+                "errno": 0,
+            },
+        ],
+        "substitution-operations",
+    )
     used = {"unrelated-canary"}
     for name, row in cases.items():
         actor_name = row["retirement"]["actor"] if "retirement" in row else row["actor"]
@@ -793,7 +867,7 @@ def verify_process_scope(value: dict[str, Any], c: dict[str, Any]) -> None:
         if "retirement" in row:
             retirement(row, actor, c)
         else:
-            path = root + "/" + ("retained-" if name == "changed-identity" else "") + name
+            path = root + "/" + name
             for facts in row["still_live"]:
                 process(facts, c, path)
             state(row["external_retirement"]["before"], path, populated=1)

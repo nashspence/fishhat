@@ -22,7 +22,7 @@ CHECK_PURPOSE = {
         "scripts/native_process_scope_observation.py",
         "scripts/native_process_scope_remote.py",
     ],
-    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent, plus failed-observer cleanup with process/selector/descriptor effects replaced",
+    "scope": "inert fixed fixture bindings and synthetic syscall/kernel originals, with corruption controls for membership-before-exec, privilege drop, complete output and process extent, plus exact owned mount restoration and failed-observer cleanup with process, selector, mount and descriptor effects replaced",
     "relationship": "no-product-claim",
     "reason": "Rendering, AST inspection and invented trace decoding do not execute the entry or establish native process exclusion, growth or performance.",
     "claims": [],
@@ -311,6 +311,7 @@ def test_failed_observer_cleanup_waits_for_custodian_before_retiring_tracer(monk
     witness.binding = dict(BINDING)
     witness.handles = {123: 51}
     witness.groups = {}
+    witness.overlay = None
     witness.root_identity = None
     witness.kill = lambda pid: events.append("custodian-kill")
 
@@ -344,3 +345,255 @@ def test_failed_observer_cleanup_waits_for_custodian_before_retiring_tracer(monk
         stream.closed
         for stream in (actor["process"].stdin, actor["process"].stdout, actor["process"].stderr)
     )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "foreign-identity",
+        "foreign-mount",
+        "wrong-filesystem",
+        "unmount-failed",
+        "missing-overlay",
+        "mount-did-not-run",
+        "unmount-returned-foreign",
+    ],
+)
+def test_scope_overlay_restoration_requires_exact_owned_mount_and_original_inode(
+    monkeypatch, change
+):
+    target = Path(BINDING["root"]) / "changed-identity"
+    backing = target.with_name("replacement-changed-identity")
+    original_identity, backing_identity = (28, 101), (28, 102)
+    current = (
+        original_identity
+        if change in {"missing-overlay", "mount-did-not-run"}
+        else backing_identity
+    )
+    if change == "foreign-identity":
+        current = (28, 999)
+    fields = [
+        "80",
+        "22",
+        "0:28",
+        str(backing.relative_to("/sys/fs/cgroup")),
+        str(target),
+        "rw",
+        "-",
+        "cgroup2",
+        "cgroup",
+        "rw",
+    ]
+    fields[3] = "/" + fields[3]
+    if change == "foreign-mount":
+        fields[3] = "/foreign"
+    if change == "wrong-filesystem":
+        fields[7] = "ext4"
+    mountinfo = ["" if change == "mount-did-not-run" else " ".join(fields) + "\n"]
+    events = []
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(identity=lambda path: current)
+    witness.groups = {target: backing_identity, backing: backing_identity}
+    witness.overlay = {
+        "path": target,
+        "backing": backing,
+        "descriptor": 51,
+        "original_identity": original_identity,
+        "backing_identity": backing_identity,
+        "mounted": change != "mount-did-not-run",
+    }
+    witness.group = lambda path: {"path": str(path), "identity": list(current)}
+
+    def mount_call(operation, path):
+        nonlocal current
+        assert operation == "unmount" and path == target
+        events.append("unmount")
+        if change == "unmount-failed":
+            raise OSError("controlled unmount failure")
+        current = (28, 999) if change == "unmount-returned-foreign" else original_identity
+        mountinfo[0] = ""
+
+    witness.mount_call = mount_call
+    monkeypatch.setattr(
+        remote, "Path", lambda path: SimpleNamespace(read_text=lambda: mountinfo[0])
+    )
+    monkeypatch.setattr(
+        remote, "os", SimpleNamespace(close=lambda fd: events.append(("close", fd)))
+    )
+    if change in {"none", "mount-did-not-run"}:
+        result = witness.restore_scope()
+        assert result == {
+            "state": {"path": str(target), "identity": list(original_identity)},
+            "mountinfo_restored": "",
+            "descriptor_closed": True,
+        }
+        assert witness.overlay is None and witness.groups[target] == original_identity
+        assert events == (["unmount", ("close", 51)] if change == "none" else [("close", 51)])
+    else:
+        with pytest.raises((AssertionError, OSError)):
+            witness.restore_scope()
+        assert witness.overlay is not None
+        assert ("close", 51) not in events
+        assert events == (
+            ["unmount"] if change in {"unmount-failed", "unmount-returned-foreign"} else []
+        )
+
+
+def test_failed_scope_overlay_cleanup_preserves_uncertain_group_custody(monkeypatch, tmp_path):
+    witness = object.__new__(remote.ProcessScopeWitness)
+    witness.o = SimpleNamespace(children=[])
+    witness.value = {
+        "cleanup_errors": [],
+        "helper_before": {"controlled": True},
+        "status": "failed",
+    }
+    witness.parent = SimpleNamespace(inputs=tmp_path, metadata=lambda _: {"controlled": True})
+    witness.groups = {Path(BINDING["root"]) / "changed-identity": (28, 102)}
+    witness.overlay = {"controlled": True}
+    witness.handles = {}
+    witness.root_identity = None
+    retired = []
+    witness.external_retire = lambda path: retired.append(path)
+
+    def refuse_restore():
+        raise OSError("controlled uncertain mount")
+
+    witness.restore_scope = refuse_restore
+    witness.cleanup()
+    assert retired == [] and witness.groups and witness.overlay is not None
+    assert witness.value["status"] == "failed"
+    assert witness.value["cleanup_errors"] == [{"stage": "scope-unmount", "type": "OSError"}]
+
+
+def substitution_fixture():
+    root = BINDING["root"]
+    path, backing = root + "/changed-identity", root + "/replacement-changed-identity"
+    original = {
+        "path": path,
+        "metadata": metadata(kind="directory", mode=0o700),
+        "events_original": "populated 1\nfrozen 0\n",
+        "events": {"populated": 1, "frozen": 0},
+        "members_original": "123\n124\n",
+        "members": [123, 124],
+    }
+    replacement = copy.deepcopy(original)
+    replacement["metadata"]["inode"] += 1
+    replacement.update(
+        events_original="populated 0\nfrozen 0\n",
+        events={"populated": 0, "frozen": 0},
+        members_original="",
+        members=[],
+    )
+    before = "22 1 0:28 / /sys/fs/cgroup rw - cgroup2 cgroup rw\n"
+    mounted = (
+        before
+        + f"80 22 0:28 {backing.removeprefix('/sys/fs/cgroup')} {path} rw - cgroup2 cgroup rw\n"
+    )
+    row = {
+        "retained": original,
+        "replacement": replacement,
+        "substitution": {
+            "backing": backing,
+            "descriptor": 51,
+            "descriptor_target": path,
+            "retained": copy.deepcopy(original),
+            "replacement": copy.deepcopy(replacement),
+            "mountinfo_before": before,
+            "mountinfo_substituted": mounted,
+        },
+        "restoration": {
+            "state": copy.deepcopy(original),
+            "mountinfo_restored": before,
+            "descriptor_closed": True,
+        },
+    }
+    return row, {"inputs": {"context": {"process_scope": BINDING}}}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "reordered-members",
+        "foreign-backing",
+        "foreign-descriptor",
+        "different-state",
+        "wrong-filesystem",
+        "missing-mount",
+        "duplicate-mount",
+        "unrelated-mount-lost",
+        "overlay-remains",
+        "wrong-restored-inode",
+        "missing-worker",
+        "descriptor-open",
+    ],
+)
+def test_substitution_reader_requires_complete_original_mount_and_restored_live_custody(change):
+    row, config = substitution_fixture()
+    bound, restored = row["substitution"], row["restoration"]
+    if change == "reordered-members":
+        restored["state"]["members"] = [124, 123]
+        restored["state"]["members_original"] = "124\n123\n"
+    elif change == "foreign-backing":
+        bound["backing"] = "/sys/fs/cgroup/foreign"
+    elif change == "foreign-descriptor":
+        bound["descriptor_target"] += "-foreign"
+    elif change == "different-state":
+        bound["retained"]["metadata"]["inode"] += 1
+    elif change == "wrong-filesystem":
+        bound["mountinfo_substituted"] = bound["mountinfo_substituted"].replace(
+            "- cgroup2", "- ext4"
+        )
+    elif change == "missing-mount":
+        bound["mountinfo_substituted"] = bound["mountinfo_before"]
+    elif change == "duplicate-mount":
+        bound["mountinfo_substituted"] += bound["mountinfo_substituted"].splitlines()[-1] + "\n"
+    elif change == "unrelated-mount-lost":
+        bound["mountinfo_substituted"] = bound["mountinfo_substituted"].splitlines()[-1] + "\n"
+    elif change == "overlay-remains":
+        restored["mountinfo_restored"] = bound["mountinfo_substituted"]
+    elif change == "wrong-restored-inode":
+        restored["state"]["metadata"]["inode"] += 1
+    elif change == "missing-worker":
+        restored["state"]["members"] = [123]
+        restored["state"]["members_original"] = "123\n"
+    elif change == "descriptor-open":
+        restored["descriptor_closed"] = False
+    if change in ("none", "reordered-members"):
+        reader.substitution(row, config)
+    else:
+        with pytest.raises(GuestBootError):
+            reader.substitution(row, config)
+
+
+@pytest.mark.parametrize(
+    "change", ["none", "missing-duration", "short-duration", "scaled-twice", "expired"]
+)
+def test_canary_reader_requires_the_existing_complete_observation_lifetime(change):
+    argv = ["/usr/bin/python3", "-I", "-S", "-B", "-c", remote.CANARY, "4801"]
+    if change == "missing-duration":
+        argv.pop()
+    elif change == "short-duration":
+        argv[-1] = "160"
+    elif change == "scaled-twice":
+        argv[-1] = "19204"
+    row = {
+        "label": "unrelated-canary",
+        "argv": argv,
+        "traced": False,
+        "joined": True,
+        "processes_absent": True,
+        "returncode": -14 if change == "expired" else 0,
+        "stderr": "",
+        "stdout": "",
+        "messages": [],
+        "trace_originals": [],
+    }
+    if change == "none":
+        assert set(reader.actors({"actors": [row]}, {"observation_timeout": 4800.25})) == {
+            "unrelated-canary"
+        }
+    else:
+        with pytest.raises(GuestBootError):
+            reader.actors({"actors": [row]}, {"observation_timeout": 4800.25})

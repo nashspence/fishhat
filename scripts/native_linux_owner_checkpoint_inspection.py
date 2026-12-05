@@ -41,6 +41,7 @@ TRACE_FILTER = "trace=%file,%process,%creds,%network,close,close_range,read,writ
 # Required record, wire and observer-output bytes must remain complete; readers
 # reject truncation. Unrelated interpreter-import payloads need no full display.
 STRING_LIMIT = 4096
+OBSERVATION_SECONDS = 1200
 LAUNCHER_FILES = ("launch", "launch.c", "targets.h", "launcher.json")
 
 
@@ -341,6 +342,7 @@ def qualify_inspection(
                 "trace_filter": TRACE_FILTER,
                 "string_limit": STRING_LIMIT,
                 "child_timeout": watchdog(180),
+                "observation_timeout": watchdog(OBSERVATION_SECONDS),
                 **{
                     key: inputs[key]
                     for key in (
@@ -375,7 +377,7 @@ def qualify_inspection(
                     ],
                     guest.enrollment,
                     c["boot_id"],
-                    nominal=1200,
+                    nominal=OBSERVATION_SECONDS,
                     input_path=path,
                 )
             report["original_reply_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
