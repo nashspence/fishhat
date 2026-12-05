@@ -508,7 +508,9 @@ class ProcessScopeWitness:
         for facts in launched["facts"]:
             self.absent(facts["pid"])
         if changed:
-            row["replacement_retirement"] = self.external_retire(self.root / ("replacement-" + case))
+            row["replacement_retirement"] = self.external_retire(
+                self.root / ("replacement-" + case)
+            )
         finished = self.finish(actor, killed=True)
         row["actor"] = finished["label"]
         self.value["cases"].append(row)
