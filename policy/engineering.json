@@ -4128,7 +4128,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
-        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+        "tests/test_writer_fence.py": "6524b7abb189dab4831d4faab8e90df67d3587d2aae06f1f668bc532b961bd5d"
       },
       "symbol": "fishhat_owner.writer_fence:_WriterFence.begin",
       "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
@@ -4158,7 +4158,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
-        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+        "tests/test_writer_fence.py": "6524b7abb189dab4831d4faab8e90df67d3587d2aae06f1f668bc532b961bd5d"
       },
       "symbol": "fishhat_owner.writer_fence:_WriterFence.close",
       "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
@@ -4188,7 +4188,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
-        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+        "tests/test_writer_fence.py": "6524b7abb189dab4831d4faab8e90df67d3587d2aae06f1f668bc532b961bd5d"
       },
       "symbol": "fishhat_owner.writer_fence:_WriterFence.initialize",
       "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
@@ -4218,7 +4218,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
-        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+        "tests/test_writer_fence.py": "6524b7abb189dab4831d4faab8e90df67d3587d2aae06f1f668bc532b961bd5d"
       },
       "symbol": "fishhat_owner.writer_fence:_WriterFence.open",
       "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
@@ -4248,7 +4248,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/writer_fence.py": "dc3b9a82d17550cb60498d1766be0ffb17086401c3d288905cdde99ebd317cc6",
-        "tests/test_writer_fence.py": "524911fa5f43dd19daf2ab5556f1d2291ee51a7f22d1f03d31b4b97cd2b6ffd2"
+        "tests/test_writer_fence.py": "6524b7abb189dab4831d4faab8e90df67d3587d2aae06f1f668bc532b961bd5d"
       },
       "symbol": "fishhat_owner.writer_fence:_WriterFence.read",
       "work": "O(P + B) complete selected protected path bytes and current fence/checkpoint bytes read or written per handle/attempt; initialization reads the current checkpoint once"
