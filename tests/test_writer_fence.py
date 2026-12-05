@@ -491,113 +491,118 @@ def test_dead_creator_and_free_lock_never_retire_active_custody(enrolled, acknow
 
 
 def test_complete_fence_work_and_rejected_retries_are_linear(enrolled, monkeypatch):
-    selected = binding(enrolled)
-    real_os = fence.os
-    real_store_os = storage.os
-    work = {"calls": 0, "bytes": 0}
+    with monkeypatch.context() as patcher:
+        selected = binding(enrolled)
+        real_os = fence.os
+        real_store_os = storage.os
+        work = {"calls": 0, "bytes": 0}
 
-    def charged(function, *, byte_result=False, byte_input=False):
-        def call(*args, **kwargs):
-            result = function(*args, **kwargs)
-            work["calls"] += 1
-            if byte_result:
-                work["bytes"] += len(result) if isinstance(result, bytes) else result
-            if byte_input:
-                work["bytes"] += len(args[0])
-            return result
+        def charged(function, *, byte_result=False, byte_input=False):
+            def call(*args, **kwargs):
+                result = function(*args, **kwargs)
+                work["calls"] += 1
+                if byte_result:
+                    work["bytes"] += len(result) if isinstance(result, bytes) else result
+                if byte_input:
+                    work["bytes"] += len(args[0])
+                return result
 
-        return call
+            return call
 
-    for module, original in ((fence, real_os), (storage, real_store_os)):
-        values = dict(vars(original))
-        for name in ("open", "close", "stat", "fstat", "scandir", "replace", "fsync"):
-            values[name] = charged(getattr(original, name))
-        values["read"] = charged(original.read, byte_result=True)
-        values["write"] = charged(original.write, byte_result=True)
-        monkeypatch.setattr(module, "os", SimpleNamespace(**values))
-        monkeypatch.setattr(module, "canonical", charged(module.canonical, byte_result=True))
-        monkeypatch.setattr(module, "strict_json", charged(module.strict_json, byte_input=True))
-    walk_directory = storage._directory
+        for module, original in ((fence, real_os), (storage, real_store_os)):
+            values = dict(vars(original))
+            for name in ("open", "close", "stat", "fstat", "scandir", "replace", "fsync"):
+                values[name] = charged(getattr(original, name))
+            values["read"] = charged(original.read, byte_result=True)
+            values["write"] = charged(original.write, byte_result=True)
+            patcher.setattr(module, "os", SimpleNamespace(**values))
+            patcher.setattr(module, "canonical", charged(module.canonical, byte_result=True))
+            patcher.setattr(module, "strict_json", charged(module.strict_json, byte_input=True))
+        walk_directory = storage._directory
 
-    @contextmanager
-    def complete_path(path, metrics):
-        work["calls"] += len(path.parts)
-        work["bytes"] += len(os.fsencode(path))
-        with walk_directory(path, metrics) as descriptor:
-            yield descriptor
+        @contextmanager
+        def complete_path(path, metrics):
+            work["calls"] += len(path.parts)
+            work["bytes"] += len(os.fsencode(path))
+            with walk_directory(path, metrics) as descriptor:
+                yield descriptor
 
-    monkeypatch.setattr(storage, "_directory", complete_path)
-    observed = []
-    with custody(enrolled) as checkpoint:
-        metrics = {}
-        fence._WriterFence.initialize(selected, checkpoint, metrics)
-        with fence._WriterFence.open(selected, checkpoint, metrics) as current:
-            assert current.read()["phase"] == "ready"
-            assert current.begin()["phase"] == "active"
-        active = (selected.directory / storage.CURRENT).read_bytes()
-        assert metrics["fence_bytes_read"] == metrics["fence_bytes_parsed"]
-        for attempts in (1, 4, 16, 64):
-            work.update(calls=0, bytes=0)
-            for _ in range(attempts):
-                with fence._WriterFence.open(selected, checkpoint) as current:
-                    assert current.read()["phase"] == "active"
-                    with pytest.raises(ContractError, match="active"):
-                        current.begin()
-            assert work["bytes"] >= 3 * attempts * len(active)
-            observed.append((attempts, sum(work.values())))
-        first_extent, first_work = observed[0]
-        assert all(cost * first_extent <= first_work * extent for extent, cost in observed)
-        success = []
-        for depth in (1, 4, 16, 64):
-            directory = enrolled / ("fence-" + str(depth))
-            directory.mkdir(mode=0o700)
-            context = replace(
-                selected, directory=directory, scope=SCOPE.joinpath(*(["part"] * depth))
-            )
+        patcher.setattr(storage, "_directory", complete_path)
+        observed = []
+        with custody(enrolled) as checkpoint:
             metrics = {}
-            work.update(calls=0, bytes=0)
-            ready = fence._WriterFence.initialize(context, checkpoint, metrics)
-            with fence._WriterFence.open(context, checkpoint, metrics) as current:
-                assert current.read() == ready
-                active_value = current.begin()
-            extent = len(os.fsencode(context.directory)) + len(canonical(active_value))
-            success.append((extent, sum(work.values())))
+            fence._WriterFence.initialize(selected, checkpoint, metrics)
+            with fence._WriterFence.open(selected, checkpoint, metrics) as current:
+                assert current.read()["phase"] == "ready"
+                assert current.begin()["phase"] == "active"
+            active = (selected.directory / storage.CURRENT).read_bytes()
             assert metrics["fence_bytes_read"] == metrics["fence_bytes_parsed"]
-            assert (
-                metrics["record_bytes_written"]
-                == len(canonical(ready)) + len(canonical(active_value)) + 2
-            )
-            assert metrics["successful_syncs"] == 4
-        initial_extent, initial_cost = success[0]
-        assert all(cost * initial_extent <= 2 * initial_cost * extent for extent, cost in success)
-        value = json.loads(active)
-        for size in (1024, 65536, 262144, 1048576):
-            raw = canonical(value | {"unknown": "x" * size}) + b"\n"
-            (selected.directory / storage.CURRENT).write_bytes(raw)
-            metrics = {}
-            work.update(calls=0, bytes=0)
-            with pytest.raises(ContractError, match="format"):
-                fence._WriterFence.open(selected, checkpoint, metrics)
-            assert metrics["fence_bytes_read"] == metrics["fence_bytes_parsed"] == len(raw)
-            assert len(raw) <= work["bytes"] <= 3 * len(raw) + 65536
-            assert (selected.directory / storage.CURRENT).read_bytes() == raw
-        checkpoint_path = enrolled / "authority" / storage.CURRENT
-        original_checkpoint = checkpoint_path.read_bytes()
-        try:
-            for size in (1024, 65536, 262144, 1048576):
-                raw = canonical(json.loads(original_checkpoint) | {"unknown": "x" * size}) + b"\n"
-                checkpoint_path.write_bytes(raw)
-                directory = enrolled / ("fence-rejected-" + str(size))
+            for attempts in (1, 4, 16, 64):
+                work.update(calls=0, bytes=0)
+                for _ in range(attempts):
+                    with fence._WriterFence.open(selected, checkpoint) as current:
+                        assert current.read()["phase"] == "active"
+                        with pytest.raises(ContractError, match="active"):
+                            current.begin()
+                assert work["bytes"] >= 3 * attempts * len(active)
+                observed.append((attempts, sum(work.values())))
+            first_extent, first_work = observed[0]
+            assert all(cost * first_extent <= first_work * extent for extent, cost in observed)
+            success = []
+            for depth in (1, 4, 16, 64):
+                directory = enrolled / ("fence-" + str(depth))
                 directory.mkdir(mode=0o700)
+                context = replace(
+                    selected, directory=directory, scope=SCOPE.joinpath(*(["part"] * depth))
+                )
+                metrics = {}
+                work.update(calls=0, bytes=0)
+                ready = fence._WriterFence.initialize(context, checkpoint, metrics)
+                with fence._WriterFence.open(context, checkpoint, metrics) as current:
+                    assert current.read() == ready
+                    active_value = current.begin()
+                extent = len(os.fsencode(context.directory)) + len(canonical(active_value))
+                success.append((extent, sum(work.values())))
+                assert metrics["fence_bytes_read"] == metrics["fence_bytes_parsed"]
+                assert (
+                    metrics["record_bytes_written"]
+                    == len(canonical(ready)) + len(canonical(active_value)) + 2
+                )
+                assert metrics["successful_syncs"] == 4
+            initial_extent, initial_cost = success[0]
+            assert all(
+                cost * initial_extent <= 2 * initial_cost * extent for extent, cost in success
+            )
+            value = json.loads(active)
+            for size in (1024, 65536, 262144, 1048576):
+                raw = canonical(value | {"unknown": "x" * size}) + b"\n"
+                (selected.directory / storage.CURRENT).write_bytes(raw)
+                metrics = {}
                 work.update(calls=0, bytes=0)
                 with pytest.raises(ContractError, match="format"):
-                    fence._WriterFence.initialize(
-                        replace(selected, directory=directory), checkpoint
-                    )
+                    fence._WriterFence.open(selected, checkpoint, metrics)
+                assert metrics["fence_bytes_read"] == metrics["fence_bytes_parsed"] == len(raw)
                 assert len(raw) <= work["bytes"] <= 3 * len(raw) + 65536
-                assert snapshot(directory) == {} and checkpoint_path.read_bytes() == raw
-        finally:
-            checkpoint_path.write_bytes(original_checkpoint)
+                assert (selected.directory / storage.CURRENT).read_bytes() == raw
+            checkpoint_path = enrolled / "authority" / storage.CURRENT
+            original_checkpoint = checkpoint_path.read_bytes()
+            try:
+                for size in (1024, 65536, 262144, 1048576):
+                    raw = (
+                        canonical(json.loads(original_checkpoint) | {"unknown": "x" * size}) + b"\n"
+                    )
+                    checkpoint_path.write_bytes(raw)
+                    directory = enrolled / ("fence-rejected-" + str(size))
+                    directory.mkdir(mode=0o700)
+                    work.update(calls=0, bytes=0)
+                    with pytest.raises(ContractError, match="format"):
+                        fence._WriterFence.initialize(
+                            replace(selected, directory=directory), checkpoint
+                        )
+                    assert len(raw) <= work["bytes"] <= 3 * len(raw) + 65536
+                    assert snapshot(directory) == {} and checkpoint_path.read_bytes() == raw
+            finally:
+                checkpoint_path.write_bytes(original_checkpoint)
 
 
 def test_preserved_fixed_record_format_fixture():
