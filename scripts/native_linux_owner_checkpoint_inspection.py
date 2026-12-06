@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import stat
 import tempfile
 import uuid
 import zipfile
@@ -369,6 +371,28 @@ def _prepare_inputs(
     }
 
 
+def _configuration_stream(configuration: dict[str, Any], archive: Path, target: Path) -> Path:
+    """Keep complete control and archive bytes off the SSH command line."""
+    try:
+        descriptor = os.open(archive, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as source:
+            metadata = os.fstat(source.fileno())
+            require(
+                stat.S_ISREG(metadata.st_mode)
+                and metadata.st_uid == os.geteuid()
+                and stat.S_IMODE(metadata.st_mode) == 0o600
+                and metadata.st_nlink == 1,
+                "unprotected-command-input",
+            )
+            output = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(output, "wb") as stream:
+                stream.write((json.dumps(configuration, sort_keys=True) + "\n").encode())
+                shutil.copyfileobj(source, stream, length=1024 * 1024)
+        return target
+    except OSError:
+        raise GuestBootError("owner-checkpoint-inspection-command-input-unavailable") from None
+
+
 def qualify_inspection(
     guest: Guest,
     temporary: Path,
@@ -467,6 +491,7 @@ def qualify_inspection(
                 },
             }
             report["configuration"] = c
+            request = _configuration_stream(c, path, Path(directory) / "inspection-request")
             with progress("guest-commissioned-checkpoint-inspection"):
                 raw = guest.guarded(
                     [
@@ -476,12 +501,11 @@ def qualify_inspection(
                         "-B",
                         "-c",
                         program.decode(),
-                        json.dumps(c, sort_keys=True),
                     ],
                     guest.enrollment,
                     c["boot_id"],
                     nominal=OBSERVATION_SECONDS,
-                    input_path=path,
+                    input_path=request,
                 )
             report["original_reply_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
             try:
