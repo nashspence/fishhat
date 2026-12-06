@@ -7,7 +7,7 @@ import pytest
 from fishhat_contracts.validation import ContractError, digest
 from fishhat_contracts.witness import sign
 from fishhat_contracts.workflow_journal import verify_journal_signature
-from fishhat_owner.workflow_journal import WorkflowJournal
+from fishhat_owner.workflow_journal import WorkflowJournal, WriterAuthority
 
 from tests.test_contracts import uid
 from tests.workflow_journal_support import (
@@ -795,14 +795,14 @@ def test_journal_requires_one_writer_and_explicit_new_custody(tmp_path):
 
     @contextmanager
     def unavailable():
-        with meter.writer_lease(path) as retain_head:
+        with meter.writer_lease(path) as authority:
 
             def fail_advance(previous, current):
                 if previous != current:
                     raise OSError("independent checkpoint unavailable")
-                retain_head(previous, current)
+                authority.checkpoint(previous, current)
 
-            yield fail_advance
+            yield WriterAuthority(current=authority.current, checkpoint=fail_advance)
 
     writer = WorkflowJournal.open(
         path, expected_owner=owner, expected_schema=schema, writer_lease=unavailable()

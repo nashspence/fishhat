@@ -52,7 +52,7 @@ from fishhat_contracts.workflow_journal_delivery import (
     validate_journal_input_custody,
 )
 from fishhat_contracts.workflow_journal_recovery import JournalRecovery
-from fishhat_owner.workflow_journal import WorkflowJournal
+from fishhat_owner.workflow_journal import WorkflowJournal, WriterAuthority
 
 from tests.test_contracts import uid
 from tests.test_owner_handoffs import operation
@@ -171,9 +171,19 @@ class WorkMeter:
 
         require(path not in self.writers, "independent writer already active")
         self.writers.add(path)
+        active, process = True, os.getpid()
+
+        def current():
+            require(
+                active and os.getpid() == process and path in self.writers,
+                "independent writer authority unavailable",
+            )
+            self.values["current_authority_checks"] += 1
+
         try:
-            yield retain_head
+            yield WriterAuthority(current=current, checkpoint=retain_head)
         finally:
+            active = False
             self.writers.remove(path)
 
     def store(self, path, owner, schema, *, restore=False):

@@ -5,7 +5,7 @@ from contextlib import closing, contextmanager
 
 import pytest
 from fishhat_contracts.validation import ContractError
-from fishhat_owner.workflow_journal import WorkflowJournal
+from fishhat_owner.workflow_journal import WorkflowJournal, WriterAuthority
 
 from tests.test_workflow_journal import store_identity
 from tests.workflow_journal_support import LogicalWorkload, WorkMeter
@@ -176,15 +176,15 @@ def test_writer_lease_excludes_copies_through_each_journal_transition(
 
     @contextmanager
     def commissioned_lease():
-        with authority.writer_lease(path) as retain_head:
+        with authority.writer_lease(path) as current_authority:
 
             def checkpoint(previous, current):
                 if phase == boundary:
                     competing_copy()
                 comparisons.append((phase, previous, current))
-                retain_head(previous, current)
+                current_authority.checkpoint(previous, current)
 
-            yield checkpoint
+            yield WriterAuthority(current=current_authority.current, checkpoint=checkpoint)
 
     with closing(
         WorkflowJournal.create(path, owner=owner, schema=schema, writer_lease=commissioned_lease())
@@ -227,7 +227,7 @@ def test_writer_lease_excludes_copies_through_each_journal_transition(
         ("reopen", committed, committed),
     ]
     with authority.writer_lease(path) as retained_checkpoint:
-        retained_checkpoint(committed, committed)
+        retained_checkpoint.checkpoint(committed, committed)
     assert custody(path) == retained
     assert authority.checkpoints[path] == committed
     assert canary.read_bytes() == canary_bytes

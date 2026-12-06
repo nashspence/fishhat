@@ -22,7 +22,9 @@ import threading
 import uuid
 from collections.abc import Callable, Iterator, Mapping, MutableMapping
 from contextlib import AbstractContextManager, ExitStack, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 from fishhat_contracts.bounds import Bounds, bounds
@@ -36,7 +38,25 @@ _HEAD_MAGIC = b"fishhat.workflow-journal-head/v1\n"
 _HEAD_DOMAIN = b"fishhat.workflow-journal-head-checksum/v1\x00"
 Reader = Callable[[dict[str, Any]], None]
 Checkpoint = Callable[[str | None, str], None]
-WriterLease = AbstractContextManager[Checkpoint]
+
+
+@dataclass(frozen=True)
+class WriterAuthority:
+    """Reference authority callbacks, supplied by the receiving owner, not native proof."""
+
+    current: Callable[[], None]
+    checkpoint: Checkpoint
+
+
+WriterLease = AbstractContextManager[WriterAuthority]
+
+
+def _posix() -> ModuleType:
+    try:
+        import fcntl
+    except ModuleNotFoundError as exc:
+        raise ContractError("workflow journal requires POSIX file custody") from exc
+    return fcntl
 
 
 def _bounds(name: str) -> Bounds:
@@ -53,6 +73,13 @@ def _bounds(name: str) -> Bounds:
         ),
         linear_proofs=(
             "tests/test_workflow_journal_growth.py::test_complete_multi_owner_workflow_is_linear",
+        )
+        + (
+            (
+                "tests/test_workflow_journal_authority.py::test_current_checks_and_complete_history_remain_linear",
+            )
+            if name in {"create", "open", "guard", "append", "close"}
+            else ()
         ),
     )
 
@@ -108,6 +135,7 @@ class WorkflowJournal:
 
     def __init__(self, fd: int, metrics: MutableMapping[str, int] | None) -> None:
         self._fd = fd
+        self._pid = os.getpid()
         self.metrics = metrics if metrics is not None else {}
         self._lock = threading.RLock()
         self._source_reads = 0
@@ -118,15 +146,63 @@ class WorkflowJournal:
         self._prefix_size: int | None = None
         self._prefix_local_head: tuple[str, int, int, bytes] | None = None
         self._writer = ExitStack()
+        self._authority: WriterAuthority | None = None
         self._retain_head: Checkpoint | None = None
         self._failed = False
         self._closed = False
         self._path: Path | None = None
 
     def _acquire_writer(self, lease: WriterLease) -> None:
-        checkpoint = self._writer.enter_context(lease)
-        _require(callable(checkpoint), "independent writer lease lacks checkpoint authority")
-        self._retain_head = checkpoint
+        authority = self._writer.enter_context(lease)
+        self._bind_authority(authority)
+
+    def _bind_authority(self, authority: WriterAuthority) -> None:
+        _require(
+            isinstance(authority, WriterAuthority)
+            and callable(authority.current)
+            and callable(authority.checkpoint),
+            "independent writer lease lacks current authority",
+        )
+        self._authority = authority
+        self._retain_head = authority.checkpoint
+        self._current_writer()
+
+    def _current_writer(self) -> None:
+        try:
+            _require(os.getpid() == self._pid, "inherited journal writer unavailable")
+            _require(self._authority is not None, "independent writer authority unavailable")
+            assert self._authority is not None
+            self._authority.current()
+        except BaseException:
+            # A prefix still retains independent read custody. Another explicit
+            # repair needs its own fresh authority, never this failed callback.
+            if self._prefix_size is None:
+                self._failed = True
+            raise
+
+    @contextmanager
+    def _repair_writer(self, lease: WriterLease) -> Iterator[None]:
+        previous, retained = self._authority, self._retain_head
+        stack = ExitStack()
+        try:
+            self._bind_authority(stack.enter_context(lease))
+            yield
+            self._current_writer()
+        except BaseException as primary:
+            try:
+                stack.close()
+            except BaseException as cleanup:
+                primary.add_note("Writer cleanup also failed: " + type(cleanup).__name__)
+            raise
+        finally:
+            self._authority, self._retain_head = previous, retained
+            stack.close()
+
+    def _close_after_failure(self, primary: BaseException) -> None:
+        try:
+            self.close()
+        except BaseException as cleanup:
+            primary.add_note("Journal cleanup also failed: " + type(cleanup).__name__)
 
     def _count(self, name: str, amount: int = 1) -> None:
         self.metrics[name] = self.metrics.get(name, 0) + amount
@@ -149,6 +225,7 @@ class WorkflowJournal:
     def _write_on(self, fd: int, data: bytes) -> None:
         remaining = memoryview(data)
         while remaining:
+            self._current_writer()
             written = os.write(fd, remaining[:_CHUNK])
             _require(written > 0, "workflow journal write made no progress")
             self._count("bytes_written", written)
@@ -167,6 +244,7 @@ class WorkflowJournal:
         return bytes(pieces)
 
     def _sync(self) -> None:
+        self._current_writer()
         self._count("fsync_calls")
         os.fsync(self._fd)
 
@@ -174,6 +252,7 @@ class WorkflowJournal:
         assert self._path is not None
         fd = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
         try:
+            self._current_writer()
             self._count("fsync_calls")
             os.fsync(fd)
         finally:
@@ -186,6 +265,7 @@ class WorkflowJournal:
     def _publish_head(self, checksum: bytes, sequence: int) -> None:
         self._write_local_head(checksum, sequence, os.fstat(self._fd).st_size)
         assert self._retain_head is not None
+        self._current_writer()
         self._retain_head(None if sequence == 0 else self.head, "sha256:" + checksum.hex())
 
     def _write_local_head(self, checksum: bytes, sequence: int, size: int) -> None:
@@ -200,15 +280,18 @@ class WorkflowJournal:
         self._count("bytes_serialized", len(data))
         target = self._path.with_name(self._path.name + ".head")
         temporary = target.with_name(target.name + ".pending-" + str(uuid.uuid4()))
+        self._current_writer()
         fd = os.open(
             temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600
         )
         try:
             self._write_on(fd, data)
+            self._current_writer()
             self._count("fsync_calls")
             os.fsync(fd)
         finally:
             os.close(fd)
+        self._current_writer()
         os.replace(temporary, target)
         self._sync_directory()
 
@@ -239,10 +322,7 @@ class WorkflowJournal:
 
     @staticmethod
     def _descriptor(path: str | Path, *, create: bool, read_only: bool = False) -> int:
-        try:
-            import fcntl
-        except ModuleNotFoundError as exc:
-            raise ContractError("workflow journal requires POSIX file custody") from exc
+        fcntl = _posix()
 
         flags = (os.O_RDONLY if read_only else os.O_RDWR) | os.O_CLOEXEC | os.O_NOFOLLOW
         if create:
@@ -276,10 +356,12 @@ class WorkflowJournal:
         """Explicitly create new owner custody and fsync both file and directory."""
         validate("common.schema.json", owner, "Owner")
         validate("common.schema.json", schema, "SchemaIdentity")
-        journal = cls(cls._descriptor(path, create=True), metrics)
+        _posix()
+        journal = cls(-1, metrics)
         journal._path = Path(path)
         try:
             journal._acquire_writer(writer_lease)
+            journal._fd = cls._descriptor(path, create=True)
             genesis = {
                 "format": "fishhat.workflow-journal-store/v1",
                 "kind": "genesis",
@@ -300,8 +382,8 @@ class WorkflowJournal:
             journal._publish_head(checksum, 0)
             journal._count("frames_appended")
             return journal
-        except BaseException:
-            journal.close()
+        except BaseException as primary:
+            journal._close_after_failure(primary)
             raise
 
     @classmethod
@@ -339,20 +421,22 @@ class WorkflowJournal:
         """
         validate("common.schema.json", expected_owner, "Owner")
         validate("common.schema.json", expected_schema, "SchemaIdentity")
-        journal = cls(
-            cls._descriptor(path, create=False, read_only=verified_prefix_head is not None), metrics
-        )
+        _posix()
+        journal = cls(-1, metrics)
         journal._path = Path(path)
         try:
-            local_head = journal._read_head()
-            head_id, head_sequence, head_size, head_digest = local_head
-            size = os.fstat(journal._fd).st_size
             _require(
                 (writer_lease is None) != (verified_prefix_head is None),
                 "workflow journal requires one independent checkpoint for writable or prefix open",
             )
             if writer_lease is not None:
                 journal._acquire_writer(writer_lease)
+            journal._fd = cls._descriptor(
+                path, create=False, read_only=verified_prefix_head is not None
+            )
+            local_head = journal._read_head()
+            head_id, head_sequence, head_size, head_digest = local_head
+            size = os.fstat(journal._fd).st_size
             _require(
                 size == head_size or (verified_prefix_head is not None and size > head_size),
                 "workflow journal truncated accepted history or uncommitted tail",
@@ -412,12 +496,13 @@ class WorkflowJournal:
                 "workflow journal HEAD does not match complete history",
             )
             if journal._retain_head is not None:
+                journal._current_writer()
                 journal._retain_head(journal.head, journal.head)
                 journal._sync()
                 journal._sync_directory()
             return journal
-        except BaseException:
-            journal.close()
+        except BaseException as primary:
+            journal._close_after_failure(primary)
             raise
 
     @bounds(
@@ -446,13 +531,15 @@ class WorkflowJournal:
         Unresolved effects return False. Closure is idempotent by journal, head and
         suffix digest across a crash before truncation. This view stays read-only.
         """
-        with self._lock, writer_lease as retain_head:
+        _require(os.getpid() == self._pid, "inherited journal handle unavailable")
+        with self._lock, self._repair_writer(writer_lease):
             _require(
                 not self._closed and self._prefix_size is not None,
                 "workflow journal repair requires an authenticated committed prefix",
             )
             assert self._path is not None and self._prefix_size is not None
-            retain_head(self.head, self.head)
+            assert self._retain_head is not None
+            self._retain_head(self.head, self.head)
             checkpoint = self._read_head()
             _require(
                 checkpoint == self._prefix_local_head,
@@ -461,6 +548,7 @@ class WorkflowJournal:
             tail_size = os.fstat(self._fd).st_size - self._prefix_size
             _require(tail_size > 0, "workflow journal has no uncertain tail")
             os.lseek(self._fd, self._prefix_size, os.SEEK_SET)
+            self._current_writer()
             fd, pending = tempfile.mkstemp(
                 prefix=self._path.name + ".quarantine-pending-", dir=self._path.parent
             )
@@ -475,12 +563,14 @@ class WorkflowJournal:
                         self._count("bytes_hashed", len(part))
                         remaining -= len(part)
                     self._count("fsync_calls")
+                    self._current_writer()
                     os.fsync(fd)
                 finally:
                     os.close(fd)
                 archive = self._path.with_name(
                     self._path.name + ".quarantine-" + hasher.hexdigest()
                 )
+                self._current_writer()
                 os.replace(pending, archive)
                 self._sync_directory()
             finally:
@@ -493,9 +583,11 @@ class WorkflowJournal:
                 "tail_size": tail_size,
                 "tail_digest": "sha256:" + hasher.hexdigest(),
             }
+            self._current_writer()
             _require(
                 reconcile(evidence, archive) is True, "uncertain journal tail lacks native closure"
             )
+            self._current_writer()
             _require(
                 self._read_head() == checkpoint
                 and os.fstat(self._fd).st_size == self._prefix_size + tail_size,
@@ -503,6 +595,7 @@ class WorkflowJournal:
             )
             # The prefix itself has only a read descriptor and retains its inode lock.
             # Acquire write access solely for this authorized repair, on the same inode.
+            self._current_writer()
             fd = os.open(self._path, os.O_RDWR | os.O_CLOEXEC | os.O_NOFOLLOW)
             try:
                 _require(
@@ -513,8 +606,10 @@ class WorkflowJournal:
                     # Publish the authenticated prefix before truncating: an interruption
                     # leaves the already supported old-HEAD-with-uncertain-tail shape.
                     self._write_local_head(self._head, len(self._index), self._prefix_size)
+                self._current_writer()
                 os.ftruncate(fd, self._prefix_size)
                 self._count("fsync_calls")
+                self._current_writer()
                 os.fsync(fd)
             finally:
                 os.close(fd)
@@ -628,6 +723,7 @@ class WorkflowJournal:
 
     @contextmanager
     def _guard(self, expected_head: str) -> Iterator[None]:
+        _require(os.getpid() == self._pid, "inherited journal writer unavailable")
         with self._lock:
             _require(
                 not self._closed
@@ -637,7 +733,9 @@ class WorkflowJournal:
                 "workflow journal writer unavailable",
             )
             _require(expected_head == self.head, "workflow journal predecessor changed")
+            self._current_writer()
             yield
+            self._current_writer()
 
     @bounds(_bounds("lookup"))
     def lookup(self, event_id: str, *, read_authorized: bool) -> dict[str, Any] | None:
@@ -690,6 +788,7 @@ class WorkflowJournal:
         expected_head: str,
     ) -> dict[str, Any]:
         """Commit exact new bytes before acknowledgment; the caller owns write authority."""
+        _require(os.getpid() == self._pid, "inherited journal writer unavailable")
         with self._lock:
             _require(
                 not self._closed
@@ -698,6 +797,7 @@ class WorkflowJournal:
                 and not self._source_reads,
                 "workflow journal writer unavailable",
             )
+            self._current_writer()
             _require(
                 isinstance(event_id, str) and bool(event_id), "workflow journal event id required"
             )
@@ -710,6 +810,7 @@ class WorkflowJournal:
                 )
                 self._count("replay_hits")
                 self._count("bytes_returned", len(previous[1]))
+                self._current_writer()
                 return copy.deepcopy(previous[0])
             _require(expected_head == self.head, "workflow journal predecessor changed")
             record = {
@@ -735,6 +836,7 @@ class WorkflowJournal:
                 self._write(checksum)
                 self._sync()
                 self._publish_head(checksum, record["sequence"])
+                self._current_writer()
             except BaseException:
                 self._failed = True
                 raise
@@ -757,10 +859,30 @@ class WorkflowJournal:
 
     @bounds(_bounds("close"))
     def close(self) -> None:
+        _require(os.getpid() == self._pid, "inherited journal handle unavailable")
         with self._lock:
             if not self._closed:
+                primary: BaseException | None = None
                 try:
-                    os.close(self._fd)
-                finally:
-                    self._closed = True
-                    self._writer.close()
+                    if self._authority is not None:
+                        self._current_writer()
+                except BaseException as error:
+                    primary = error
+                self._closed = True
+                cleanups: tuple[Callable[[], None], ...] = (
+                    (lambda: os.close(self._fd)) if self._fd >= 0 else (lambda: None),
+                    self._current_writer if self._authority is not None else (lambda: None),
+                    self._writer.close,
+                )
+                for cleanup in cleanups:
+                    try:
+                        cleanup()
+                    except BaseException as error:
+                        if primary is None:
+                            primary = error
+                        else:
+                            primary.add_note("Journal cleanup also failed: " + type(error).__name__)
+                self._fd = -1
+                self._authority = None
+                if primary is not None:
+                    raise primary
