@@ -181,18 +181,26 @@ def stopped_process(
     )
 
 
-def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = False) -> None:
+def controlled_entry(
+    raw: str,
+    c: dict[str, Any],
+    case: str | None,
+    *,
+    prejoin: bool = False,
+    binding_name: str = "scope-entry",
+    context_name: str = "process_scope",
+) -> None:
     calls = lines(raw)
     starts = executions(raw)
     require(len(starts) == (1 if prejoin else 2), "entry-execution-extent")
     path, argv, env = starts[0]
     require(
         re.fullmatch(rb"/proc/self/fd/[0-9]+", path) is not None
-        and len(argv) == 3
+        and len(argv) == (2 if case is None else 3)
         and argv[0] == path
         and argv[1].isdigit()
         and int(argv[1]) >= 3
-        and argv[2] == case.encode(),
+        and (case is None or argv[2] == case.encode()),
         "entry-installed-arguments",
     )
     clean = {b"LANG": b"C.UTF-8", b"LC_ALL": b"C.UTF-8"}
@@ -209,7 +217,7 @@ def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = 
         )
         require(raw.rstrip().endswith("+++ killed by SIGKILL +++"), "prejoin-not-killed")
         return
-    installed = c["inputs"]["bindings"]["scope-entry"]
+    installed = c["inputs"]["bindings"][binding_name]
     executable, args, environment = starts[1]
     expected = [
         installed["interpreter"]["path"],
@@ -217,7 +225,7 @@ def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = 
         "-S",
         "-B",
         installed["program"]["path"],
-        case,
+        *([] if case is None else [case]),
     ]
     require(
         executable == os.fsencode(expected[0])
@@ -249,7 +257,7 @@ def controlled_entry(raw: str, c: dict[str, Any], case: str, *, prejoin: bool = 
     membership = re.fullmatch(required[-1], startup[3])
     assert membership is not None
     descriptor = int(membership[1])
-    binding = c["inputs"]["context"]["process_scope"]
+    binding = c["inputs"]["context"][context_name]
     patterns = [
         rf'write\({descriptor}, "\\x30\\x0a", 2\)\s+=\s+2',
         rf"close\({descriptor}\)\s+=\s+0",

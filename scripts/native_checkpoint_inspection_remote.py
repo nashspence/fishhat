@@ -176,13 +176,21 @@ class Observer:
         traced: bool = False,
         inject: str | None = None,
     ) -> dict[str, Any]:
-        assert inject in (
-            None,
-            "--inject=fsync:error=EIO:when=1",
-            "--inject=fsync:error=EIO:when=2",
-        ) or (
-            self.c["scope"] == "disposable-guest-protected-process-subtree-only"
-            and inject == "--inject=fstatfs:signal=SIGSTOP:when=1"
+        assert (
+            inject
+            in (
+                None,
+                "--inject=fsync:error=EIO:when=1",
+                "--inject=fsync:error=EIO:when=2",
+            )
+            or (
+                self.c["scope"] == "disposable-guest-protected-process-subtree-only"
+                and inject == "--inject=fstatfs:signal=SIGSTOP:when=1"
+            )
+            or (
+                self.c["scope"] == "disposable-guest-protected-journal-writer-lifetime-only"
+                and inject in {f"--inject=fsync:error=EIO:when={n}" for n in (5, 6, 7, 8, 9)}
+            )
         )
         assert inject is None or traced
         command = argv
@@ -1038,6 +1046,15 @@ class Observer:
             and Path(fence_origin) == self.inputs / "scripts/native_writer_fence_remote.py"
         )
         exercise_fence(self)
+        from scripts.native_journal_writer_remote import exercise as exercise_journal_writer
+
+        journal_writer_origin = sys.modules["scripts.native_journal_writer_remote"].__file__
+        assert (
+            isinstance(journal_writer_origin, str)
+            and Path(journal_writer_origin)
+            == self.inputs / "scripts/native_journal_writer_remote.py"
+        )
+        exercise_journal_writer(self)
         self.unchanged()
         self.result["authority_after"] = self.snapshot(self.authority)
         self.result["journal_after"] = self.snapshot(self.journal)

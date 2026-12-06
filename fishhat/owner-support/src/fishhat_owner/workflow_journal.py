@@ -250,8 +250,15 @@ class WorkflowJournal:
 
     def _sync_directory(self) -> None:
         assert self._path is not None
-        fd = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        fd = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
         try:
+            held = os.fstat(fd)
+            linked = self._path.parent.stat(follow_symlinks=False)
+            _require(
+                stat.S_ISDIR(held.st_mode)
+                and (held.st_dev, held.st_ino) == (linked.st_dev, linked.st_ino),
+                "workflow journal sync directory changed",
+            )
             self._current_writer()
             self._count("fsync_calls")
             os.fsync(fd)

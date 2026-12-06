@@ -24,6 +24,19 @@ from scripts.native_checkpoint_inspection_programs import (
     publication_program,
     server_program,
 )
+from scripts.native_journal_writer_programs import (
+    anchor_program as journal_anchor_program,
+)
+from scripts.native_journal_writer_programs import (
+    batch_seed_program as journal_seed_program,
+)
+from scripts.native_journal_writer_programs import (
+    peer_program as journal_peer_program,
+)
+from scripts.native_journal_writer_programs import (
+    receiver_program as journal_receiver_program,
+)
+from scripts.native_journal_writer_remote import NAMES as JOURNAL_WRITER_CONTEXTS
 from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.native_process_scope_programs import custodian_program, worker_program
 from scripts.native_writer_fence_programs import program as writer_fence_program
@@ -113,6 +126,35 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
     writer_fences["foreign"] = writer_fences["valid"] | {
         "owner_id": str(uuid.uuid5(token, "unselected-writer-fence-owner")),
     }
+    writer_root = "/sys/fs/cgroup/fh-journal-" + token.hex
+    journal_writers = {}
+    for name in JOURNAL_WRITER_CONTEXTS:
+        count = (
+            int(name.removeprefix("extent-"))
+            if name.startswith("extent-")
+            else (2 if name == "stale" else 1)
+        )
+        root = prefix / "journal-writer" / name
+        journal_writers[name] = binding | {
+            "authority": str(root / "authority"),
+            "journal": str(journal.with_name("publication-" + token.hex) / "journal-writer" / name),
+            "journal_id": str(uuid.uuid5(token, "journal-writer-journal-" + name)),
+            "fence": str(root / "fence"),
+            "boot_id": guest.observed["boot_id"],
+            "scope": writer_root + "/" + name,
+            "scope_launcher": str(prefix / "launches/journal-writer-peer-entry/launch"),
+            "scope_launcher_sha256": "0" * 64,
+            "schema": {
+                "uri": "https://fishhat.invalid/contracts/workflow-journal.schema.json#/$defs/JournalRecord",
+                "digest": "sha256:"
+                + hashlib.sha256(
+                    b'"independently-installed-synthetic-journal-profile"'
+                ).hexdigest(),
+            },
+            "seed_count": count,
+            "local_count": 1 if name == "stale" else count,
+            "contact_timeout_seconds": 15.0,
+        }
     return {
         "scope": SCOPE,
         "enrollment": guest.enrollment,
@@ -127,6 +169,8 @@ def fixture_context(guest: Guest) -> dict[str, Any]:
         "contexts": contexts,
         "publication_contexts": publication,
         "writer_fence_contexts": writer_fences,
+        "journal_writer_contexts": journal_writers,
+        "journal_writer_scope_root": writer_root,
         "publication_journal": str(journal.with_name("publication-" + token.hex)),
         "process_scope_root": "/sys/fs/cgroup/fh-scope-" + token.hex,
     }
@@ -164,6 +208,11 @@ def _prepare_inputs(
             programs["writer-fence-genesis-" + name] = initialization_program(
                 library, checkpoint_binding
             )
+    programs["journal-writer-peer-entry"] = journal_peer_program(library)
+    programs["journal-writer-fixture-seed"] = b""
+    for name in context["journal_writer_contexts"]:
+        programs["journal-writer-" + name] = b""
+    programs["journal-writer-anchor-valid"] = b""
     builds: dict[str, Any] = {}
     bindings = {}
     program_originals = {}
@@ -179,6 +228,16 @@ def _prepare_inputs(
                 "gid": context["peer_gid"],
             }
             programs[name] = custodian_program(library, context["process_scope"])
+        if name == "journal-writer-fixture-seed":
+            programs[name] = journal_seed_program(library, context["journal_writer_contexts"])
+        elif name == "journal-writer-anchor-valid":
+            programs[name] = journal_anchor_program(
+                library, context["journal_writer_contexts"]["valid"]
+            )
+        elif name.startswith("journal-writer-") and name != "journal-writer-peer-entry":
+            programs[name] = journal_receiver_program(
+                library, context["journal_writer_contexts"][name.removeprefix("journal-writer-")]
+            )
         raw = programs[name]
         program = {
             "path": str(PurePosixPath(context["prefix"]) / (name + ".py")),
@@ -189,7 +248,7 @@ def _prepare_inputs(
             "sha256": prepared["runtime_executable_sha256"],
         }
         directory = temporary / ("build-" + name)
-        if name == "scope-entry":
+        if name in ("scope-entry", "journal-writer-peer-entry"):
             built = scope_launcher.build(
                 guest.command,
                 directory,
@@ -229,6 +288,21 @@ def _prepare_inputs(
             "manifest_sha256": built["manifest_sha256"],
         }
         builds[name] = built | {"files_original": originals}
+        if name == "journal-writer-peer-entry":
+            launcher_digest = built["manifest"]["files"]["launch"]["sha256"]
+            for selected_writer in context["journal_writer_contexts"].values():
+                selected_writer["scope_launcher_sha256"] = launcher_digest
+            context["journal_writer_scope"] = {
+                "root": context["journal_writer_scope_root"],
+                "boot_id": context["boot_id"],
+                "launcher": str(
+                    PurePosixPath(context["prefix"]) / "launches/journal-writer-peer-entry/launch"
+                ),
+                "launcher_sha256": launcher_digest,
+                "contact_seconds": 15.0,
+                "uid": context["peer_uid"],
+                "gid": context["peer_gid"],
+            }
     bootstrap = Path(__file__).with_name("bundle_install.py").read_bytes()
     context_raw = (json.dumps(context, sort_keys=True, separators=(",", ":")) + "\n").encode()
     members.update(
@@ -243,6 +317,9 @@ def _prepare_inputs(
             .read_bytes(),
             "scripts/native_writer_fence_remote.py": Path(__file__)
             .with_name("native_writer_fence_remote.py")
+            .read_bytes(),
+            "scripts/native_journal_writer_remote.py": Path(__file__)
+            .with_name("native_journal_writer_remote.py")
             .read_bytes(),
             "scripts/native_process_scope_remote.py": Path(__file__)
             .with_name("native_process_scope_remote.py")
@@ -414,7 +491,10 @@ def qualify_inspection(
                 raise GuestBootError("owner-checkpoint-inspection-invalid-original-reply") from None
             report["original_observation"] = value
             all_actors = (
-                value["actors"] + value["process_scope"]["actors"] + value["writer_fence"]["actors"]
+                value["actors"]
+                + value["process_scope"]["actors"]
+                + value["writer_fence"]["actors"]
+                + value["journal_writer"]["actors"]
             )
             pids = {actor["tracer_or_process_pid"] for actor in all_actors}
             pids.update(row["pid"] for actor in all_actors for row in actor["trace_originals"])
@@ -427,6 +507,7 @@ def qualify_inspection(
                 inputs["context"]["publication_journal"],
                 observation_sink["configuration"]["mount"] + "/inspection",
                 inputs["context"]["process_scope_root"],
+                inputs["context"]["journal_writer_scope_root"],
             ]
             cleanup = guest.guarded(
                 [
