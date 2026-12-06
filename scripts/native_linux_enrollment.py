@@ -164,6 +164,21 @@ def guest_failure_diagnostics(output: str) -> dict[str, Any]:
     }
     progress = []
     failures = []
+    inspection_progress = []
+    inspection_stages = {
+        "admit_inputs",
+        "install_material",
+        "prepare_context",
+        "exercise_cases",
+        "publication",
+        "process-scope",
+        "writer-fence",
+        "journal-writer",
+        "verification",
+        "cleanup",
+        "report",
+        "reported",
+    }
     reasons = {
         "stop-unavailable",
         "marker-unavailable",
@@ -173,6 +188,13 @@ def guest_failure_diagnostics(output: str) -> dict[str, Any]:
         "observation-error",
     }
     for line in output.splitlines():
+        inspection = re.fullmatch(
+            r"fishhat-inspection-progress ([a-z_-]+) (0|[1-9][0-9]{0,19})", line
+        )
+        if inspection is not None and inspection[1] in inspection_stages:
+            inspection_progress.append(
+                {"stage": inspection[1], "observer_maxrss_bytes": int(inspection[2])}
+            )
         failed = re.fullmatch(r"fishhat-checkpoint-failure ([a-z-]+) ([a-z-]+)", line)
         if failed is not None and failed[1] in stages and failed[2] in reasons:
             failures.append({"stage": failed[1], "reason": failed[2]})
@@ -183,6 +205,8 @@ def guest_failure_diagnostics(output: str) -> dict[str, Any]:
         "classifications": classes or ["unclassified-guest-failure"],
         "checkpoint_progress": progress,
     }
+    if inspection_progress:
+        diagnostics["inspection_progress"] = inspection_progress
     if failures:
         diagnostics["checkpoint_failures"] = failures
     return diagnostics
@@ -197,6 +221,7 @@ class GuestCommandError(EnrollmentError):
         self.classifications = tuple(diagnostics["classifications"])
         self.checkpoint_progress = diagnostics["checkpoint_progress"]
         self.checkpoint_failures = diagnostics.get("checkpoint_failures", [])
+        self.inspection_progress = diagnostics.get("inspection_progress", [])
 
 
 class PackageCommandError(EnrollmentError):
@@ -1726,6 +1751,8 @@ def main(argv: list[str] | None = None) -> int:
             report["problem"]["classifications"] = list(error.classifications)
         if isinstance(error, GuestCommandError):
             report["problem"]["checkpoint_progress"] = error.checkpoint_progress
+            if error.inspection_progress:
+                report["problem"]["inspection_progress"] = error.inspection_progress
             if error.checkpoint_failures:
                 report["problem"]["checkpoint_failures"] = error.checkpoint_failures
         if isinstance(error, ImageDownloadCommandError) and error.http_status is not None:

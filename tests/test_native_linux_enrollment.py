@@ -18,7 +18,7 @@ from scripts.validation_timeouts import Policy, using
 CHECK_PURPOSE = {
     "purpose": "validation-tooling",
     "authority": ["scripts/native_linux_enrollment.py", "scripts/validation_timeouts.py"],
-    "scope": "enrollment refusal, exact controller identities, maintained watchdogs, allowlisted secret-safe package/image/guest failure observations and non-authoritative checkpoint progress, strict acquisition-error failure before installation, sanitized provisioning failures, mandatory observed-successor and independently typed partial-restore proof in the selected composition profile and source/statistics receipts",
+    "scope": "enrollment refusal, exact controller identities, maintained watchdogs, allowlisted secret-safe package/image/guest failure observations and non-authoritative checkpoint and inspection phase/RSS progress, strict acquisition-error failure before installation, sanitized provisioning failures, mandatory observed-successor and independently typed partial-restore proof in the selected composition profile and source/statistics receipts",
     "relationship": "no-product-claim",
     "reason": "Controlled package/tool responses never install packages. Real unprivileged children exercise timeout/reaping and closed stdout/stderr classification without exposing their output. Only the separate admitted disposable-runner job can establish actual controller prerequisites; no guest or native owner is qualified here.",
     "claims": [],
@@ -271,7 +271,7 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
             raise native.GuestCommandError(
                 "guest-ssh",
                 "command-exit-255" if failure == "guest-classified" else "observation-deadline",
-                "fixture-private-value\nfishhat-checkpoint-progress aliases 23\nfishhat-checkpoint-failure interrupted-publication stop-unavailable\nKilled by signal 9.",
+                "fixture-private-value\nfishhat-checkpoint-progress aliases 23\nfishhat-checkpoint-failure interrupted-publication stop-unavailable\nfishhat-inspection-progress journal-writer 123456\nKilled by signal 9.",
             )
 
         monkeypatch.setattr(native, "boot_guest", guest_failed)
@@ -321,6 +321,7 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
             else "observation-deadline",
             "classifications": ["guest-remote-signal"],
             "checkpoint_progress": [{"stage": "aliases", "completed_invocations": 23}],
+            "inspection_progress": [{"stage": "journal-writer", "observer_maxrss_bytes": 123456}],
             "checkpoint_failures": [
                 {"stage": "interrupted-publication", "reason": "stop-unavailable"}
             ],
@@ -668,7 +669,10 @@ def test_strict_acquisition_failure_prevents_installation_and_preserves_failed_r
 def test_guest_failure_retains_exit_and_safe_progress_without_raw_output(
     message, classification, capsys
 ):
-    output = "fixture-private-value\nfishhat-checkpoint-progress aliases 23\n" + message
+    output = (
+        "fixture-private-value\nfishhat-checkpoint-progress aliases 23\nfishhat-inspection-progress report 123456\n"
+        + message
+    )
     code = (
         "import sys; print('fixture-private-value'); sys.stderr.write(sys.argv[1]); sys.exit(255)"
     )
@@ -677,6 +681,9 @@ def test_guest_failure_retains_exit_and_safe_progress_without_raw_output(
     assert caught.value.stage == "guest-ssh" and caught.value.reason == "command-exit-255"
     assert caught.value.classifications == (classification,)
     assert caught.value.checkpoint_progress == [{"stage": "aliases", "completed_invocations": 23}]
+    assert caught.value.inspection_progress == [
+        {"stage": "report", "observer_maxrss_bytes": 123456}
+    ]
     assert "fixture-private-value" not in str(caught.value) + repr(caught.value.__dict__)
     logs = capsys.readouterr()
     assert logs.out == logs.err == ""
@@ -692,21 +699,32 @@ def test_guest_failure_ignores_unknown_malformed_and_out_of_workload_progress():
             "fishhat-checkpoint-progress aliases 1.0",
             "fishhat-checkpoint-progress aliases 000",
             "prefix fishhat-checkpoint-progress aliases 23",
+            "fishhat-inspection-progress fixture-private-value 123456",
+            "fishhat-inspection-progress report -1",
+            "fishhat-inspection-progress report 1.5",
+            "fishhat-inspection-progress report 01",
+            "fishhat-inspection-progress report 1 extra",
+            "fishhat-inspection-progress report " + "9" * 21,
+            "prefix fishhat-inspection-progress report 1",
         ]
     )
     failure = native.GuestCommandError("guest-ssh", "command-exit-255", output.encode() + b"\xff")
     assert failure.reason == "command-exit-255" and failure.checkpoint_progress == []
     assert failure.classifications == ("unclassified-guest-failure",)
+    assert failure.inspection_progress == []
     assert "fixture-private-value" not in str(failure) + repr(failure.__dict__)
 
 
 def test_guest_deadline_preserves_safe_partial_stderr_and_original_failure(capsys):
-    code = "import sys,time; sys.stderr.write('fixture-private-value\\nfishhat-checkpoint-progress genesis 0\\n'); sys.stderr.flush(); time.sleep(10)"
+    code = "import sys,time; sys.stderr.write('fixture-private-value\\nfishhat-checkpoint-progress genesis 0\\nfishhat-inspection-progress cleanup 654321\\n'); sys.stderr.flush(); time.sleep(10)"
     with pytest.raises(native.GuestCommandError) as caught:
         native.run([sys.executable, "-I", "-S", "-c", code], "guest-ssh", 0.2, capture=True)
     assert caught.value.stage == "guest-ssh" and caught.value.reason == "observation-deadline"
     assert caught.value.classifications == ("unclassified-guest-failure",)
     assert caught.value.checkpoint_progress == [{"stage": "genesis", "completed_invocations": 0}]
+    assert caught.value.inspection_progress == [
+        {"stage": "cleanup", "observer_maxrss_bytes": 654321}
+    ]
     assert "fixture-private-value" not in str(caught.value) + repr(caught.value.__dict__)
     logs = capsys.readouterr()
     assert logs.out == logs.err == ""
