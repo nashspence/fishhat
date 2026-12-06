@@ -536,7 +536,7 @@ def test_directory_sync_rejects_a_replaced_parent_before_synchronization(prepare
     changed = False
     synchronized = []
 
-    def opened(path, flags, mode=0o777, *, dir_fd=None):
+    def opened(path, flags, mode=0o600, *, dir_fd=None):
         nonlocal changed
         descriptor = real_open(path, flags, mode, dir_fd=dir_fd)
         if path == p.path.parent and flags & os.O_DIRECTORY and not changed:
