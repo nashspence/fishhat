@@ -5,7 +5,9 @@ import ast
 import base64
 import copy
 import hashlib
+import io
 import json
+import os
 import socket
 import struct
 from contextlib import nullcontext
@@ -18,7 +20,7 @@ import pytest
 from scripts import native_checkpoint_inspection_observation as reader
 from scripts import native_checkpoint_inspection_remote as remote
 from scripts import native_linux_owner_checkpoint_inspection as native
-from scripts.native_linux_guest import GuestBootError
+from scripts.native_linux_guest import Guest, GuestBootError
 from scripts.run_stats import valid_stats
 from tests.test_native_owner_checkpoint import metadata, quoted
 
@@ -29,7 +31,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_inspection_remote.py",
         "scripts/native_linux_owner_checkpoint_inspection.py",
     ],
-    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication/fence inputs, descriptor-transfer operands and positive cleanup handoffs",
+    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication/fence inputs, descriptor-transfer operands, complete streamed controls and positive cleanup handoffs",
     "relationship": "no-product-claim",
     "reason": "Original-evidence corruption and orchestration controls execute only offline readers with controlled guest/tool responses; they cannot qualify native identity, permissions, recovery or performance.",
     "claims": [],
@@ -155,7 +157,19 @@ def test_missing_prerequisite_refuses_before_any_native_tool(tmp_path, failure):
         )
 
 
-@pytest.mark.parametrize("failure", ["none", "malformed-original", "cleanup", "independent-reader"])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "none",
+        "oversized-control",
+        "input-mode",
+        "input-symlink",
+        "input-alias",
+        "malformed-original",
+        "cleanup",
+        "independent-reader",
+    ],
+)
 def test_qualification_requires_independent_originals_and_distinct_cleanup(
     tmp_path, monkeypatch, failure
 ):
@@ -176,6 +190,17 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
     }
     path = tmp_path / "inert.zip"
     path.write_bytes(b"zip")
+    path.chmod(0o600)
+    if failure == "oversized-control":
+        inputs["input_members"] = {"complete-control": "x\n" * 131072}
+    elif failure == "input-mode":
+        path.chmod(0o644)
+    elif failure == "input-symlink":
+        original = path.with_name("original.zip")
+        path.rename(original)
+        path.symlink_to(original)
+    elif failure == "input-alias":
+        os.link(path, path.with_name("aliased.zip"))
     sink = {"configuration": {"mount": "/run/fixture-observation"}}
     calls, checks = [], []
     observation = {
@@ -192,10 +217,18 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
         if argv[5] == native.CLIENT_ID:
             return json.dumps({"uid": 0, "pid": 121, "sha256": "c" * 64})
         if len(calls) == 2:
-            configuration = json.loads(argv[6])
+            assert len(argv) == 6
+            control, payload = kwargs["input_path"].read_bytes().split(b"\n", 1)
+            configuration = json.loads(control)
             assert "not_sent_to_guest" not in configuration["inputs"]
-            assert kwargs["input_path"] == path
+            assert kwargs["input_path"] != path and payload == path.read_bytes()
+            assert kwargs["input_path"].stat().st_mode & 0o777 == 0o600
             assert ast.parse(argv[5])
+            command = Guest.remote(subject, {}, argv)
+            assert len(command.encode()) < 131072
+            if failure == "oversized-control":
+                assert len(control) > 131072
+                assert configuration["inputs"]["input_members"] == inputs["input_members"]
             return "invalid json" if failure == "malformed-original" else json.dumps(observation)
         cleanup = json.loads(argv[6])
         return json.dumps(
@@ -238,13 +271,15 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
         observation_sink=sink,
         root_command=lambda *_: pytest.fail("root execution"),
     )
-    if failure == "none":
+    if failure in {"none", "oversized-control"}:
         invoke()
         assert report["status"] == "passed" and checks == ["independent-reader"]
     else:
         with pytest.raises(GuestBootError):
             invoke()
         assert report["status"] == "failed"
+    if failure in {"input-mode", "input-symlink", "input-alias"}:
+        assert len(calls) == 1 and checks == []
     assert valid_stats(report["qualification_statistics"])
     assert report["native_product_qualified"] is report["writer_authority_qualified"] is False
     assert (
@@ -253,6 +288,34 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
             base64.b64decode(report["observer_program_original"]["base64"])
         ).hexdigest()
     )
+
+
+def test_observer_control_reader_leaves_every_archive_byte_for_verification():
+    configuration = {"control": "line\nwith\x00binary" * 16384}
+    payload = b"PK\x03\x04\n\x00unchanged archive bytes\n"
+    stream = io.BytesIO(json.dumps(configuration).encode() + b"\n" + payload)
+    observed = []
+
+    class InertObserver:
+        def __init__(self, value):
+            observed.append(value)
+
+        def run(self):
+            observed.append("run")
+
+    tree = ast.parse(Path("scripts/native_checkpoint_inspection_remote.py").read_bytes())
+    entry = tree.body[-1]
+    assert isinstance(entry, ast.If)
+    exec(
+        compile(ast.Module(body=entry.body, type_ignores=[]), "<observer-control-entry>", "exec"),
+        {
+            "Observer": InertObserver,
+            "json": json,
+            "sys": SimpleNamespace(stdin=SimpleNamespace(buffer=stream)),
+        },
+    )
+    assert observed == [configuration, "run"]
+    assert stream.read() == payload
 
 
 def test_remote_source_is_inert_on_import_and_keeps_native_claims_closed():

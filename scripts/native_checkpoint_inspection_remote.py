@@ -1147,4 +1147,4 @@ class Observer:
 
 
 if __name__ == "__main__":
-    Observer(json.loads(sys.argv[1])).run()
+    Observer(json.loads(sys.stdin.buffer.readline())).run()
