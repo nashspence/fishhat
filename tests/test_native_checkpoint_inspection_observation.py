@@ -31,7 +31,7 @@ CHECK_PURPOSE = {
         "scripts/native_checkpoint_inspection_remote.py",
         "scripts/native_linux_owner_checkpoint_inspection.py",
     ],
-    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication/fence inputs, descriptor-transfer operands, complete streamed controls and positive cleanup handoffs",
+    "scope": "invented syscall, credential, process and file originals plus mocked admission, shared installed inspection/publication/fence inputs, descriptor-transfer operands, complete streamed controls and reply serialization, closed phase/RSS diagnostics and positive cleanup handoffs",
     "relationship": "no-product-claim",
     "reason": "Original-evidence corruption and orchestration controls execute only offline readers with controlled guest/tool responses; they cannot qualify native identity, permissions, recovery or performance.",
     "claims": [],
@@ -671,3 +671,91 @@ def test_descriptor_transfer_preserves_request_bytes_and_closes_received_resourc
     assert closed == [17] and receiving.closed and exporting.closed
     recorded = cases if command == "publish" else observer.result["cases"]
     assert len(recorded) == 1 and recorded[0]["outcome"] == "refused"
+
+
+@pytest.mark.parametrize("failure", ["none", "phase", "diagnostic"])
+def test_observer_streams_complete_reply_and_preserves_cleanup_on_failure(monkeypatch, failure):
+    phases = []
+    fragments = []
+    diagnostics = io.StringIO()
+
+    class Output:
+        def write(self, value):
+            fragments.append(value)
+            return len(value)
+
+    class ClosedDiagnostic:
+        def write(self, value):
+            raise BrokenPipeError("fixture-private-value")
+
+        def flush(self):
+            raise BrokenPipeError("fixture-private-value")
+
+    def admit_inputs():
+        phases.append("admission")
+
+    def install_material():
+        phases.append("install")
+
+    def prepare_context():
+        phases.append("context")
+
+    def exercise_cases():
+        phases.append("cases")
+        if failure == "phase":
+            raise ValueError("fixture-private-value")
+
+    def cleanup():
+        phases.append("cleanup")
+
+    payload = {"z": ['complete\n"é\x00' * 20000], "a": {"unchanged": True}}
+    observer = SimpleNamespace(
+        admit_inputs=admit_inputs,
+        install_material=install_material,
+        prepare_context=prepare_context,
+        exercise_cases=exercise_cases,
+        cleanup=cleanup,
+        result={"phase_seconds": {}, "actors": [], "payload": payload},
+        started=remote.time.monotonic(),
+        started_cpu=remote.time.process_time(),
+        stage="exercise_cases",
+    )
+    observer.progress = partial(remote.Observer.progress, observer)
+    monkeypatch.setattr(
+        remote,
+        "sys",
+        SimpleNamespace(
+            stdout=Output(), stderr=ClosedDiagnostic() if failure == "diagnostic" else diagnostics
+        ),
+    )
+    monkeypatch.setattr(
+        remote,
+        "json",
+        SimpleNamespace(
+            dump=json.dump, dumps=lambda *_a, **_k: pytest.fail("whole reply encoded twice")
+        ),
+    )
+    remote.Observer.run(observer)
+    encoded = "".join(fragments)
+    assert encoded == json.dumps(observer.result, sort_keys=True) + "\n"
+    assert json.loads(encoded)["payload"] == payload and len(fragments) > 10
+    assert phases == ["admission", "install", "context", "cases", "cleanup"]
+    assert "fixture-private-value" not in encoded + diagnostics.getvalue()
+    if failure == "phase":
+        assert observer.result["primary_error"] == {"stage": "exercise_cases", "type": "ValueError"}
+    else:
+        assert "primary_error" not in observer.result
+    rows = [line.split() for line in diagnostics.getvalue().splitlines()]
+    if failure == "diagnostic":
+        assert rows == []
+    else:
+        assert [row[1] for row in rows] == [
+            "admit_inputs",
+            "install_material",
+            "prepare_context",
+            "exercise_cases",
+            "cleanup",
+            "report",
+            "reported",
+        ]
+        assert all(row[0] == "fishhat-inspection-progress" and int(row[2]) > 0 for row in rows)

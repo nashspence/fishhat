@@ -1029,6 +1029,7 @@ class Observer:
             isinstance(origin, str)
             and Path(origin) == self.inputs / "scripts/native_checkpoint_publication_remote.py"
         )
+        self.progress("publication")
         exercise(self)
         from scripts.native_process_scope_remote import exercise as exercise_scope
 
@@ -1037,6 +1038,7 @@ class Observer:
             isinstance(scope_origin, str)
             and Path(scope_origin) == self.inputs / "scripts/native_process_scope_remote.py"
         )
+        self.progress("process-scope")
         exercise_scope(self)
         from scripts.native_writer_fence_remote import exercise as exercise_fence
 
@@ -1045,6 +1047,7 @@ class Observer:
             isinstance(fence_origin, str)
             and Path(fence_origin) == self.inputs / "scripts/native_writer_fence_remote.py"
         )
+        self.progress("writer-fence")
         exercise_fence(self)
         from scripts.native_journal_writer_remote import exercise as exercise_journal_writer
 
@@ -1054,7 +1057,9 @@ class Observer:
             and Path(journal_writer_origin)
             == self.inputs / "scripts/native_journal_writer_remote.py"
         )
+        self.progress("journal-writer")
         exercise_journal_writer(self)
+        self.progress("verification")
         self.unchanged()
         self.result["authority_after"] = self.snapshot(self.authority)
         self.result["journal_after"] = self.snapshot(self.journal)
@@ -1110,6 +1115,14 @@ class Observer:
         if self.result["cleanup_errors"]:
             self.result["status"] = "failed"
 
+    def progress(self, stage: str) -> None:
+        """Emit optional closed phase and Linux observer lifetime RSS diagnostics."""
+        try:
+            memory = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+            print(f"fishhat-inspection-progress {stage} {memory}", file=sys.stderr, flush=True)
+        except OSError:
+            pass
+
     def run(self) -> None:
         try:
             for phase in (
@@ -1120,6 +1133,7 @@ class Observer:
             ):
                 started = time.monotonic()
                 try:
+                    self.progress(phase.__name__)
                     phase()
                 finally:
                     self.result["phase_seconds"][phase.__name__] = time.monotonic() - started
@@ -1127,6 +1141,7 @@ class Observer:
             self.result["primary_error"] = {"stage": self.stage, "type": type(error).__name__}
         finally:
             started = time.monotonic()
+            self.progress("cleanup")
             self.cleanup()
             self.result["phase_seconds"]["cleanup"] = time.monotonic() - started
             children = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -1143,7 +1158,10 @@ class Observer:
                     for row in actor["trace_originals"]
                 ),
             }
-            print(json.dumps(self.result, sort_keys=True))
+            self.progress("report")
+            json.dump(self.result, sys.stdout, sort_keys=True)
+            sys.stdout.write("\n")
+            self.progress("reported")
 
 
 if __name__ == "__main__":
