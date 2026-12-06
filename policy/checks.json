@@ -30590,6 +30590,154 @@
       "purpose_sha256": "a287ef940785c388fcf9b94e74e63e7047da20026b796ec3eb01b055003a2fc4"
     },
     {
+      "node": "tests/test_workflow_journal_authority.py::test_close_retains_first_failure_and_attempts_all_cleanup[False]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_close_retains_first_failure_and_attempts_all_cleanup[True]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_close_revalidates_before_releasing_authority",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_authority_is_held_before_writable_descriptor[create]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_authority_is_held_before_writable_descriptor[open]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_and_complete_history_remain_linear[16]",
+      "purpose_sha256": "f142d7880cb149cef3973fe9b26c582abfb53e87fcab0b079be09b78b7213fe0"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_and_complete_history_remain_linear[1]",
+      "purpose_sha256": "f142d7880cb149cef3973fe9b26c582abfb53e87fcab0b079be09b78b7213fe0"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_and_complete_history_remain_linear[4]",
+      "purpose_sha256": "f142d7880cb149cef3973fe9b26c582abfb53e87fcab0b079be09b78b7213fe0"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_and_complete_history_remain_linear[64]",
+      "purpose_sha256": "f142d7880cb149cef3973fe9b26c582abfb53e87fcab0b079be09b78b7213fe0"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_preserve_complete_record_extent[16]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_preserve_complete_record_extent[1]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_preserve_complete_record_extent[4]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_current_checks_preserve_complete_record_extent[64]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_inherited_writer_cannot_act_or_release_parent_custody[append]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_inherited_writer_cannot_act_or_release_parent_custody[close]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_inherited_writer_cannot_act_or_release_parent_custody[guard]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_invalid_lease_result_retains_files_and_releases_entered_context[None]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_invalid_lease_result_retains_files_and_releases_entered_context[result1]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_invalid_lease_result_retains_files_and_releases_entered_context[result2]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[checkpoint-return]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[directory-fsync]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[frame-write]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[head-fsync]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[head-replace]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[head-write]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_loss_between_durable_steps_retains_exact_uncertainty[journal-fsync]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_open_preserves_primary_failure_and_attempts_owned_cleanup[create]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_open_preserves_primary_failure_and_attempts_owned_cleanup[open]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_repair_requires_current_authority_without_losing_prefix_or_suffix[entry]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_repair_requires_current_authority_without_losing_prefix_or_suffix[reconcile-return]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_revoked_authority_never_obtains_writable_descriptor[create]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_revoked_authority_never_obtains_writable_descriptor[open]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_temporal_authority_loss_refuses_admission_and_preserves_custody[append]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_temporal_authority_loss_refuses_admission_and_preserves_custody[close]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_temporal_authority_loss_refuses_admission_and_preserves_custody[guard-entry]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_temporal_authority_loss_refuses_admission_and_preserves_custody[guard-return]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
+      "node": "tests/test_workflow_journal_authority.py::test_temporal_authority_loss_refuses_admission_and_preserves_custody[replay]",
+      "purpose_sha256": "ef6c7ba4b2de5241a17a76859ecb8a6a0955e05a49de0bf050af1957a68be1ed"
+    },
+    {
       "node": "tests/test_workflow_journal_epoch.py::test_explicit_epoch_recovery_preserves_known_outcomes_uncertainty_and_holds[False]",
       "purpose_sha256": "2e26d6a6785960817bc4224227d0a92c634b7e3412594887b4326d66f586545c"
     },
