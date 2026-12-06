@@ -4014,7 +4014,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
-        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+        "tests/test_journal_writer.py": "50bfab58df94eb2a4da30136a0aa714fc25f6b08d5a26ca6c7b86d56ab38b3e4"
       },
       "symbol": "fishhat_owner.journal_writer:_JournalWriter.checkpoint",
       "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
@@ -4042,7 +4042,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
-        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+        "tests/test_journal_writer.py": "50bfab58df94eb2a4da30136a0aa714fc25f6b08d5a26ca6c7b86d56ab38b3e4"
       },
       "symbol": "fishhat_owner.journal_writer:_JournalWriter.close",
       "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
@@ -4070,7 +4070,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
-        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+        "tests/test_journal_writer.py": "50bfab58df94eb2a4da30136a0aa714fc25f6b08d5a26ca6c7b86d56ab38b3e4"
       },
       "symbol": "fishhat_owner.journal_writer:_JournalWriter.current",
       "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
@@ -4098,7 +4098,7 @@
       "qualification": "reference-model",
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
-        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+        "tests/test_journal_writer.py": "50bfab58df94eb2a4da30136a0aa714fc25f6b08d5a26ca6c7b86d56ab38b3e4"
       },
       "symbol": "fishhat_owner.journal_writer:_JournalWriter.open",
       "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
