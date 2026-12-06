@@ -2,6 +2,7 @@
 
 import ast
 import base64
+import copy
 import hashlib
 import json
 import struct
@@ -24,10 +25,11 @@ CHECK_PURPOSE = {
         "scripts/native_journal_writer_programs.py",
         "scripts/native_journal_writer_remote.py",
         "scripts/native_journal_writer_observation.py",
+        "scripts/native_checkpoint_observation.py",
         "scripts/native_checkpoint_inspection_observation.py",
         "scripts/native_process_scope_observation.py",
     ],
-    "scope": "inert installed programs and independently decoded invented binary records and syscall events, including complete extent, corruption, ordering and interrupted-publication controls",
+    "scope": "inert installed programs and independently decoded invented binary records and syscall events, including complete extent, corruption, descriptor-relative scope-removal custody/order and separate opener-read/retained-writer authority observer-canary identity, and interrupted-publication controls",
     "relationship": "no-product-claim",
     "reason": "Payloads are parsed or compiled only. Ordinary files and invented originals do not establish native custody, exclusion, admission, retirement, recovery or performance.",
     "claims": [],
@@ -541,3 +543,311 @@ def test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment(chang
         trace["domains"]["journal"][1].append(22)
     with pytest.raises(GuestBootError):
         reader.append_order(row, trace, installed, before, after, 0, end)
+
+
+def removal_trace():
+    path = "/fixture/scopes/selected"
+    empty = b"populated 0\nfrozen 0\n"
+    calls = [
+        f"openat(AT_FDCWD, {quoted('/fixture')}, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC) = 3",
+        f"openat(3, {quoted('scopes')}, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC) = 4",
+        "close(3) = 0",
+        f"openat(4, {quoted('selected')}, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC) = 3",
+        f"openat(3, {quoted('cgroup.kill')}, O_WRONLY|O_NOFOLLOW|O_CLOEXEC) = 5",
+        f"write(5, {quoted(b'1' + bytes([10]))}, 2) = 2",
+        "close(5) = 0",
+        f"openat(3, {quoted('cgroup.events')}, O_RDONLY|O_NOFOLLOW|O_CLOEXEC) = 5",
+        f"read(5, {quoted(empty)}, {len(empty)}) = {len(empty)}",
+        f"unlinkat(4, {quoted('selected')}, AT_REMOVEDIR) = 0",
+    ]
+    return path, calls
+
+
+@pytest.mark.parametrize("copy", ["none", "dup", "fcntl", "dup2", "dup3", "same"])
+def test_scope_removal_resolves_the_live_parent_descriptor_and_original_order(copy):
+    path, calls = removal_trace()
+    if copy != "none":
+        operation = {
+            "dup": "dup(4) = 7",
+            "fcntl": "fcntl(4, F_DUPFD_CLOEXEC, 7) = 7",
+            "dup2": "dup2(4, 7) = 7",
+            "dup3": "dup3(4, 7, O_CLOEXEC) = 7",
+            "same": "dup2(4, 4) = 4",
+        }[copy]
+        calls.insert(-1, operation)
+        if copy != "same":
+            calls.insert(-1, "close(4) = 0")
+            calls[-1] = calls[-1].replace("unlinkat(4,", "unlinkat(7,")
+    raw = "\n".join(calls)
+    group = reader.events(raw, path)
+    killed = next(row["index"] for row in group if row["kind"] == "write")
+    assert reader.scope_removal(raw, path, killed, group) == len(calls) - 1
+    assert [row for row in group if row["kind"] == "remove-directory"] == [
+        {"kind": "remove-directory", "path": path, "index": len(calls) - 1}
+    ]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "absolute",
+        "traversal",
+        "nul",
+        "wrong-parent",
+        "wrong-name",
+        "wrong-flags",
+        "failed",
+        "closed",
+        "reused",
+        "unknown-copy",
+        "closed-range",
+        "unprotected-parent",
+        "missing",
+        "duplicate",
+        "before-empty",
+        "after-removal-empty",
+        "populated",
+        "frozen",
+        "before-kill",
+    ],
+)
+def test_scope_removal_rejects_unbound_incomplete_or_reordered_originals(change):
+    path, calls = removal_trace()
+    killed = 5
+    if change == "absolute":
+        calls[-1] = calls[-1].replace(quoted("selected"), quoted(path))
+    elif change == "traversal":
+        calls[-1] = calls[-1].replace(quoted("selected"), quoted("../scopes/selected"))
+    elif change == "nul":
+        calls[-1] = calls[-1].replace(quoted("selected"), quoted("selected\x00"))
+    elif change == "wrong-parent":
+        calls[-1] = calls[-1].replace("unlinkat(4,", "unlinkat(3,")
+    elif change == "wrong-name":
+        calls[-1] = calls[-1].replace(quoted("selected"), quoted("foreign"))
+    elif change == "wrong-flags":
+        calls[-1] = calls[-1].replace("AT_REMOVEDIR", "0")
+    elif change == "failed":
+        calls[-1] = calls[-1].replace("= 0", "= -1 ENOTEMPTY (Directory not empty)")
+    elif change == "closed":
+        calls.insert(-1, "close(4) = 0")
+    elif change == "reused":
+        calls.insert(
+            -1,
+            f"openat(AT_FDCWD, {quoted('/foreign')}, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC) = 4",
+        )
+    elif change == "unknown-copy":
+        calls.insert(-1, "dup2(99, 4) = 4")
+    elif change == "closed-range":
+        calls.insert(-1, "close_range(3, 4294967295, 0) = 0")
+    elif change == "unprotected-parent":
+        calls[1] = calls[1].replace("|O_NOFOLLOW", "")
+    elif change == "missing":
+        calls.pop()
+    elif change == "duplicate":
+        calls.append(calls[-1])
+    elif change == "before-empty":
+        calls[-1], calls[-2] = calls[-2], calls[-1]
+    elif change == "after-removal-empty":
+        calls.append(calls[-2])
+    elif change == "populated":
+        calls[-2] = calls[-2].replace(
+            quoted(b"populated 0\nfrozen 0\n"), quoted(b"populated 1\nfrozen 0\n")
+        )
+    elif change == "frozen":
+        calls[-2] = calls[-2].replace(
+            quoted(b"populated 0\nfrozen 0\n"), quoted(b"populated 0\nfrozen 1\n")
+        )
+    elif change == "before-kill":
+        killed = len(calls)
+    with pytest.raises(GuestBootError):
+        raw = "\n".join(calls)
+        reader.scope_removal(raw, path, killed, reader.events(raw, path))
+
+
+def authority_trace(*, missing=False):
+    authority = "/fixture/authority"
+    prefix = [
+        f"openat(AT_FDCWD, {quoted(authority)}, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC) = 8",
+        f"openat(8, {quoted('anchor')}, O_RDONLY|O_NOFOLLOW|O_CLOEXEC) = 9",
+        "flock(9, LOCK_SH|LOCK_NB) = 0",
+        "flock(9, LOCK_UN) = 0",
+    ]
+    if not missing:
+        prefix += ["flock(9, LOCK_EX|LOCK_NB) = 0"]
+    _path, calls = removal_trace()
+    killed = len(prefix) + 5
+    removed = len(prefix) + len(calls) - 1
+    calls = prefix + calls + ([] if missing else ["flock(9, LOCK_UN) = 0"])
+    return authority, calls, killed, removed
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_shared_opener_validation_is_separate_from_retained_writer_authority(missing):
+    authority, calls, killed, removed = authority_trace(missing=missing)
+    observed = reader.events("\n".join(calls), authority)
+    reader.authority_release(
+        observed, killed=killed, removed=removed, opened=not missing, writable=not missing
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing-shared",
+        "failed-shared",
+        "read-not-released",
+        "missing-exclusive",
+        "failed-exclusive",
+        "early-release",
+        "missing-release",
+        "extra-read-cycle",
+        "duplicate-exclusive",
+        "opened-without-writable",
+        "read-only-opened",
+        "read-only-writable",
+    ],
+)
+def test_authority_lifetime_rejects_incomplete_or_early_exclusive_release(change):
+    authority, calls, killed, removed = authority_trace(missing=change.startswith("read-only-"))
+    if change == "missing-shared":
+        calls[2] = "getpid() = 200"
+    elif change == "failed-shared":
+        calls[2] = "flock(9, LOCK_SH|LOCK_NB) = -1 EAGAIN (Resource temporarily unavailable)"
+    elif change == "read-not-released":
+        calls[3] = "getpid() = 200"
+    elif change == "missing-exclusive":
+        calls[4] = "getpid() = 200"
+    elif change == "failed-exclusive":
+        calls[4] = "flock(9, LOCK_EX|LOCK_NB) = -1 EAGAIN (Resource temporarily unavailable)"
+    elif change == "early-release":
+        calls[-1] = "getpid() = 200"
+        calls[killed - 1] = "flock(9, LOCK_UN) = 0"
+    elif change == "missing-release":
+        calls[-1] = "getpid() = 200"
+    elif change == "extra-read-cycle":
+        calls += ["flock(9, LOCK_SH|LOCK_NB) = 0", "flock(9, LOCK_UN) = 0"]
+    elif change == "duplicate-exclusive":
+        calls.append("flock(9, LOCK_EX|LOCK_NB) = 0")
+    with pytest.raises(GuestBootError):
+        reader.authority_release(
+            reader.events("\n".join(calls), authority),
+            killed=killed,
+            removed=removed,
+            opened=change != "read-only-writable",
+            writable=change not in {"read-only-opened", "opened-without-writable"},
+        )
+
+
+def canary_fixture():
+    argv = ["/usr/bin/python3", "-I", "-S", "-B", "-c", "fixed-observer-canary", "2400"]
+    facts = {
+        "pid": 200,
+        "process_group": 200,
+        "session": 200,
+        "parent_pid": 100,
+        "start_ticks": "123",
+        "executable_sha256": "a" * 64,
+        "cmdline_hex": (b"\0".join(v.encode() for v in argv) + b"\0").hex(),
+        "environment_sha256": hashlib.sha256(
+            b"PATH=/usr/bin:/bin\0LANG=C.UTF-8\0LC_ALL=C.UTF-8\0"
+        ).hexdigest(),
+        "status": {
+            "Uid": "0 0 0 0",
+            "Gid": "0 0 0 0",
+            "Groups": "",
+            "CapInh": "0",
+            "CapPrm": "1ff",
+            "CapEff": "1ff",
+            "CapAmb": "0",
+        },
+    }
+    actor = {
+        "uid": 0,
+        "gid": 0,
+        "argv": argv,
+        "tracer_or_process_pid": 200,
+        "live_processes": [facts],
+        "messages": [{"stage": "ready", "pid": 200}],
+    }
+    value = {
+        "observer_pid": 100,
+        "canary_before": copy.deepcopy(facts),
+        "canary_after": copy.deepcopy(facts),
+    }
+    return actor, value, {"fixture_client_executable_sha256": "a" * 64}
+
+
+def test_observer_canary_has_a_distinct_root_origin_and_unchanged_identity():
+    actor, value, c = canary_fixture()
+    reader.canary_origin(actor, value, c)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "extent",
+        "pid",
+        "parent",
+        "principal",
+        "groups",
+        "session",
+        "runtime",
+        "command",
+        "environment",
+        "changed-observation",
+    ],
+)
+def test_observer_canary_rejects_changed_or_unbound_live_identity(change):
+    actor, value, c = canary_fixture()
+    facts = actor["live_processes"][0]
+    if change == "extent":
+        actor["live_processes"].append(copy.deepcopy(facts))
+    elif change == "pid":
+        facts["pid"] += 1
+    elif change == "parent":
+        facts["parent_pid"] += 1
+    elif change == "principal":
+        facts["status"]["Uid"] = "1 1 1 1"
+    elif change == "groups":
+        facts["status"]["Groups"] = "1"
+    elif change == "session":
+        facts["session"] += 1
+    elif change == "runtime":
+        facts["executable_sha256"] = "b" * 64
+    elif change == "command":
+        facts["cmdline_hex"] = b"foreign\0".hex()
+    elif change == "environment":
+        facts["environment_sha256"] = "b" * 64
+    if change == "changed-observation":
+        value["canary_after"]["start_ticks"] = "124"
+    else:
+        value.update(canary_before=copy.deepcopy(facts), canary_after=copy.deepcopy(facts))
+    with pytest.raises(GuestBootError):
+        reader.canary_origin(actor, value, c)
+
+
+@pytest.mark.parametrize(
+    "change", ["valid", "success", "exclusive", "foreign-anchor", "extra-lock", "missing-lock"]
+)
+def test_installed_contender_is_refused_during_its_store_open_read_lock(change):
+    authority = "/fixture/authority"
+    locks = [
+        {
+            "kind": "lock",
+            "path": authority + "/anchor",
+            "flags": "LOCK_SH|LOCK_NB",
+            "success": False,
+            "index": 2,
+        }
+    ]
+    if change == "success":
+        locks[0]["success"] = True
+    elif change == "exclusive":
+        locks[0]["flags"] = "LOCK_EX|LOCK_NB"
+    elif change == "foreign-anchor":
+        locks[0]["path"] = "/foreign/anchor"
+    elif change == "extra-lock":
+        locks.append(locks[0].copy())
+    elif change == "missing-lock":
+        locks.clear()
+    assert reader.held_anchor_refusal(locks, authority) is (change == "valid")
