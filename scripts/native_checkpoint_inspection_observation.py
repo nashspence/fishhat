@@ -24,6 +24,10 @@ from scripts.native_checkpoint_inspection_programs import (
     publication_program,
     server_program,
 )
+from scripts.native_journal_writer_programs import anchor_program as journal_anchor_program
+from scripts.native_journal_writer_programs import batch_seed_program as journal_seed_program
+from scripts.native_journal_writer_programs import peer_program as journal_peer_program
+from scripts.native_journal_writer_programs import receiver_program as journal_receiver_program
 from scripts.native_linux_guest import GuestBootError
 from scripts.native_process_scope_programs import custodian_program, worker_program
 from scripts.native_writer_fence_programs import program as writer_fence_program
@@ -99,6 +103,79 @@ def snapshot(value: dict[str, Any]) -> None:
         )
 
 
+def installed_program(
+    name: str, row: dict[str, Any], context: dict[str, Any], value: dict[str, Any]
+) -> None:
+    renderer: Callable[[Path, dict[str, Any]], bytes]
+    if name == "scope-entry":
+        raw = original(row)
+        require(
+            raw == worker_program(Path(context["process_scope_root"])),
+            "literal-scope-worker-changed",
+        )
+    elif name == "scope-custodian":
+        raw = original(row)
+        require(
+            raw == custodian_program(Path(context["library"]), context["process_scope"]),
+            "literal-scope-custodian-changed",
+        )
+    elif name == "journal-writer-peer-entry":
+        require(
+            original(row) == journal_peer_program(Path(context["library"])),
+            "literal-journal-peer-changed",
+        )
+    elif name == "journal-writer-fixture-seed":
+        require(
+            original(row)
+            == journal_seed_program(Path(context["library"]), context["journal_writer_contexts"]),
+            "literal-journal-fixture-changed",
+        )
+    elif name == "journal-writer-anchor-valid":
+        binding = context["journal_writer_contexts"]["valid"]
+        renderer = journal_anchor_program
+    elif name.startswith("journal-writer-"):
+        binding = context["journal_writer_contexts"][name.removeprefix("journal-writer-")]
+        renderer = journal_receiver_program
+    elif name.startswith("writer-fence-genesis-"):
+        installed_fence = context["writer_fence_contexts"][
+            name.removeprefix("writer-fence-genesis-")
+        ]
+        binding = {key: installed_fence[key] for key in context["contexts"]["valid"]}
+        renderer = initialization_program
+    elif name.startswith("writer-fence-"):
+        binding = context["writer_fence_contexts"][name.removeprefix("writer-fence-")]
+        renderer = writer_fence_program
+    elif name.startswith("publication-genesis-"):
+        binding = context["publication_contexts"][name.removeprefix("publication-genesis-")]
+        renderer = initialization_program
+    elif name.startswith("publication-inspection-"):
+        binding = context["publication_contexts"][name.removeprefix("publication-inspection-")]
+        renderer = server_program
+    elif name.startswith("publication-"):
+        binding = context["publication_contexts"][name.removeprefix("publication-")]
+        renderer = publication_program
+    else:
+        binding = context["contexts"]["valid" if name == "genesis" else name]
+        renderer = initialization_program if name == "genesis" else server_program
+    raw = original(row)
+    if name not in {
+        "scope-entry",
+        "scope-custodian",
+        "journal-writer-peer-entry",
+        "journal-writer-fixture-seed",
+    }:
+        require(raw == renderer(Path(context["library"]), binding), "literal-program-changed")
+    entrypoint._file_metadata(
+        value["programs_before"][name + ".py"],
+        {
+            "kind": "regular",
+            "mode": 0o444,
+            "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        },
+    )
+
+
 def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
     require(value["installed_before"] == value["installed_after"], "installation-changed")
     require(value["programs_before"] == value["programs_after"], "program-custody-changed")
@@ -130,9 +207,13 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
             and manifest["program"] == binding["program"],
             "launcher-selection",
         )
-        source = scope_launcher.SOURCE if name == "scope-entry" else owner_launcher.SOURCE
+        source = (
+            scope_launcher.SOURCE
+            if name in {"scope-entry", "journal-writer-peer-entry"}
+            else owner_launcher.SOURCE
+        )
         require(payloads["launch.c"] == source.read_bytes(), "launcher-source")
-        if name == "scope-entry":
+        if name in {"scope-entry", "journal-writer-peer-entry"}:
             expected_flags = [
                 *owner_launcher.FLAGS,
                 f"-DSCOPE_UID={inputs['context']['peer_uid']}U",
@@ -179,59 +260,20 @@ def installed(value: dict[str, Any], inputs: dict[str, Any]) -> None:
         expected_programs.add("writer-fence-" + name)
         if name != "foreign":
             expected_programs.add("writer-fence-genesis-" + name)
+    expected_programs.update(
+        {"journal-writer-peer-entry", "journal-writer-fixture-seed", "journal-writer-anchor-valid"}
+    )
+    expected_programs.update(
+        "journal-writer-" + name for name in context["journal_writer_contexts"]
+    )
     require(set(inputs["programs"]) == expected_programs, "program-extent")
     require(
         set(value["programs_before"])
         == {name + ".py" for name in inputs["programs"]} | {"client.py"},
         "installed-program-extent",
     )
-    renderer: Callable[[Path, dict[str, Any]], bytes]
     for name, row in inputs["programs"].items():
-        if name == "scope-entry":
-            raw = original(row)
-            require(
-                raw == worker_program(Path(context["process_scope_root"])),
-                "literal-scope-worker-changed",
-            )
-        elif name == "scope-custodian":
-            raw = original(row)
-            require(
-                raw == custodian_program(Path(context["library"]), context["process_scope"]),
-                "literal-scope-custodian-changed",
-            )
-        elif name.startswith("writer-fence-genesis-"):
-            installed_fence = context["writer_fence_contexts"][
-                name.removeprefix("writer-fence-genesis-")
-            ]
-            binding = {key: installed_fence[key] for key in context["contexts"]["valid"]}
-            renderer = initialization_program
-        elif name.startswith("writer-fence-"):
-            binding = context["writer_fence_contexts"][name.removeprefix("writer-fence-")]
-            renderer = writer_fence_program
-        elif name.startswith("publication-genesis-"):
-            binding = context["publication_contexts"][name.removeprefix("publication-genesis-")]
-            renderer = initialization_program
-        elif name.startswith("publication-inspection-"):
-            binding = context["publication_contexts"][name.removeprefix("publication-inspection-")]
-            renderer = server_program
-        elif name.startswith("publication-"):
-            binding = context["publication_contexts"][name.removeprefix("publication-")]
-            renderer = publication_program
-        else:
-            binding = context["contexts"]["valid" if name == "genesis" else name]
-            renderer = initialization_program if name == "genesis" else server_program
-        raw = original(row)
-        if name not in {"scope-entry", "scope-custodian"}:
-            require(raw == renderer(Path(context["library"]), binding), "literal-program-changed")
-        entrypoint._file_metadata(
-            value["programs_before"][name + ".py"],
-            {
-                "kind": "regular",
-                "mode": 0o444,
-                "bytes": len(raw),
-                "sha256": hashlib.sha256(raw).hexdigest(),
-            },
-        )
+        installed_program(name, row, context, value)
     raw = CLIENT.encode()
     require(
         inputs["input_members"]["client.py"] == hashlib.sha256(raw).hexdigest(), "client-source"
@@ -324,10 +366,25 @@ def frames(raw: str, events: list[dict[str, Any]]) -> list[tuple[dict[str, Any],
 
 
 def traced_actor(
-    row: dict[str, Any], c: dict[str, Any], authority: str, *, injection: str | None = None
+    row: dict[str, Any],
+    c: dict[str, Any],
+    authority: str,
+    *,
+    injection: str | None = None,
+    root_pid: int | None = None,
+    trace_directory: str = "traces",
 ) -> dict[str, Any]:
     originals = row["trace_originals"]
-    require(len(originals) == 1, "trace-descendant-extent")
+    require(trace_directory in {"traces", "journal-writer-traces"}, "trace-directory")
+    if root_pid is None:
+        require(len(originals) == 1, "trace-descendant-extent")
+    else:
+        require(
+            trace_directory == "journal-writer-traces" and type(root_pid) is int and root_pid > 1,
+            "selected-root-trace",
+        )
+        originals = [item for item in originals if item["pid"] == root_pid]
+        require(len(originals) == 1, "root-trace-extent")
     trace = originals[0]
     require(
         trace["absent"] is True and type(trace["pid"]) is int and trace["pid"] > 1,
@@ -343,6 +400,10 @@ def traced_actor(
             "sha256": hashlib.sha256(raw.encode()).hexdigest(),
         },
     )
+    if root_pid is not None:
+        from scripts.native_process_scope_observation import lines
+
+        raw = "\n".join(lines(raw))
     starts = [line for line in raw.splitlines() if line.startswith("execve(")]
     require(len(starts) == 2, "fixed-launch-execution-extent")
     path, argv, env = entrypoint._execution(starts[0])
@@ -376,7 +437,11 @@ def traced_actor(
             "-e",
             c["trace_filter"],
             "-o",
-            c["observation_sink"]["configuration"]["mount"] + "/inspection/traces/" + row["label"],
+            c["observation_sink"]["configuration"]["mount"]
+            + "/inspection/"
+            + trace_directory
+            + "/"
+            + row["label"],
             *(
                 [injection]
                 if injection is not None
@@ -876,6 +941,9 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
     from scripts.native_writer_fence_observation import verify_writer_fence
 
     verify_writer_fence(value["writer_fence"], c)
+    from scripts.native_journal_writer_observation import verify_journal_writer
+
+    verify_journal_writer(value["journal_writer"], c)
     expected_roots = {
         context["prefix"],
         context["contexts"]["valid"]["journal"],

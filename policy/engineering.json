@@ -3991,6 +3991,118 @@
       "symbol": "fishhat_owner.checkpoint_store:CheckpointStore.read",
       "work": "O(P + B) complete protected path bytes and selected current-record bytes"
     },
+    "owner.journal-writer.checkpoint": {
+      "capacity": [
+        "Protected installed storage, descriptors and scope capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete installed journal history, selected records and owned execution scope; no history or record-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.journal-writer.checkpoint",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
+        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+      },
+      "symbol": "fishhat_owner.journal_writer:_JournalWriter.checkpoint",
+      "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
+    },
+    "owner.journal-writer.close": {
+      "capacity": [
+        "Protected installed storage, descriptors and scope capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete installed journal history, selected records and owned execution scope; no history or record-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.journal-writer.close",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
+        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+      },
+      "symbol": "fishhat_owner.journal_writer:_JournalWriter.close",
+      "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
+    },
+    "owner.journal-writer.current": {
+      "capacity": [
+        "Protected installed storage, descriptors and scope capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete installed journal history, selected records and owned execution scope; no history or record-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.journal-writer.current",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
+        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+      },
+      "symbol": "fishhat_owner.journal_writer:_JournalWriter.current",
+      "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
+    },
+    "owner.journal-writer.open": {
+      "capacity": [
+        "Protected installed storage, descriptors and scope capacity; unavailable custody refuses"
+      ],
+      "extent": "Complete installed journal history, selected records and owned execution scope; no history or record-count ceiling",
+      "growth": "linear",
+      "growth_proofs": [],
+      "id": "owner.journal-writer.open",
+      "limits": [
+        [
+          "io_chunk_bytes",
+          65536
+        ]
+      ],
+      "linear_proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "proofs": [
+        "tests/test_journal_writer.py::test_complete_history_appends_and_retries_have_linear_work"
+      ],
+      "qualification": "reference-model",
+      "sources": {
+        "fishhat/owner-support/src/fishhat_owner/journal_writer.py": "c3b154495a5052e973e679989d1eaeeac337e45333018e48c1ad62fbc2a0fb0d",
+        "tests/test_journal_writer.py": "c21b29c97ce66fed17da19fcd5d4fc8460b64601ebe7bae769f8cdc4a6751499"
+      },
+      "symbol": "fishhat_owner.journal_writer:_JournalWriter.open",
+      "work": "O(P + B) selected protected path and current record bytes per boundary; one cold history pass and linear complete new/retry bytes and calls; scope cleanup retains its tracked-launch/state-poll costs"
+    },
     "owner.process-scope.close": {
       "capacity": [
         "Installed scope contact deadline and native process/descriptor capacity"
@@ -5725,7 +5837,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
@@ -5758,7 +5870,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
@@ -5789,7 +5901,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
@@ -5821,7 +5933,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
@@ -5852,7 +5964,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
@@ -5884,7 +5996,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
@@ -5915,7 +6027,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
@@ -5945,7 +6057,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
@@ -5977,7 +6089,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
@@ -6008,7 +6120,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
@@ -6030,7 +6142,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.read_guard",
@@ -6058,7 +6170,7 @@
       ],
       "qualification": "reference-model",
       "sources": {
-        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
+        "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "c8782ac0c5a2807795ddbf2f8bae61fcd2c8e692f99c707e773327f2f931104d",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.repair_tail",

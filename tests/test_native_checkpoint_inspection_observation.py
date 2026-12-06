@@ -183,6 +183,7 @@ def test_qualification_requires_independent_originals_and_distinct_cleanup(
         "observer_pid": 123,
         "process_scope": {"actors": []},
         "writer_fence": {"actors": []},
+        "journal_writer": {"actors": []},
     }
 
     def guarded(argv, enrollment, boot, **kwargs):
@@ -296,7 +297,7 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
     def build(command, directory, *, interpreter, program, tools, **principal):
         assert command is subject.command and tools == {"controlled": True}
         directory.mkdir()
-        if directory.name == "build-scope-entry":
+        if directory.name in {"build-scope-entry", "build-journal-writer-peer-entry"}:
             assert principal == {"uid": 45001, "gid": 45001}
         else:
             assert principal == {}
@@ -348,9 +349,22 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
         )
         context = json.loads(archive.read("context.json"))
         assert context == inputs["context"]
+        expected_context = native.fixture_context(subject)
+        digest = hashlib.sha256(b"inert launch").hexdigest()
+        for installed_writer in expected_context["journal_writer_contexts"].values():
+            installed_writer["scope_launcher_sha256"] = digest
+        expected_context["journal_writer_scope"] = {
+            "root": expected_context["journal_writer_scope_root"],
+            "boot_id": expected_context["boot_id"],
+            "launcher": expected_context["prefix"] + "/launches/journal-writer-peer-entry/launch",
+            "launcher_sha256": digest,
+            "contact_seconds": 15.0,
+            "uid": 45001,
+            "gid": 45001,
+        }
         assert {
             key: value for key, value in context.items() if key != "process_scope"
-        } == native.fixture_context(subject)
+        } == expected_context
         assert (
             context["process_scope"]["launcher_sha256"]
             == hashlib.sha256(b"inert launch").hexdigest()
@@ -366,8 +380,20 @@ def test_input_pack_retains_complete_fixed_context_program_and_launcher_original
             expected_programs.add("writer-fence-" + name)
             if name != "foreign":
                 expected_programs.add("writer-fence-genesis-" + name)
+        expected_programs.update(
+            {
+                "journal-writer-peer-entry",
+                "journal-writer-fixture-seed",
+                "journal-writer-anchor-valid",
+            }
+        )
+        expected_programs.update(
+            "journal-writer-" + name for name in context["journal_writer_contexts"]
+        )
         assert set(inputs["programs"]) == expected_programs
-        assert len(calls) == len(inputs["programs"]) == 35
+        assert len(calls) == len(inputs["programs"]) == 55
+        writer_helper = "scripts/native_journal_writer_remote.py"
+        assert archive.read(writer_helper) == Path(writer_helper).read_bytes()
         fence_helper = "scripts/native_writer_fence_remote.py"
         assert archive.read(fence_helper) == Path(fence_helper).read_bytes()
         helper = "scripts/native_checkpoint_publication_remote.py"
