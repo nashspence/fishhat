@@ -5727,7 +5727,7 @@
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
-        "tests/test_workflow_journal_authority.py": "0b05205d9a391c36fa28c0ce6e74a3ca0310ac67e5055f2bf6ab8aa4ab3bfcec",
+        "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.append",
@@ -5760,7 +5760,7 @@
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
-        "tests/test_workflow_journal_authority.py": "0b05205d9a391c36fa28c0ce6e74a3ca0310ac67e5055f2bf6ab8aa4ab3bfcec",
+        "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.close",
@@ -5823,7 +5823,7 @@
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
-        "tests/test_workflow_journal_authority.py": "0b05205d9a391c36fa28c0ce6e74a3ca0310ac67e5055f2bf6ab8aa4ab3bfcec",
+        "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.create",
@@ -5886,7 +5886,7 @@
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
-        "tests/test_workflow_journal_authority.py": "0b05205d9a391c36fa28c0ce6e74a3ca0310ac67e5055f2bf6ab8aa4ab3bfcec",
+        "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.guard",
@@ -5979,7 +5979,7 @@
       "sources": {
         "fishhat/owner-support/src/fishhat_owner/workflow_journal.py": "6b3be87d9ea440a78296ae15eebfb4aab88423cb18709f024a3114276d745bc2",
         "tests/test_workflow_journal.py": "024a4e5eebd14f55c7ddcd6dc224c4b8bfa43a0c18d70e6ccba342ca16660a18",
-        "tests/test_workflow_journal_authority.py": "0b05205d9a391c36fa28c0ce6e74a3ca0310ac67e5055f2bf6ab8aa4ab3bfcec",
+        "tests/test_workflow_journal_authority.py": "6e875b3b6b9c134978ac5d703574a9f6b7df1dcbb673460f8fc242221aac8c2a",
         "tests/test_workflow_journal_growth.py": "8137349bb30333da46ebb681d025595e3e5f9bcb0201213287312ca34833966d"
       },
       "symbol": "fishhat_owner.workflow_journal:WorkflowJournal.open",

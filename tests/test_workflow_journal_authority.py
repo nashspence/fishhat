@@ -12,7 +12,7 @@ from fishhat_contracts.validation import ContractError
 from fishhat_owner import workflow_journal as storage
 from fishhat_owner.workflow_journal import WorkflowJournal, WriterAuthority
 
-from scripts.validation_timeouts import watchdog
+from scripts.validation_timeouts import Deadline
 from tests.test_workflow_journal import store_identity
 from tests.workflow_journal_support import LogicalWorkload, WorkMeter
 
@@ -381,13 +381,14 @@ def test_inherited_writer_cannot_act_or_release_parent_custody(live, action):
     os.close(writer)
     pending = pid
     try:
-        deadline = time.monotonic() + watchdog(10)
+        deadline = Deadline.after(10)
         while True:
             observed, status = os.waitpid(pid, os.WNOHANG)
             if observed:
                 pending = None
                 break
-            assert time.monotonic() < deadline, "inherited writer failed to refuse promptly"
+            if deadline.remaining() <= 0:
+                pytest.fail("inherited writer did not settle before the watchdog")
             time.sleep(0.01)
         assert os.waitstatus_to_exitcode(status) == 0 and os.read(reader, 1) == b"1"
     finally:
