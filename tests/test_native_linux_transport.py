@@ -24,6 +24,7 @@ from scripts import native_linux_enrollment as native
 from scripts import native_linux_transport as transport
 from scripts.run_stats import valid_stats
 from scripts.validation_timeouts import Deadline, current
+from tests.test_native_linux_storage import cleanup_reports, removed_controller
 
 CHECK_PURPOSE = {
     "purpose": "validation-tooling",
@@ -865,17 +866,11 @@ def test_helper_preserves_host_canary_and_only_records_whole_guest_cleanup_after
     assert not report["resources_destroyed_with_guest"] and valid_stats(report["statistics"])
     assert scenarios == ["transport-loss", "after-advance-interruption"]
     assert not list(tmp_path.iterdir())
-    guest_report = {
-        "process_reaped": True,
-        "temporary_resources_removed": True,
-        "storage": {},
-        "endpoint": {},
-        "transport_loss": report,
-    }
+    guest_report, inputs = cleanup_reports()
+    guest_report["transport_loss"] = report
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     monkeypatch.setattr(native, "endpoint_closed", lambda endpoint: None)
-    native.verify_guest_cleanup(
-        guest_report, {"temporary_resources_removed": True, "base_preserved": True}
-    )
+    native.verify_guest_cleanup(guest_report, inputs)
     assert report["resources_destroyed_with_guest"]
 
 

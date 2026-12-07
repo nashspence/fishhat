@@ -21,6 +21,7 @@ from scripts import native_linux_snapshots as snapshots
 from scripts.run_stats import valid_stats
 from tests.test_native_linux_snapshots import ControlledImages
 from tests.test_native_linux_snapshots import fixture as _snapshot_source
+from tests.test_native_linux_storage import cleanup_reports, removed_controller
 
 # Register the shared controlled source fixture under its receiving name.
 snapshot_source = _snapshot_source
@@ -502,14 +503,9 @@ def test_final_fixture_cleanup_requires_actual_complete_private_restore_proof(mo
         "status": "failed" if mode == "failed" else "passed",
         "temporary_resources_removed": mode != "resources-left",
     }
-    guest = {
-        "process_reaped": True,
-        "temporary_resources_removed": True,
-        "storage": {},
-        "endpoint": {},
-        "private_restore": private,
-    }
-    inputs = {"temporary_resources_removed": True, "base_preserved": True}
+    guest, inputs = cleanup_reports()
+    guest["private_restore"] = private
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     observations = []
     monkeypatch.setattr(native, "endpoint_closed", lambda endpoint: observations.append(endpoint))
     if mode == "passed":
