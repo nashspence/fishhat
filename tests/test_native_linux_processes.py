@@ -22,6 +22,7 @@ from scripts import native_linux_enrollment as native
 from scripts import native_linux_processes as processes
 from scripts.run_stats import valid_stats
 from scripts.validation_timeouts import Deadline, current
+from tests.test_native_linux_storage import cleanup_reports, removed_controller
 
 CHECK_PURPOSE = {
     "purpose": "validation-tooling",
@@ -643,14 +644,9 @@ def test_helper_requires_verified_guest_storage_and_remaining_shared_budget(refu
 def test_whole_guest_cleanup_claim_requires_resource_owners_and_endpoint_observation(
     monkeypatch, removed
 ):
-    report = {
-        "process_reaped": removed,
-        "temporary_resources_removed": True,
-        "endpoint": {"owned_listener": True},
-        "storage": {},
-        "process_kill": {"resources_destroyed_with_guest": False},
-    }
-    inputs = {"temporary_resources_removed": True, "base_preserved": True}
+    report, inputs = cleanup_reports()
+    report.update(process_reaped=removed, process_kill={"resources_destroyed_with_guest": False})
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     calls = []
     monkeypatch.setattr(native, "endpoint_closed", lambda endpoint: calls.append(endpoint))
     if removed:

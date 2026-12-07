@@ -15994,6 +15994,38 @@
       "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
     },
     {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[None-runtime]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[None-storage]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[group-runtime]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[group-storage]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[path-runtime]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[path-storage]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[process-runtime]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation[process-storage]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
       "node": "tests/test_native_linux_storage.py::test_controlled_complete_storage_run_keeps_teardown_unclaimed",
       "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
     },
@@ -16023,6 +16055,34 @@
     },
     {
       "node": "tests/test_native_linux_storage.py::test_false_mounted_observation_cannot_qualify_permissions[uuid]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[changed-endpoint]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[foreign-controller]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[foreign-enrollment]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[foreign-inputs]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[missing-controller]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[missing]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources[untyped]",
       "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
     },
     {

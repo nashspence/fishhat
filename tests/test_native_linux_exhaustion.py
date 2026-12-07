@@ -26,6 +26,7 @@ from scripts import native_linux_enrollment as native
 from scripts import native_linux_exhaustion as exhaustion
 from scripts.run_stats import valid_stats
 from scripts.validation_timeouts import Deadline, watchdog
+from tests.test_native_linux_storage import cleanup_reports, removed_controller
 
 CHECK_PURPOSE = {
     "purpose": "validation-tooling",
@@ -802,18 +803,15 @@ def test_failed_storage_observation_still_leaves_owner_cleanup_responsibility_vi
 
 
 def test_exhaustion_cleanup_flag_is_recorded_only_after_whole_guest_owner_observations(monkeypatch):
-    value = {
-        "process_reaped": True,
-        "temporary_resources_removed": True,
-        "storage": {},
-        "endpoint": {},
-        "exhaustion": {"resources_destroyed_with_guest": False},
-        "allocation_release_reuse": {
+    value, inputs = cleanup_reports()
+    value.update(
+        exhaustion={"resources_destroyed_with_guest": False},
+        allocation_release_reuse={
             "resources_destroyed_with_guest": False,
             "per_allocation_destruction_qualified": False,
         },
-    }
-    inputs = {"temporary_resources_removed": True, "base_preserved": True}
+    )
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     monkeypatch.setattr(native, "endpoint_closed", lambda endpoint: None)
     native.verify_guest_cleanup(value, inputs)
     assert value["exhaustion"]["resources_destroyed_with_guest"] is True

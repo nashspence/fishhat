@@ -636,15 +636,35 @@ def test_cleanup_endpoint_requires_actual_refusal_on_the_exact_loopback_listener
         assert calls == []
 
 
-def cleanup_reports():
+def cleanup_reports(enrollment="11111111-1111-4111-8111-111111111111"):
+    controller = {"instance_uuid": enrollment}
     guest = {
+        "enrollment": enrollment,
+        "controller_verified": controller,
+        "controller_custody": {
+            "pid": 12345,
+            "pgid": 12345,
+            "controller": copy.deepcopy(controller),
+            "endpoint": {"address": "127.0.0.1", "port": 2222, "listener_owned": True},
+        },
         "process_reaped": True,
         "temporary_resources_removed": True,
         "storage": {"resources_destroyed_with_guest": False},
         "endpoint": {"address": "127.0.0.1", "port": 2222, "owned_listener": True},
     }
-    inputs = {"temporary_resources_removed": True, "base_preserved": True}
+    inputs = {"enrollment": enrollment, "temporary_resources_removed": True, "base_preserved": True}
     return guest, inputs
+
+
+def removed_controller(custody):
+    return {
+        "status": "passed",
+        "pid": custody["pid"],
+        "pgid": custody["pgid"],
+        "process_absent": True,
+        "process_group_absent": True,
+        "paths": [{"path": "/controlled/removed", "absent": True}],
+    }
 
 
 @pytest.mark.parametrize(
@@ -703,6 +723,7 @@ def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint
             raise storage.GuestStorageError("cleanup-endpoint-still-available")
 
     monkeypatch.setattr(native, "endpoint_closed", observe)
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     if missing in {"none", "observation-removed"}:
         native.verify_guest_cleanup(guest, inputs)
         assert guest["storage"]["resources_destroyed_with_guest"] is True
@@ -752,6 +773,7 @@ def test_runtime_cleanup_requires_actual_absence_without_storage_setup(monkeypat
             raise storage.GuestStorageError("cleanup-endpoint-still-available")
 
     monkeypatch.setattr(native, "endpoint_closed", observe)
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     if missing == "none":
         native.verify_guest_cleanup(guest, inputs, storage_expected=False)
         assert guest["endpoint"]["closed_after_cleanup"] is True
@@ -791,7 +813,9 @@ def test_partial_storage_fault_requires_exact_failure_and_cleanup_without_changi
             yield SimpleNamespace(enrollment=enrollment)
         finally:
             (tmp_path / "owned-disk").unlink()
-            report.update(temporary_resources_removed=True, base_preserved=True)
+            report.update(
+                enrollment=enrollment, temporary_resources_removed=True, base_preserved=True
+            )
             events.append("disks-removed")
 
     def boot(owner, tools, digest, temporary, report, *, storage_failure, profile):
@@ -800,7 +824,7 @@ def test_partial_storage_fault_requires_exact_failure_and_cleanup_without_changi
         assert tools == {"controlled": True} and temporary == tmp_path
         assert owner.enrollment == results[0]["enrollment"]
         current_guest.update(enrollment=owner.enrollment)
-        guest, _ = cleanup_reports()
+        guest, _ = cleanup_reports(owner.enrollment)
         report.update(guest, boot_verified=mode != "unverified-boot", status="failed")
         report["storage"].update(
             status="failed",
@@ -831,6 +855,7 @@ def test_partial_storage_fault_requires_exact_failure_and_cleanup_without_changi
     monkeypatch.setattr(native, "guest_inputs", inputs)
     monkeypatch.setattr(native, "boot_guest", boot)
     monkeypatch.setattr(native, "endpoint_closed", observe)
+    monkeypatch.setattr(native, "observe_removed_resources", removed_controller)
     if mode == "expected":
         native.guest_storage_faults({"controlled": True}, "c" * 64, tmp_path, results)
     else:
@@ -989,3 +1014,86 @@ def test_raw_filesystem_probe_bypasses_udev_and_refuses_foreign_or_ambiguous_ide
         with pytest.raises(ValueError):
             scope["filesystem"](role)
     assert len(calls) == 1 and guest.calls == []
+
+
+@pytest.mark.parametrize("storage_expected", [False, True], ids=["runtime", "storage"])
+@pytest.mark.parametrize("failure", [None, "process", "group", "path"])
+def test_complete_guest_cleanup_keeps_the_actual_independent_controller_observation(
+    monkeypatch, storage_expected, failure
+):
+    guest, inputs = cleanup_reports()
+    if not storage_expected:
+        guest.pop("storage")
+    witness = removed_controller(guest["controller_custody"])
+    calls = []
+
+    def inspect(custody):
+        assert custody is guest["controller_custody"]
+        assert guest.get("storage", {}).get("resources_destroyed_with_guest") is not True
+        assert guest["endpoint"].get("closed_after_cleanup") is not True
+        calls.append("controller")
+        if failure is not None:
+            raise native.GuestRebootError("controlled-" + failure + "-still-present")
+        return witness
+
+    def endpoint(value):
+        assert value is guest["endpoint"] and calls == ["controller"]
+        assert guest["cleanup_observation"] is witness
+        calls.append("endpoint")
+
+    monkeypatch.setattr(native, "observe_removed_resources", inspect)
+    monkeypatch.setattr(native, "endpoint_closed", endpoint)
+    if failure is not None:
+        with pytest.raises(
+            native.GuestRebootError, match="controlled-" + failure + "-still-present"
+        ):
+            native.verify_guest_cleanup(guest, inputs, storage_expected=storage_expected)
+        assert calls == ["controller"] and "cleanup_observation" not in guest
+        assert guest["endpoint"].get("closed_after_cleanup") is not True
+        assert guest.get("storage", {}).get("resources_destroyed_with_guest") is not True
+    else:
+        native.verify_guest_cleanup(guest, inputs, storage_expected=storage_expected)
+        assert calls == ["controller", "endpoint"] and guest["cleanup_observation"] is witness
+        assert guest["endpoint"]["closed_after_cleanup"] is True
+        assert not storage_expected or guest["storage"]["resources_destroyed_with_guest"] is True
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing",
+        "untyped",
+        "missing-controller",
+        "foreign-controller",
+        "foreign-enrollment",
+        "foreign-inputs",
+        "changed-endpoint",
+    ],
+)
+def test_guest_cleanup_refuses_missing_or_foreign_custody_before_observing_resources(
+    monkeypatch, mutation
+):
+    guest, inputs = cleanup_reports()
+    custody = guest["controller_custody"]
+    if mutation == "missing":
+        guest.pop("controller_custody")
+    elif mutation == "untyped":
+        guest["controller_custody"] = []
+    elif mutation == "missing-controller":
+        custody.pop("controller")
+    elif mutation == "foreign-controller":
+        custody["controller"]["instance_uuid"] = "22222222-2222-4222-8222-222222222222"
+    elif mutation == "foreign-enrollment":
+        guest["enrollment"] = "22222222-2222-4222-8222-222222222222"
+    elif mutation == "foreign-inputs":
+        inputs["enrollment"] = "22222222-2222-4222-8222-222222222222"
+    else:
+        custody["endpoint"]["port"] += 1
+    calls = []
+    monkeypatch.setattr(native, "observe_removed_resources", lambda value: calls.append(value))
+    monkeypatch.setattr(native, "endpoint_closed", lambda value: calls.append(value))
+    with pytest.raises(storage.GuestStorageError, match="guest-controller-custody-"):
+        native.verify_guest_cleanup(guest, inputs)
+    assert calls == [] and "cleanup_observation" not in guest
+    assert guest["storage"]["resources_destroyed_with_guest"] is False
+    assert guest["endpoint"].get("closed_after_cleanup") is not True

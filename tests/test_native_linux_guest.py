@@ -872,6 +872,21 @@ def controlled_owner_checkpoint(
     result["controlled_observation"] = True
 
 
+def controlled_controller_custody(
+    fixture, report, events, storage_calls, input_calls, guest, endpoint, deadline
+):
+    assert events[-1] != "reaped"
+    assert guest is fixture["guest"] and deadline.remaining() > 0
+    if not storage_calls:
+        assert report["boot_verified"] and report["peer_authenticated"]
+        assert "reboot" not in events and not input_calls
+        events.append("initial-custody")
+    else:
+        assert storage_calls[-1] == "partial-quota"
+        events.append("capture-custody")
+    return {"enrollment": guest.enrollment}
+
+
 @pytest.mark.parametrize(
     (
         "profile",
@@ -1071,11 +1086,9 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
 
     monkeypatch.setattr(native, "qualify_partial_quota", partial_quota)
 
-    def custody(guest, endpoint, deadline):
-        assert events[-1] != "reaped" and storage_calls[-1] == "partial-quota"
-        assert guest is fixture["guest"] and deadline.remaining() > 0
-        events.append("capture-custody")
-        return {"enrollment": guest.enrollment}
+    custody = partial(
+        controlled_controller_custody, fixture, report, events, storage_calls, input_calls
+    )
 
     def capture(guest, admitted, temporary, progress, result, *, consume):
         assert guest is fixture["guest"] and guest.process.returncode == 0
@@ -1263,6 +1276,11 @@ def assert_boot_coordinator_outcome(
         ]
     )
     assert events[:3] == ["launch", "identity-verified", "cont"]
+    assert ("controller_custody" in report) is not refused
+    assert ("initial-custody" in events) is not refused
+    if not refused:
+        assert report["controller_custody"] == {"enrollment": fixture["inputs"].enrollment}
+        assert events.count("initial-custody") == 1
     if profile == "lifecycle":
         assert_capture_restore_events(
             events, refused, storage_error, reboot_error, snapshot_error, restore_error
