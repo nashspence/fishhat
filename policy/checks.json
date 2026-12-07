@@ -208,7 +208,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "shared admitted real checkpoint timing only; no complete owner or physical-persistence qualification",
-      "work_sha256": "735db4cb7198b64a4b0e99f6285298744c71d16987a3cac18783b86391e287fc"
+      "work_sha256": "6798ec21ec9fcde13e7aede257d4b17318e4c2986813c3e662947ed525674204"
     },
     ".github/workflows/performance.yml:publish": {
       "authority": "scripts/performance_ci.py",
