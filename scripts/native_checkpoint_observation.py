@@ -194,39 +194,68 @@ def _descriptor_change(line: str, descriptors: dict[int, str]) -> bool:
         descriptors.pop(int(match[1]), None)
         return True
     match = re.fullmatch(
-        r"(?:dup\(([0-9]+)\)|fcntl\(([0-9]+), F_DUPFD_CLOEXEC, [0-9]+\))\s+=\s+([0-9]+)", line
+        r"(?:dup\(([0-9]+)\)|fcntl\(([0-9]+), F_DUPFD(?:_CLOEXEC)?, [0-9]+\))\s+=\s+([0-9]+)",
+        line,
     )
     if match:
-        old = int(match[1] or match[2])
-        if old in descriptors:
-            descriptors[int(match[3])] = descriptors[old]
-        return True
-    return False
+        old, new = int(match[1] or match[2]), int(match[3])
+    else:
+        match = re.fullmatch(
+            r"dup[23]\(([0-9]+), ([0-9]+)(?:, (?:0|O_CLOEXEC))?\)\s+=\s+([0-9]+)",
+            line,
+        )
+        if match:
+            old, new = int(match[1]), int(match[2])
+            require(new == int(match[3]), "descriptor-copy-result")
+        elif re.fullmatch(r"close_range\(.*\)\s+=\s+0", line):
+            require(
+                re.fullmatch(r"close_range\(3, 4294967295, 0\)\s+=\s+0", line) is not None,
+                "unsupported-descriptor-range",
+            )
+            retained: dict[int, str] = {
+                fd: descriptors[fd] for fd in (0, 1, 2) if fd in descriptors
+            }
+            descriptors.clear()
+            descriptors.update(retained)
+            return True
+        else:
+            return False
+    origin = descriptors.get(old)
+    descriptors.pop(new, None)
+    if origin is not None:
+        descriptors[new] = origin
+    return True
+
+
+def _relative_path(descriptors: dict[int, str], directory: str, name: str) -> str:
+    if name.startswith("/"):
+        return posixpath.normpath(name)
+    parent = "/" if directory == "AT_FDCWD" else descriptors.get(int(directory))
+    require(parent is not None, "unknown-relative-directory")
+    assert parent is not None
+    return posixpath.normpath(str(PurePosixPath(parent) / name))
 
 
 def trace_events(raw: str, authority: str) -> dict[str, Any]:
     """Decode complete checkpoint file operations from one original trace."""
     descriptors: dict[int, str] = {0: "<stdin>", 1: "<stdout>", 2: "<stderr>"}
+    directories: dict[int, str] = {}
     events: list[dict[str, Any]] = []
     opened: list[str] = []
     opened_rows: list[dict[str, Any]] = []
     stdout = bytearray()
-
-    def relative(directory: str, name: str) -> str:
-        if name.startswith("/"):
-            return posixpath.normpath(name)
-        parent = "/" if directory == "AT_FDCWD" else descriptors.get(int(directory))
-        require(parent is not None, "unknown-relative-directory")
-        assert parent is not None
-        return posixpath.normpath(str(PurePosixPath(parent) / name))
 
     path: str | None
     for number, line in enumerate(raw.splitlines()):
         match = _OPEN.fullmatch(line)
         if match:
             directory, name, flags, mode, result = match.groups()
-            path = relative(directory, os.fsdecode(_bytes(name)))
-            descriptors[int(result)] = path
+            path = _relative_path(descriptors, directory, os.fsdecode(_bytes(name)))
+            opened_fd = int(result)
+            descriptors[opened_fd] = path
+            directories.pop(opened_fd, None)
+            if {"O_DIRECTORY", "O_NOFOLLOW", "O_CLOEXEC"} <= set(flags.split("|")):
+                directories[opened_fd] = path
             opened.append(path)
             opened_rows.append({"path": path, "index": number})
             if _owned_path(path, authority):
@@ -245,6 +274,21 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
                 )
             continue
         if _descriptor_change(line, descriptors):
+            _descriptor_change(line, directories)
+            continue
+        match = re.fullmatch(rf"unlinkat\(([0-9]+), ({_HEX}), AT_REMOVEDIR\)\s+=\s+0", line)
+        if match:
+            name = os.fsdecode(_bytes(match[2]))
+            path = _relative_path(descriptors, match[1], name)
+            if _owned_path(path, authority):
+                require(
+                    name == PurePosixPath(name).name
+                    and name not in {".", ".."}
+                    and "\x00" not in name,
+                    "noncanonical-removal-name",
+                )
+                require(int(match[1]) in directories, "unprotected-removal-directory")
+                events.append({"kind": "remove-directory", "path": path, "index": number})
             continue
         match = _IO.fullmatch(line)
         if match:
@@ -278,8 +322,8 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
         match = _CHANGE.fullmatch(line)
         if match:
             kind, source_fd, source, target_fd, target = match.groups()
-            source_path = relative(source_fd, os.fsdecode(_bytes(source)))
-            target_path = relative(target_fd, os.fsdecode(_bytes(target)))
+            source_path = _relative_path(descriptors, source_fd, os.fsdecode(_bytes(source)))
+            target_path = _relative_path(descriptors, target_fd, os.fsdecode(_bytes(target)))
             if source_path.startswith(authority + "/") or target_path.startswith(authority + "/"):
                 events.append(
                     {"kind": kind, "source": source_path, "target": target_path, "index": number}
@@ -287,7 +331,7 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
             continue
         match = _UNLINK.fullmatch(line)
         if match:
-            path = relative(match[1], os.fsdecode(_bytes(match[2])))
+            path = _relative_path(descriptors, match[1], os.fsdecode(_bytes(match[2])))
             if path.startswith(authority + "/"):
                 events.append({"kind": "unlink", "path": path, "index": number})
             continue

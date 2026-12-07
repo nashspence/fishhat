@@ -260,6 +260,97 @@ def events(raw: str, directory: str) -> list[dict[str, Any]]:
     return sorted(result, key=lambda row: row["index"])
 
 
+def scope_removal(raw: str, path: str, killed: int, group: list[dict[str, Any]]) -> int:
+    """Prove empty-state observation before the exact successful scope removal."""
+    empty = [
+        row["index"]
+        for row in group
+        if row["kind"] == "read"
+        and row["path"] == path + "/cgroup.events"
+        and row["data"] == b"populated 0\nfrozen 0\n"
+        and row["index"] > killed
+    ]
+    removed: list[int] = [
+        row["index"] for row in group if row["kind"] == "remove-directory" and row["path"] == path
+    ]
+    removed.extend(
+        i
+        for i, line in enumerate(raw.splitlines())
+        if re.fullmatch(r"rmdir\(" + re.escape(process.quote(path.encode())) + r"\)\s+=\s+0", line)
+    )
+    require(
+        bool(empty) and len(removed) == 1 and empty[-1] < removed[0],
+        "empty-before-scope-removal",
+    )
+    return removed[0]
+
+
+def authority_release(
+    events: list[dict[str, Any]], *, killed: int, removed: int, opened: bool, writable: bool
+) -> None:
+    """Keep read-only refusal distinct from a retained exclusive writer lifetime."""
+    locks = [row for row in events if row["kind"] == "lock"]
+    flags = [row["flags"] for row in locks]
+    read_cycle = ["LOCK_SH|LOCK_NB", "LOCK_UN"]
+    require(
+        flags in (read_cycle, [*read_cycle, "LOCK_EX|LOCK_NB", "LOCK_UN"])
+        and all(row["success"] is True for row in locks)
+        and (locks[1]["index"] < killed < removed),
+        "authority-lock-lifetime",
+    )
+    if flags == read_cycle:
+        require(not opened and (not writable), "unclaimed-read-only-refusal")
+    else:
+        require(
+            (not opened or writable)
+            and locks[2]["index"] < killed
+            and (removed < locks[3]["index"]),
+            "scope-before-authority-release",
+        )
+
+
+def canary_origin(actor: dict[str, Any], value: dict[str, Any], c: dict[str, Any]) -> None:
+    """Bind the observer's unrelated root canary without treating it as a client."""
+    require(len(actor["live_processes"]) == 1, "canary-process-extent")
+    facts = actor["live_processes"][0]
+    pid = actor["tracer_or_process_pid"]
+    require(
+        type(pid) is int
+        and pid > 1
+        and facts == value["canary_before"] == value["canary_after"]
+        and actor["uid"] == actor["gid"] == 0
+        and facts["pid"] == facts["process_group"] == facts["session"] == pid
+        and facts["parent_pid"] == value["observer_pid"]
+        and int(facts["start_ticks"]) > 0
+        and actor["messages"] == [{"stage": "ready", "pid": pid}],
+        "canary-live-origin",
+    )
+    require(
+        all([int(n) for n in facts["status"][field].split()] == [0] * 4 for field in ("Uid", "Gid"))
+        and facts["status"]["Groups"] == "",
+        "canary-principal",
+    )
+    require(
+        facts["executable_sha256"] == c["fixture_client_executable_sha256"]
+        and bytes.fromhex(facts["cmdline_hex"])
+        == b"\0".join(os.fsencode(item) for item in actor["argv"]) + b"\0"
+        and facts["environment_sha256"]
+        == hashlib.sha256(b"PATH=/usr/bin:/bin\0LANG=C.UTF-8\0LC_ALL=C.UTF-8\0").hexdigest(),
+        "canary-runtime",
+    )
+
+
+def held_anchor_refusal(events: list[dict[str, Any]], authority: str) -> bool:
+    """The installed contender first attempts the store opener's shared read lock."""
+    locks = [row for row in events if row["kind"] == "lock"]
+    return (
+        len(locks) == 1
+        and locks[0]["path"] == authority + "/anchor"
+        and locks[0]["flags"] == "LOCK_SH|LOCK_NB"
+        and locks[0]["success"] is False
+    )
+
+
 def span(trace: dict[str, Any], role: str, begin: int, end: int) -> list[dict[str, Any]]:
     rows, indices = trace["domains"][role]
     return cast(
@@ -404,8 +495,7 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
                 and actor["trace_originals"] == [],
                 "unrelated-canary",
             )
-            for facts in actor["live_processes"]:
-                inspection.process_origin(facts, actor, c)
+            canary_origin(actor, value, c)
             continue
         root = actor["messages"][0]["pid"]
         originals: dict[int, str] = {}
@@ -607,35 +697,7 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
             ]
             require(len(kills) == 1 and kills[0]["data"] == b"1\n", "positive-subtree-exclusion")
             process.child_retirement(trace["raw"].splitlines(), [leader["pid"]], kills[0]["index"])
-            empty = [
-                row
-                for row in group
-                if row["kind"] == "read"
-                and row["path"] == path + "/cgroup.events"
-                and row["data"] == b"populated 0\nfrozen 0\n"
-                and row["index"] > kills[0]["index"]
-            ]
-            removed = [
-                i
-                for i, line in enumerate(trace["raw"].splitlines())
-                if re.fullmatch(
-                    r"rmdir\(" + re.escape(process.quote(path.encode())) + r"\)\s+=\s+0", line
-                )
-            ]
-            require(
-                bool(empty) and len(removed) == 1 and empty[-1]["index"] < removed[0],
-                "empty-before-scope-removal",
-            )
-            unlocks = [
-                row
-                for row in trace["events"]
-                if row["kind"] == "lock" and row["flags"] == "LOCK_UN"
-            ]
-            require(
-                len(unlocks) == (0 if name == "missing" else 1)
-                and all(removed[0] < event["index"] for event in unlocks),
-                "scope-before-authority-release",
-            )
+            removed = scope_removal(trace["raw"], path, kills[0]["index"], group)
             writable = [
                 row
                 for row in events(trace["raw"], installed["journal"])
@@ -643,6 +705,13 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
                 and row["path"] == installed["journal"] + "/owner.journal"
                 and "O_RDWR" in row["flags"]
             ]
+            authority_release(
+                trace["events"],
+                killed=kills[0]["index"],
+                removed=removed,
+                opened=any(row["stage"] == "opened" for row in actor["messages"]),
+                writable=bool(writable),
+            )
             require(len(writable) <= 1, "writable-descriptor-extent")
             if writable:
                 opened = writable[0]
@@ -1003,12 +1072,7 @@ def verify_cases(
                     and row["holder_actor"] == cases["held-guard"]["actor"]
                     and row["response"]["stage"] == "refused"
                     and row["response"]["errno"] in (11, 35)
-                    and any(
-                        event["kind"] == "lock"
-                        and event["flags"] == "LOCK_EX|LOCK_NB"
-                        and event["success"] is False
-                        for event in scoped["authority"]
-                    ),
+                    and held_anchor_refusal(scoped["authority"], selected["authority"]),
                     "actual-held-anchor-refusal",
                 )
             elif row["action"] == "replay":

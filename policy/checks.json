@@ -11623,223 +11623,447 @@
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_all_fixed_programs_compile_without_executing_native_payloads",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[duplicate-exclusive]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[early-release]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[extra-read-cycle]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[failed-exclusive]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[failed-shared]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[missing-exclusive]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[missing-release]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[missing-shared]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[opened-without-writable]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[read-not-released]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[read-only-opened]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_authority_lifetime_rejects_incomplete_or_early_exclusive_release[read-only-writable]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[digest]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[head-journal]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[head-position]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[head]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[length]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[magic]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[owner]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[schema]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_binary_reader_refuses_changed_complete_records_or_bindings[truncated]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_complete_fixture_history_is_readable_by_both_independent_and_reference_readers[16]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_complete_fixture_history_is_readable_by_both_independent_and_reference_readers[1]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_complete_fixture_history_is_readable_by_both_independent_and_reference_readers[4]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_complete_fixture_history_is_readable_by_both_independent_and_reference_readers[64]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[exclusive]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[extra-lock]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[foreign-anchor]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[missing-lock]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[success]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_installed_contender_is_refused_during_its_store_open_read_lock[valid]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[anchor]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[checkpoint-current]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[early-independent]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[early-response]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[foreign-write]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[history-prefix]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[journal-sync]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[partial-head]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[receipt]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_refuses_corrupted_bytes_authority_and_acknowledgment[wrong-ordinal]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[0]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[5]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[6]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[7]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[8]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_joint_reader_requires_complete_order_and_retains_each_uncertain_window[9]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[boot]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[count]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[extra]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[hash]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[library]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[local]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[missing]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[nul]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[parent]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[path]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_material_refuses_unselected_installation_inputs[schema]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_has_a_distinct_root_origin_and_unchanged_identity",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[changed-observation]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[command]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[environment]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[extent]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[groups]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[parent]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[pid]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[principal]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[runtime]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_observer_canary_rejects_changed_or_unbound_live_identity[session]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_plain_rename_and_original_event_indices_are_retained",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_distinguishes_each_required_sync_outcome[0]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_distinguishes_each_required_sync_outcome[1]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_distinguishes_each_required_sync_outcome[2]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[bytes]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[directory-sync]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[early-directory-sync]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[early-rename]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[file-sync]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[foreign-target]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[foreign-write]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[unsafe-create]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_publication_reader_refuses_missing_or_reordered_obligations[write-order]",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[absolute]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[after-removal-empty]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[before-empty]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[before-kill]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[closed-range]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[closed]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[duplicate]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[failed]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[frozen]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[missing]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[nul]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[populated]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[reused]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[traversal]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[unknown-copy]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[unprotected-parent]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[wrong-flags]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[wrong-name]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_rejects_unbound_incomplete_or_reordered_originals[wrong-parent]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[dup2]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[dup3]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[dup]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[fcntl]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[none]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_scope_removal_resolves_the_live_parent_descriptor_and_original_order[same]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_shared_opener_validation_is_separate_from_retained_writer_authority[False]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
+    },
+    {
+      "node": "tests/test_native_journal_writer_evidence.py::test_shared_opener_validation_is_separate_from_retained_writer_authority[True]",
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_journal_writer_evidence.py::test_stale_local_copy_retains_the_distinct_complete_authoritative_history",
-      "purpose_sha256": "72f29ecab228746a16b9742569246984ef733d07f68c1c44b732ffd5148e029a"
+      "purpose_sha256": "1bfd71f11ad494b61cbdf4a9b8a2b1fb9e982716e316c932e8b011c5a92d2497"
     },
     {
       "node": "tests/test_native_linux_controller.py::test_an_unexpected_success_in_a_selected_failure_case_blocks_the_matrix",
