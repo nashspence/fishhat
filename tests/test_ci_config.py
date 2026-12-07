@@ -92,29 +92,40 @@ class WorkflowSafety(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", job["if"])
         self.assertIn("watchdog-regressions", job["needs"])
         self.assertEqual(job["env"]["CHECK_PURPOSES"], "validation-tooling")
-        self.assertIn("no native owner qualification", job["env"]["CHECK_SCOPE"])
-        self.assertIn("paused TCG/QMP identities", job["env"]["CHECK_SCOPE"])
-        self.assertIn("owned-controller fault cleanup", job["env"]["CHECK_SCOPE"])
+        self.assertEqual(job["env"]["CHECK_SCOPE"], "${{ matrix.scope }}")
+        rows = job["strategy"]["matrix"]["include"]
+        self.assertEqual([row["profile"] for row in rows], ["runtime", "checkpoint", "lifecycle"])
+        self.assertEqual(job["strategy"]["fail-fast"], "false")
+        self.assertEqual(job["strategy"]["max-parallel"], "2")
+        scopes = {row["profile"]: row["scope"] for row in rows}
+        for scope in scopes.values():
+            self.assertIn("no native owner qualification", scope)
+            self.assertIn("paused TCG/QMP identities", scope)
+            self.assertIn("authenticated guest boot/SSH identity", scope)
+        self.assertIn("owned-controller fault cleanup", scopes["lifecycle"])
         regressions = self.workflow["jobs"]["watchdog-regressions"]["steps"]
         self.assertIn("tests/test_native_linux_controller.py", str(regressions))
         self.assertIn("tests/test_native_linux_images.py", str(regressions))
-        self.assertIn("authenticated guest boot/SSH identity", job["env"]["CHECK_SCOPE"])
         self.assertIn("tests/test_native_linux_guest.py", str(regressions))
         self.assertIn("tests/test_native_linux_storage.py", str(regressions))
-        self.assertIn("isolated guest filesystems/account permissions", job["env"]["CHECK_SCOPE"])
-        self.assertIn("partial-storage setup cleanup", job["env"]["CHECK_SCOPE"])
+        for profile in ("checkpoint", "lifecycle"):
+            self.assertIn("isolated guest filesystems/account permissions", scopes[profile])
+        self.assertIn("partial-storage setup cleanup", scopes["lifecycle"])
         self.assertIn("tests/test_native_linux_processes.py", str(regressions))
         self.assertIn("tests/test_native_linux_transport.py", str(regressions))
-        self.assertIn("owned guest process kill/reaping", job["env"]["CHECK_SCOPE"])
-        self.assertIn(
-            "protected process-subtree exclusion prerequisites", job["env"]["CHECK_SCOPE"]
-        )
+        self.assertIn("owned guest process kill/reaping", scopes["lifecycle"])
+        self.assertIn("protected process-subtree exclusion prerequisites", scopes["checkpoint"])
         commands = "\n".join(step.get("run", "") for step in job["steps"])
         self.assertIn("scripts.native_linux_enrollment --github-hosted-only", commands)
+        self.assertIn("--profile ${{ matrix.profile }}", commands)
         self.assertNotIn("secrets.", str(job))
         artifact = next(step for step in job["steps"] if "upload-artifact@" in step.get("uses", ""))
         self.assertEqual(
-            artifact["with"]["path"], "artifacts/native-fixture/controller-enrollment.json"
+            artifact["with"]["path"], "artifacts/native-fixture/${{ matrix.profile }}.json"
+        )
+        self.assertEqual(
+            artifact["with"]["name"],
+            "native-controller-${{ matrix.profile }}-${{ github.run_attempt }}",
         )
         self.assertEqual(artifact["with"]["if-no-files-found"], "error")
 
@@ -188,7 +199,8 @@ class WorkflowSafety(unittest.TestCase):
         receipt = next(
             step
             for step in steps
-            if step.get("with", {}).get("name") == "native-smoke-interruption"
+            if step.get("with", {}).get("name")
+            == "native-smoke-interruption-${{ github.run_attempt }}"
         )
         self.assertEqual(receipt["with"]["path"], "artifacts/native-smoke-interruption.json")
         self.assertEqual(receipt["with"]["if-no-files-found"], "error")
@@ -220,7 +232,8 @@ class WorkflowSafety(unittest.TestCase):
         artifact = next(
             step
             for step in steps
-            if step.get("with", {}).get("name") == "native-smoke-ssh-interruption"
+            if step.get("with", {}).get("name")
+            == "native-smoke-ssh-interruption-${{ github.run_attempt }}"
         )
         self.assertEqual(artifact["with"]["path"], "artifacts/native-smoke-ssh-interruption.json")
         self.assertEqual(artifact["with"]["if-no-files-found"], "error")
@@ -246,7 +259,8 @@ class WorkflowSafety(unittest.TestCase):
         storage_receipt = next(
             step
             for step in steps
-            if step.get("with", {}).get("name") == "native-smoke-storage-interruption"
+            if step.get("with", {}).get("name")
+            == "native-smoke-storage-interruption-${{ github.run_attempt }}"
         )
         self.assertEqual(
             storage_receipt["with"]["path"], "artifacts/native-smoke-storage-interruption.json"

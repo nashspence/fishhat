@@ -580,11 +580,12 @@ def test_main_reports_verified_boot_without_promoting_native_qualification(
         "qualify_source_successor",
         lambda *a: a[-1].update(status="passed", observed_successor_verified=True),
     )
-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: None)
+    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a, storage_expected: None)
     monkeypatch.setattr(native, "provision_tools", lambda *a: {})
     monkeypatch.setattr(native, "guest_inputs", lambda *a: nullcontext(fixture["inputs"]))
 
-    def boot(*args):
+    def boot(*args, profile):
+        assert profile == "runtime"
         guests.watchdog(11)
         args[-1].update(boot_verified=True, status="failed" if failed else "passed")
         if failed:
@@ -593,7 +594,9 @@ def test_main_reports_verified_boot_without_promoting_native_qualification(
     monkeypatch.setattr(native, "boot_guest", boot)
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     output = tmp_path / "report.json"
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == int(failed)
+    assert native.main(
+        ["--github-hosted-only", "--profile", "runtime", "--output", str(output)]
+    ) == int(failed)
     report = json.loads(output.read_text())
     assert report["guest_booted"] and report["source_before"] == report["source_after"] == source
     assert report["status"] == ("failed" if failed else "passed")
@@ -871,6 +874,7 @@ def controlled_owner_checkpoint(
 
 @pytest.mark.parametrize(
     (
+        "profile",
         "refused",
         "storage_error",
         "reboot_error",
@@ -879,17 +883,25 @@ def controlled_owner_checkpoint(
         "restore_error",
     ),
     [
-        (False, False, False, False, False, False),
-        (True, False, False, False, False, False),
-        (False, True, False, False, False, False),
-        (False, False, True, False, False, False),
-        (False, False, False, True, False, False),
-        (False, False, False, False, True, False),
-        (False, False, False, False, False, True),
+        ("runtime", False, False, False, False, False, False),
+        ("runtime", True, False, False, False, False, False),
+        ("checkpoint", False, False, False, False, False, False),
+        ("checkpoint", True, False, False, False, False, False),
+        ("lifecycle", False, False, False, False, False, False),
+        ("lifecycle", True, False, False, False, False, False),
+        ("lifecycle", False, True, False, False, False, False),
+        ("lifecycle", False, False, True, False, False, False),
+        ("lifecycle", False, False, False, True, False, False),
+        ("lifecycle", False, False, False, False, True, False),
+        ("lifecycle", False, False, False, False, False, True),
     ],
     ids=[
-        "started",
-        "refused",
+        "runtime-started",
+        "runtime-refused",
+        "checkpoint-started",
+        "checkpoint-refused",
+        "lifecycle-started",
+        "lifecycle-refused",
         "storage-refused",
         "reboot-interrupted",
         "snapshot-failed",
@@ -900,6 +912,7 @@ def controlled_owner_checkpoint(
 def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
     fixture,
     monkeypatch,
+    profile,
     refused,
     storage_error,
     reboot_error,
@@ -1131,6 +1144,7 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
             report,
             storage_failure=storage_error,
             reboot_failure=reboot_error,
+            profile=profile,
         )
 
     if refused or storage_error or reboot_error or snapshot_error or restart_error or restore_error:
@@ -1151,13 +1165,14 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
     else:
         invoke()
     assert checkpoint_calls == (
-        [] if any((refused, storage_error, reboot_error)) else ["checkpoint", "inspection"]
+        ["checkpoint", "inspection"] if profile == "checkpoint" and not refused else []
     )
     assert_boot_coordinator_outcome(
         fixture,
         report,
         events,
         storage_calls,
+        profile,
         refused,
         storage_error,
         reboot_error,
@@ -1166,9 +1181,12 @@ def test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps(
         restore_error,
     )
 
-    assert len(input_calls) == (0 if refused or storage_error or reboot_error else 1)
-    assert report.get("owner_entrypoint", {}).get("controlled_observation", False) is not (
-        refused or storage_error or reboot_error
+    runtime_verified = profile == "runtime" and not refused
+    assert (fixture["guest"].observation is not None) is (profile == "checkpoint")
+    assert ("observation_storage" in report) is (profile == "checkpoint")
+    assert len(input_calls) == int(runtime_verified)
+    assert (
+        report.get("owner_entrypoint", {}).get("controlled_observation", False) is runtime_verified
     )
 
 
@@ -1216,6 +1234,7 @@ def assert_boot_coordinator_outcome(
     report,
     events,
     storage_calls,
+    profile,
     refused,
     storage_error,
     reboot_error,
@@ -1230,9 +1249,9 @@ def assert_boot_coordinator_outcome(
         assert report["controller_verified"]["unix_peer_verified"]
     assert storage_calls == (
         []
-        if refused or reboot_error
+        if profile == "runtime" or refused or reboot_error
         else ["storage"]
-        if storage_error
+        if profile == "checkpoint" or storage_error
         else [
             "storage",
             "process",
@@ -1244,15 +1263,19 @@ def assert_boot_coordinator_outcome(
         ]
     )
     assert events[:3] == ["launch", "identity-verified", "cont"]
-    assert_capture_restore_events(
-        events, refused, storage_error, reboot_error, snapshot_error, restore_error
-    )
+    if profile == "lifecycle":
+        assert_capture_restore_events(
+            events, refused, storage_error, reboot_error, snapshot_error, restore_error
+        )
+    else:
+        assert events[-1] == "reaped"
     assert ("snapshot_capture" in report) is (
-        not refused and not storage_error and not reboot_error
+        profile == "lifecycle" and not refused and not storage_error and not reboot_error
     )
-    assert ("reboot" in events) is (not refused and not storage_error)
+    assert ("reboot" in events) is (profile != "runtime" and not refused and not storage_error)
     assert ("retained_restart" in report) is (
-        not refused
+        profile == "lifecycle"
+        and not refused
         and not storage_error
         and not reboot_error
         and not snapshot_error

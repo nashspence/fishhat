@@ -67,8 +67,8 @@
       ],
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
-      "scope": "explicitly enrolled disposable controller dependency, paused TCG/QMP identities and owned-controller fault cleanup and authenticated guest boot/SSH identity and owned disks, isolated guest filesystems/account permissions and partial-storage setup cleanup and owned guest process kill/reaping and independently observed SSH transport loss/retry and isolated real project-quota exhaustion and exact owned allocation release/reuse and known allocation destruction with independent absence/retry after an unadmitted cleanup reply and protected partial quota custody/selected interruption recovery and independently observed graceful same-controller reboot/persisted root canary and separately interrupted reboot observation with exact whole-guest cleanup and verified offline standalone snapshots of stopped owned guest disks and exact protected boot-input borrowing across an original-disk cold controller replacement and complete independently owned private restored disk inputs from verified sealed snapshots and independently authenticated fresh boot of private restored disks under an explicitly owned writable lifetime and exact same-run approved host wheel payload custody with isolated root/peer imports and permission/refusal/interruption witnesses and fixed static bootstrap input/source custody with actual root/peer loader-environment clearing, effective unsanitized controls and interrupted candidate/fresh retry and a repository-built fixed static launch primitive with original-credential rejection, complete literal argv, inherited descriptor closure and independently observed cleanup and a fixed installed host command with exact protected runtime/wheel custody, actual root/peer offline invocation, independent live process/file-origin traces, untraced credential rejection and preserved interruption/fresh retry and installed protected checkpoint serialization/CAS, exact-current synchronization, retained uncertainty and owned actor cleanup on distinct authority/journal filesystems and installed authenticated checkpoint inspection/publication and protected process-subtree exclusion prerequisites; no native owner qualification; no full pre/post-snapshot roundtrip qualification",
-      "work_sha256": "652a10188239ff9fdbfe9d37d94583ce01dbb9b251a2e196c00308883439243f"
+      "scope": "${{ matrix.scope }}",
+      "work_sha256": "a58ba7be7939c8ba9424b74173cc0cbf29cb30858503f398d265fa67a2a8e6c3"
     },
     ".github/workflows/ci.yml:native-prerequisites": {
       "authority": "release.toml",
@@ -79,7 +79,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "disposable-runner prerequisites, root SSH lifetime/listener custody, retained image/loop/private-mount custody and independently witnessed pre-manager interruption, SSH and storage setup interruption cleanup only; not deployment qualification",
-      "work_sha256": "7377d47edce75f3096e844fe0d364d5a96c2bd90fc73e48aa3af366e7e6eeba0"
+      "work_sha256": "e0dddc1f3a163bd9cabc1ff7eea01a35efbd5763b8dfecf9178c940cbc4cc7f3"
     },
     ".github/workflows/ci.yml:native-restored-successor": {
       "authority": "scripts/native_linux_enrollment.py",
@@ -89,7 +89,7 @@
       "requiredness_authority": "release.toml#/governance/required_checks",
       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
       "scope": "explicitly enrolled cold-byte older-restored/newer-source comparison, active immutable complete capture, separately fsynced and witnessed later-source canary, exact protected boot inputs and private writable restored disks, independent fresh original-canary observations and original/later source preservation, complete owned controller/process-group/endpoint/path teardown; no native owner or product checkpoint qualification",
-      "work_sha256": "8f4f50576ab326442e5e6671a8766825425c6509875bb9ae9c1064e2964a6ce4"
+      "work_sha256": "82b7fc08ce78c9dd97798d0b6e293a2ee06694cdd7f19e321764107c1ec93b73"
     },
     ".github/workflows/ci.yml:package": {
       "authority": "release.toml",
@@ -12366,7 +12366,19 @@
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_ordinary_invocation_creates_no_artifacts_or_native_commands",
+      "node": "tests/test_native_linux_enrollment.py::test_ordinary_invocation_creates_no_artifacts_or_native_commands[checkpoint]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_ordinary_invocation_creates_no_artifacts_or_native_commands[lifecycle]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_ordinary_invocation_creates_no_artifacts_or_native_commands[restored-successor]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_ordinary_invocation_creates_no_artifacts_or_native_commands[runtime]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
@@ -12490,6 +12502,14 @@
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
+      "node": "tests/test_native_linux_enrollment.py::test_profile_selection_refuses_before_enrollment_or_artifacts[arguments0]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_profile_selection_refuses_before_enrollment_or_artifacts[arguments1]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
       "node": "tests/test_native_linux_enrollment.py::test_real_command_failure_discards_private_output_and_inherited_environment",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
@@ -12586,47 +12606,127 @@
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[changed-source]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-changed-source]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[dirty-source]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-dirty-source]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[guest-classified]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-guest-classified]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[guest-deadline]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-guest-deadline]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[image-http-classified]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-image-http-classified]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[image-malformed]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-image-malformed]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[none]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-none]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[package-classified]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-package-classified]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[provisioning]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[checkpoint-provisioning]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[baseline-1]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-changed-source]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
-      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[baseline-4]",
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-dirty-source]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-guest-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-guest-deadline]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-image-http-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-image-malformed]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-none]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-package-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[lifecycle-provisioning]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-changed-source]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-dirty-source]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-guest-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-guest-deadline]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-image-http-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-image-malformed]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-none]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-package-classified]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_selected_run_records_failure_source_scope_and_required_statistics[runtime-provisioning]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[checkpoint-1]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[checkpoint-4]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[lifecycle-1]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[lifecycle-4]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
@@ -12635,6 +12735,14 @@
     },
     {
       "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[restored-successor-4]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[runtime-1]",
+      "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
+    },
+    {
+      "node": "tests/test_native_linux_enrollment.py::test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report[runtime-4]",
       "purpose_sha256": "cb3ffd85efc038695eb82037370bc5647b1f879b8e33532ac916c2f9b2d21844"
     },
     {
@@ -13294,11 +13402,23 @@
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
-      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[reboot-interrupted]",
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[checkpoint-refused]",
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
-      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[refused]",
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[checkpoint-started]",
+      "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
+    },
+    {
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[lifecycle-refused]",
+      "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
+    },
+    {
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[lifecycle-started]",
+      "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
+    },
+    {
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[reboot-interrupted]",
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
@@ -13310,11 +13430,15 @@
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
-      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[snapshot-failed]",
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[runtime-refused]",
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
-      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[started]",
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[runtime-started]",
+      "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
+    },
+    {
+      "node": "tests/test_native_linux_guest.py::test_boot_coordinator_admits_exact_paused_controller_before_start_and_reaps[snapshot-failed]",
       "purpose_sha256": "08f0f5d6d072f0f851e72cc32e7173bd88d759eeeda064e1e258033e990cb101"
     },
     {
@@ -14258,10 +14382,6 @@
       "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
     },
     {
-      "node": "tests/test_native_linux_reboot.py::test_conflicting_guest_faults_refuse_before_creating_or_starting_resources",
-      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
-    },
-    {
       "node": "tests/test_native_linux_reboot.py::test_controlled_reboot_interruption_preserves_request_without_admitting_or_replaying[acknowledged]",
       "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
     },
@@ -14367,6 +14487,30 @@
     },
     {
       "node": "tests/test_native_linux_reboot.py::test_guarded_canary_advance_refuses_inexact_prior_before_writes[truncated]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[checkpoint-False-True-guest-fault-outside-lifecycle-profile]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[checkpoint-True-False-guest-fault-outside-lifecycle-profile]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[lifecycle-True-True-conflicting-guest-faults]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[runtime-False-True-guest-fault-outside-lifecycle-profile]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[runtime-True-False-guest-fault-outside-lifecycle-profile]",
+      "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
+    },
+    {
+      "node": "tests/test_native_linux_reboot.py::test_guest_profile_and_faults_refuse_before_creating_or_starting_resources[unrecognized-False-False-unknown-guest-profile]",
       "purpose_sha256": "229f09c369bd34b133d7dff7362f65ee39a8f76d4a53b7a4a7af30abc71bacf2"
     },
     {
@@ -15371,155 +15515,163 @@
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[disk-path]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[endpoint]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[protected-path]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
-    },
-    {
-      "node": "tests/test_native_linux_roundtrip.py::test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_timeline",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budgets",
-      "purpose_sha256": "e72a49fc748269dfa9229f4a1a44dd7966f5057efc5c5f59e22a6f11e2f0077c"
+      "purpose_sha256": "7797be9e6a8f5bad376c95c65b4b078b7e9005e9293ff67356dff0665dc35c48"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_comparison_profile_still_refuses_without_explicit_runner_enrollment",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
+    },
+    {
+      "node": "tests/test_native_linux_roundtrip.py::test_complete_profile_routes_owned_controls_without_repeating_the_source_timeline[checkpoint]",
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
+    },
+    {
+      "node": "tests/test_native_linux_roundtrip.py::test_complete_profile_routes_owned_controls_without_repeating_the_source_timeline[lifecycle]",
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
+    },
+    {
+      "node": "tests/test_native_linux_roundtrip.py::test_complete_profile_routes_owned_controls_without_repeating_the_source_timeline[runtime]",
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[complete]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[failed]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[missing]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[partial-failed]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[partial-missing]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[partial-uncleaned]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[partial-unobserved]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[partial-writer]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[raises]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[uncleaned]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_enrolled_profile_requires_complete_comparison_and_preserves_scope[unobserved]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[canary-changed]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[missing-statistics]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[prelaunch-refused]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_full_comparison_keeps_original_later_and_written_records_separate_until_teardown",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[advance-statistics]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[fsync]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[later-source]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[partial-advance]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[prepopulated]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[same-canary]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_qualification_failure_cannot_accept_the_normal_comparison[missing-statistics]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_qualification_failure_cannot_accept_the_normal_comparison[raises]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[challenge]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[identity]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[original-preservation]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[original-reply]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[phase]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[refusals]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[statistics]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[status]",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_roundtrip.py::test_selected_comparison_profile_requires_the_typed_partial_restore_before_success",
-      "purpose_sha256": "8bf8264cab931356b27a144a28bd0bf6639578a5f985d6fc5c856e4a026f013a"
+      "purpose_sha256": "2568b87bba15c2d0795b40113269081f88b00a9004a5a7be80ad33bcbaab7639"
     },
     {
       "node": "tests/test_native_linux_snapshots.py::test_admitted_capture_records_cannot_be_rewritten_to_adopt_new_custody[directory-identity]",
@@ -16091,6 +16243,38 @@
     },
     {
       "node": "tests/test_native_linux_storage.py::test_raw_filesystem_probe_bypasses_udev_and_refuses_foreign_or_ambiguous_identity[valid]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[base]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[disks]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[endpoint]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[guest-private]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[none]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[process]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[still-listening]",
+      "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
+    },
+    {
+      "node": "tests/test_native_linux_storage.py::test_runtime_cleanup_requires_actual_absence_without_storage_setup[unexpected-storage]",
       "purpose_sha256": "5c306db7f9548886f347d4e3df408aadfa9136a855c2aa50c877538906d79efd"
     },
     {

@@ -38,7 +38,7 @@ CHECK_PURPOSE = {
         "scripts/native_linux_restore_interruption.py",
         ".github/workflows/ci.yml",
     ],
-    "scope": "composed original capture, independently witnessed later source and private restored comparison with mandatory separately typed partial-restore qualification; distinct original/later/restored evidence, incomplete-proof refusal, actual owned-path/process/endpoint absence, failure propagation, scoped statistics and complementary explicitly enrolled main-only profiles retaining complete baseline controls without redundant successor execution",
+    "scope": "composed original capture, independently witnessed later source and private restored comparison with mandatory separately typed partial-restore qualification; distinct original/later/restored evidence, incomplete-proof refusal, actual owned-path/process/endpoint absence, failure propagation, scoped statistics and complementary explicitly enrolled main-only profiles retaining complete fixture-owned controls without redundant successor execution",
     "relationship": "no-product-claim",
     "reason": "Image conversion, initial guest/reboot, native prelaunch and SSH observations are substituted. Actual unprivileged files, sockets and short Python children exercise the maintained capture, successor and restore owners together. Native fixture execution and product checkpoint authority require independent evidence.",
     "claims": [],
@@ -48,7 +48,7 @@ CHECK_PURPOSE = {
 CHECK_OVERRIDES = {
     "test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budgets": {
         **CHECK_PURPOSE,
-        "scope": "exact common enrollment, action pins and watchdog gates with profile-owned outer job budgets across complementary native profiles; baseline additionally waits for and downloads the exact same-run approved Ubuntu candidate for its protected wheel payload probe",
+        "scope": "exact common enrollment, action pins and watchdog gates with profile-owned outer job budgets across complementary native profiles; runtime, checkpoint and lifecycle additionally wait for and download the exact same-run approved Ubuntu candidate for its protected wheel payload probe",
     }
 }
 
@@ -345,7 +345,7 @@ def test_enrolled_profile_requires_complete_comparison_and_preserves_scope(
     monkeypatch.setattr(native, "controller_faults", lambda *a: None)
 
     def forbidden(*a, **k):
-        pytest.fail("separate comparison profile duplicated the baseline native suite")
+        pytest.fail("separate comparison profile invoked unrelated native fixtures")
 
     for name in ("guest_inputs", "boot_guest", "guest_storage_faults", "guest_reboot_faults"):
         monkeypatch.setattr(native, name, forbidden)
@@ -402,8 +402,9 @@ def test_enrolled_profile_requires_complete_comparison_and_preserves_scope(
     assert report["native_tools_qualified"] is report["production_qualified"] is False
 
 
-def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_timeline(
-    tmp_path, monkeypatch
+@pytest.mark.parametrize("selected_profile", ["runtime", "checkpoint", "lifecycle"])
+def test_complete_profile_routes_owned_controls_without_repeating_the_source_timeline(
+    tmp_path, monkeypatch, selected_profile
 ):
     before = {"commit": "a" * 40, "clean": True, "fingerprint": "b" * 64}
     monkeypatch.setattr(native, "source_identity", lambda: before)
@@ -423,9 +424,10 @@ def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_tim
     )
     monkeypatch.setattr(native, "guest_inputs", lambda *a: nullcontext(SimpleNamespace()))
 
-    def guest(*args):
-        observed.append("original-guest")
-        args[-1].update(controlled_original_guest=True)
+    def guest(*args, profile):
+        assert profile == selected_profile
+        observed.append("profile-guest")
+        args[-1].update(controlled_profile_guest=profile)
 
     def storage(*args):
         observed.append("storage-faults")
@@ -436,28 +438,40 @@ def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_tim
         args[-1].append({"controlled_reboot_fault": True})
 
     def forbidden(*args, **kwargs):
-        pytest.fail("baseline repeated the independently required source-successor timeline")
+        pytest.fail("fixture repeated the independently required source-successor timeline")
+
+    def cleanup(*args, storage_expected):
+        assert storage_expected is (selected_profile != "runtime")
+        observed.append("guest-cleanup")
 
     monkeypatch.setattr(native, "boot_guest", guest)
-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: observed.append("guest-cleanup"))
+    monkeypatch.setattr(native, "verify_guest_cleanup", cleanup)
     monkeypatch.setattr(native, "guest_storage_faults", storage)
     monkeypatch.setattr(native, "guest_reboot_faults", reboot)
     monkeypatch.setattr(native, "qualify_source_successor", forbidden)
     output = tmp_path / "report.json"
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == 0
+    assert (
+        native.main(
+            ["--github-hosted-only", "--profile", selected_profile, "--output", str(output)]
+        )
+        == 0
+    )
     actual = json.loads(output.read_text())
-    assert observed == [
-        "controller-probe",
-        "controller-faults",
-        "original-guest",
-        "guest-cleanup",
-        "storage-faults",
-        "reboot-faults",
-    ]
-    assert actual["profile"] == "baseline" and actual["status"] == "passed"
-    assert actual["guest"] == {"controlled_original_guest": True}
-    assert actual["guest_storage_faults"] == [{"controlled_storage_fault": True}]
-    assert actual["guest_reboot_faults"] == [{"controlled_reboot_fault": True}]
+    expected = ["controller-probe"]
+    if selected_profile == "lifecycle":
+        expected.append("controller-faults")
+    expected.extend(["profile-guest", "guest-cleanup"])
+    if selected_profile == "lifecycle":
+        expected.extend(["storage-faults", "reboot-faults"])
+        assert actual["guest_storage_faults"] == [{"controlled_storage_fault": True}]
+        assert actual["guest_reboot_faults"] == [{"controlled_reboot_fault": True}]
+    else:
+        assert (
+            not {"controller_faults", "guest_storage_faults", "guest_reboot_faults"} & actual.keys()
+        )
+    assert observed == expected
+    assert actual["profile"] == selected_profile and actual["status"] == "passed"
+    assert actual["guest"] == {"controlled_profile_guest": selected_profile}
     assert "source_successor" not in actual
     assert actual["source_before"] == actual["source_after"] == before
     assert valid_stats(actual["statistics"])
@@ -467,17 +481,23 @@ def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_tim
 def test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budgets():
     root = Path(__file__).resolve().parents[1]
     workflow = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
-    baseline = workflow["jobs"]["native-controller"]
+    controller = workflow["jobs"]["native-controller"]
     job = workflow["jobs"]["native-restored-successor"]
+    assert [item["profile"] for item in controller["strategy"]["matrix"]["include"]] == [
+        "runtime",
+        "checkpoint",
+        "lifecycle",
+    ]
+    assert controller["strategy"]["fail-fast"] == "false"
     for key in ("if", "runs-on"):
-        assert job[key] == baseline[key]
+        assert job[key] == controller[key]
     assert job["needs"] == ["watchdogs", "watchdog-regressions"]
-    assert baseline["needs"] == [*job["needs"], "installed-linux"]
-    assert baseline["env"]["FISHHAT_VALIDATION_NOMINAL_MINUTES"] == "60"
+    assert controller["needs"] == [*job["needs"], "installed-linux"]
+    assert controller["env"]["FISHHAT_VALIDATION_NOMINAL_MINUTES"] == "60"
     assert job["env"]["FISHHAT_VALIDATION_NOMINAL_MINUTES"] == "25"
     assert "['native-restored-successor']" in job["timeout-minutes"]
     assert job["env"]["CHECK_PURPOSES"] == "validation-tooling"
-    candidate = [s for s in baseline["steps"] if "download-artifact@" in s.get("uses", "")]
+    candidate = [s for s in controller["steps"] if "download-artifact@" in s.get("uses", "")]
     assert candidate == [
         {
             "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
@@ -488,13 +508,14 @@ def test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budg
         }
     ]
     assert [s["uses"] for s in job["steps"] if "uses" in s] == [
-        s["uses"] for s in baseline["steps"] if "uses" in s and s not in candidate
+        s["uses"] for s in controller["steps"] if "uses" in s and s not in candidate
     ]
     command = "\n".join(s.get("run", "") for s in job["steps"])
     assert "--github-hosted-only --profile restored-successor" in command
     assert "no native owner or product checkpoint qualification" in job["env"]["CHECK_SCOPE"]
     upload = next(s for s in job["steps"] if "upload-artifact@" in s.get("uses", ""))
     assert upload["if"] == "${{ always() }}"
+    assert upload["with"]["name"] == "native-restored-successor-${{ github.run_attempt }}"
     assert upload["with"]["path"] == "artifacts/native-roundtrip/restored-successor.json"
     assert upload["with"]["if-no-files-found"] == "error"
     assert "tests/test_native_linux_roundtrip.py" in str(workflow["jobs"]["watchdog-regressions"])

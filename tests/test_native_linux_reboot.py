@@ -1087,7 +1087,8 @@ def test_interrupted_reboot_case_requires_exact_injection_original_request_and_c
             report.update(temporary_resources_removed=True, base_preserved=True)
             events.append("inputs-removed")
 
-    def boot(owner, tools, digest, temporary, report, *, reboot_failure):
+    def boot(owner, tools, digest, temporary, report, *, reboot_failure, profile):
+        assert profile == "lifecycle"
         assert reboot_failure is True and temporary == tmp_path and digest == "c" * 64
         assert tools == {"controlled": True}
         before = {"enrollment": owner.enrollment, "boot_id": str(uuid.uuid4())}
@@ -1181,23 +1182,35 @@ def test_interrupted_reboot_case_requires_exact_injection_original_request_and_c
     assert ("endpoint-observed" in events) is (mode in ("expected", "lost", "endpoint"))
 
 
-def test_conflicting_guest_faults_refuse_before_creating_or_starting_resources(
-    tmp_path, monkeypatch
+@pytest.mark.parametrize(
+    "profile,storage_failure,reboot_failure,reason",
+    [
+        ("lifecycle", True, True, "conflicting-guest-faults"),
+        ("runtime", True, False, "guest-fault-outside-lifecycle-profile"),
+        ("runtime", False, True, "guest-fault-outside-lifecycle-profile"),
+        ("checkpoint", True, False, "guest-fault-outside-lifecycle-profile"),
+        ("checkpoint", False, True, "guest-fault-outside-lifecycle-profile"),
+        ("unrecognized", False, False, "unknown-guest-profile"),
+    ],
+)
+def test_guest_profile_and_faults_refuse_before_creating_or_starting_resources(
+    tmp_path, monkeypatch, profile, storage_failure, reboot_failure, reason
 ):
     def unavailable(*args):
         pytest.fail("conflicting faults must refuse before guest setup")
 
     monkeypatch.setattr(native, "guest_session", unavailable)
     report = {}
-    with pytest.raises(reboot.GuestRebootError, match="conflicting-guest-faults"):
+    with pytest.raises(native.GuestBootError, match=reason):
         native.boot_guest(
             SimpleNamespace(),
             {},
             "c" * 64,
             tmp_path,
             report,
-            storage_failure=True,
-            reboot_failure=True,
+            storage_failure=storage_failure,
+            reboot_failure=reboot_failure,
+            profile=profile,
         )
     assert report == {} and not list(tmp_path.iterdir())
 

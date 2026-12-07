@@ -198,14 +198,31 @@ def test_unverified_tool_identity_never_passes(tools, case):
         native.provision()
 
 
-def test_ordinary_invocation_creates_no_artifacts_or_native_commands(tmp_path, monkeypatch):
+@pytest.mark.parametrize("arguments", [[], ["--profile", "unrecognized"]])
+def test_profile_selection_refuses_before_enrollment_or_artifacts(tmp_path, monkeypatch, arguments):
+    output = tmp_path / "absent" / "report.json"
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("invalid profile selection reached enrollment")
+
+    monkeypatch.setattr(native, "enroll", forbidden)
+    with pytest.raises(SystemExit) as caught:
+        native.main([*arguments, "--output", str(output)])
+    assert caught.value.code == 2
+    assert not output.parent.exists()
+
+
+@pytest.mark.parametrize("profile", ["runtime", "checkpoint", "lifecycle", "restored-successor"])
+def test_ordinary_invocation_creates_no_artifacts_or_native_commands(
+    tmp_path, monkeypatch, profile
+):
     output = tmp_path / "absent" / "report.json"
 
     def forbidden(*args, **kwargs):
         pytest.fail("ordinary invocation reached native setup")
 
     monkeypatch.setattr(native, "provision", forbidden)
-    assert native.main(["--output", str(output)]) == 2
+    assert native.main(["--profile", profile, "--output", str(output)]) == 2
     assert not output.parent.exists()
 
 
@@ -223,8 +240,9 @@ def test_ordinary_invocation_creates_no_artifacts_or_native_commands(tmp_path, m
         "changed-source",
     ],
 )
+@pytest.mark.parametrize("selected_profile", ["runtime", "checkpoint", "lifecycle"])
 def test_selected_run_records_failure_source_scope_and_required_statistics(
-    tmp_path, monkeypatch, tools, failure, capsys
+    tmp_path, monkeypatch, tools, failure, capsys, selected_profile
 ):
     output = tmp_path / "report.json"
     before = {"commit": "a" * 40, "clean": failure != "dirty-source", "fingerprint": "b" * 64}
@@ -242,9 +260,17 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
         "qualify_source_successor",
         lambda *a: a[-1].update(status="passed", observed_successor_verified=True),
     )
-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: None)
+
+    def cleanup(*args, storage_expected):
+        assert storage_expected is (selected_profile != "runtime")
+
+    monkeypatch.setattr(native, "verify_guest_cleanup", cleanup)
     monkeypatch.setattr(native, "provision_tools", lambda *args: {})
-    monkeypatch.setattr(native, "boot_guest", lambda *args: None)
+
+    def guest(*args, profile):
+        assert profile == selected_profile
+
+    monkeypatch.setattr(native, "boot_guest", guest)
     monkeypatch.setattr(
         native,
         "guest_inputs",
@@ -267,7 +293,8 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
         monkeypatch.setattr(native, "provision", package_failed)
     elif failure in ("guest-classified", "guest-deadline"):
 
-        def guest_failed(*args):
+        def guest_failed(*args, profile):
+            assert profile == selected_profile
             raise native.GuestCommandError(
                 "guest-ssh",
                 "command-exit-255" if failure == "guest-classified" else "observation-deadline",
@@ -287,7 +314,9 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
             )
 
         monkeypatch.setattr(native, "guest_inputs", image_failed)
-    status = native.main(["--github-hosted-only", "--output", str(output)])
+    status = native.main(
+        ["--github-hosted-only", "--profile", selected_profile, "--output", str(output)]
+    )
     report = json.loads(output.read_text())
     assert status == (0 if failure == "none" else 1)
     assert report["status"] == ("passed" if failure == "none" else "failed")
@@ -591,7 +620,7 @@ def test_selected_main_requires_the_successor_timeline_before_success(
 
 
 @pytest.mark.parametrize("factor", [1, 4])
-@pytest.mark.parametrize("profile", ["baseline", "restored-successor"])
+@pytest.mark.parametrize("profile", ["runtime", "checkpoint", "lifecycle", "restored-successor"])
 def test_strict_acquisition_failure_prevents_installation_and_preserves_failed_report(
     tmp_path, monkeypatch, capsys, factor, profile
 ):
