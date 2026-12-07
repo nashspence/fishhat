@@ -5,3 +5,15 @@ path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Nash Spence"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    ".github/workflows/ci.yml",
+    "scripts/native_linux_enrollment.py",
+    "tests/test_ci_config.py",
+    "tests/test_native_linux_enrollment.py",
+    "tests/test_native_linux_roundtrip.py",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 nashspence"
+SPDX-License-Identifier = "MIT"

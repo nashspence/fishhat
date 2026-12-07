@@ -949,9 +949,14 @@ def boot_guest(
     *,
     storage_failure: bool = False,
     reboot_failure: bool = False,
+    profile: str,
 ) -> None:
+    if profile not in {"runtime", "checkpoint", "lifecycle"}:
+        raise GuestBootError("unknown-guest-profile")
     if storage_failure and reboot_failure:
         raise GuestRebootError("conflicting-guest-faults")
+    if (storage_failure or reboot_failure) and profile != "lifecycle":
+        raise GuestBootError("guest-fault-outside-lifecycle-profile")
     with stage("guest-session"):
         with guest_session(
             inputs,
@@ -960,7 +965,9 @@ def boot_guest(
             tools,
             QEMU,
             report,
-            observe_checkpoint=not storage_failure and not reboot_failure,
+            observe_checkpoint=(
+                not storage_failure and not reboot_failure and profile == "checkpoint"
+            ),
         ) as guest:
             with admitted_guest_controller(guest, binary_sha256, temporary) as endpoint:
                 with stage("guest-readiness"):
@@ -968,7 +975,7 @@ def boot_guest(
                     guest.ready(guest.verify_process)
                 with stage("guest-refusals"):
                     guest.refusals()
-                if not storage_failure and not reboot_failure:
+                if profile == "runtime":
                     report["protected_inputs"] = {}
                     with stage("guest-protected-input-custody"):
                         qualify_inputs(guest, report["protected_inputs"])
@@ -989,6 +996,7 @@ def boot_guest(
                     qualify_entrypoint(
                         guest, temporary, stage, report["owner_entrypoint"], root_command=root_run
                     )
+                    return
                 if not storage_failure:
                     report["reboot"] = {}
                     with stage("guest-reboot"):
@@ -1008,8 +1016,9 @@ def boot_guest(
                 report["storage"] = {}
                 with stage("guest-storage"):
                     qualify_storage(guest, stage, report["storage"], inject_failure=storage_failure)
-                if not storage_failure and not reboot_failure:
+                if profile == "checkpoint":
                     qualify_checkpoint_experiments(guest, temporary, report)
+                    return
                 report["process_kill"] = {}
                 with stage("guest-process-kill"):
                     qualify_process_kill(guest, stage, temporary, report["process_kill"])
@@ -1101,7 +1110,9 @@ def mark_checkpoint_resources_destroyed(guest: dict[str, Any]) -> None:
             guest[name]["resources_destroyed_with_guest"] = True
 
 
-def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
+def verify_guest_cleanup(
+    guest: dict[str, Any], inputs: dict[str, Any], *, storage_expected: bool = True
+) -> None:
     # Destroy the whole owned guest, not a guessed set of mounts or descendants.
     # Context owners verify their directory identities before removing resources.
     if (
@@ -1109,7 +1120,8 @@ def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
         or guest.get("temporary_resources_removed") is not True
         or inputs.get("temporary_resources_removed") is not True
         or inputs.get("base_preserved") is not True
-        or not isinstance(guest.get("storage"), dict)
+        or (storage_expected and not isinstance(guest.get("storage"), dict))
+        or (not storage_expected and "storage" in guest)
         or not isinstance(guest.get("endpoint"), dict)
     ):
         raise GuestStorageError("guest-resources-not-removed")
@@ -1137,7 +1149,8 @@ def verify_guest_cleanup(guest: dict[str, Any], inputs: dict[str, Any]) -> None:
         observation["independent_absence_verified"] = True
     endpoint_closed(guest["endpoint"])
     guest["endpoint"]["closed_after_cleanup"] = True
-    guest["storage"]["resources_destroyed_with_guest"] = True
+    if storage_expected:
+        guest["storage"]["resources_destroyed_with_guest"] = True
     mark_checkpoint_resources_destroyed(guest)
     if isinstance(guest.get("reboot"), dict):
         guest["reboot"]["resources_destroyed_with_guest"] = True
@@ -1208,6 +1221,7 @@ def guest_storage_faults(
                             temporary,
                             case["guest"],
                             storage_failure=True,
+                            profile="lifecycle",
                         )
                 except GuestStorageError as error:
                     case["problem"] = {"stage": error.stage, "reason": error.reason}
@@ -1333,6 +1347,7 @@ def guest_reboot_faults(
                             temporary,
                             case["guest"],
                             reboot_failure=True,
+                            profile="lifecycle",
                         )
                 except RebootObservationInterrupted as error:
                     case["problem"] = {"stage": error.stage, "reason": error.reason}
@@ -1643,7 +1658,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--github-hosted-only", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--profile", choices=("baseline", "restored-successor"), default="baseline")
+    parser.add_argument(
+        "--profile",
+        choices=("runtime", "checkpoint", "lifecycle", "restored-successor"),
+        required=True,
+    )
     args = parser.parse_args(argv)
     try:
         facts = enroll(os.environ, confirmed=args.github_hosted_only)
@@ -1672,14 +1691,15 @@ def main(argv: list[str] | None = None) -> int:
             report["controller_probe"] = probe_controller(
                 report["controller"]["binary_sha256"], Path(os.environ["RUNNER_TEMP"])
             )
-        report["controller_faults"] = []
-        controller_faults(
-            report["controller"]["binary_sha256"],
-            Path(os.environ["RUNNER_TEMP"]),
-            report["controller_faults"],
-        )
+        if args.profile not in {"runtime", "checkpoint"}:
+            report["controller_faults"] = []
+            controller_faults(
+                report["controller"]["binary_sha256"],
+                Path(os.environ["RUNNER_TEMP"]),
+                report["controller_faults"],
+            )
         report["guest_tools"] = provision_tools(run, root_run, stage)
-        if args.profile == "baseline":
+        if args.profile != "restored-successor":
             report["guest_inputs"] = {}
             with stage("guest-inputs"):
                 with guest_inputs(
@@ -1696,23 +1716,29 @@ def main(argv: list[str] | None = None) -> int:
                         report["controller"]["binary_sha256"],
                         Path(os.environ["RUNNER_TEMP"]),
                         report["guest"],
+                        profile=args.profile,
                     )
             with stage("guest-cleanup-observation"):
-                verify_guest_cleanup(report["guest"], report["guest_inputs"])
-            report["guest_storage_faults"] = []
-            guest_storage_faults(
-                report["guest_tools"],
-                report["controller"]["binary_sha256"],
-                Path(os.environ["RUNNER_TEMP"]),
-                report["guest_storage_faults"],
-            )
-            report["guest_reboot_faults"] = []
-            guest_reboot_faults(
-                report["guest_tools"],
-                report["controller"]["binary_sha256"],
-                Path(os.environ["RUNNER_TEMP"]),
-                report["guest_reboot_faults"],
-            )
+                verify_guest_cleanup(
+                    report["guest"],
+                    report["guest_inputs"],
+                    storage_expected=args.profile != "runtime",
+                )
+            if args.profile == "lifecycle":
+                report["guest_storage_faults"] = []
+                guest_storage_faults(
+                    report["guest_tools"],
+                    report["controller"]["binary_sha256"],
+                    Path(os.environ["RUNNER_TEMP"]),
+                    report["guest_storage_faults"],
+                )
+                report["guest_reboot_faults"] = []
+                guest_reboot_faults(
+                    report["guest_tools"],
+                    report["controller"]["binary_sha256"],
+                    Path(os.environ["RUNNER_TEMP"]),
+                    report["guest_reboot_faults"],
+                )
         else:
             report["source_successor"] = {}
             with stage("guest-source-successor-timeline"):

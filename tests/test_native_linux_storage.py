@@ -718,6 +718,51 @@ def test_cleanup_acceptance_follows_all_resource_owners_and_independent_endpoint
 
 
 @pytest.mark.parametrize(
+    "missing",
+    [
+        "none",
+        "process",
+        "guest-private",
+        "disks",
+        "base",
+        "endpoint",
+        "still-listening",
+        "unexpected-storage",
+    ],
+)
+def test_runtime_cleanup_requires_actual_absence_without_storage_setup(monkeypatch, missing):
+    guest, inputs = cleanup_reports()
+    guest.pop("storage")
+    cases = {
+        "process": (guest, "process_reaped", False),
+        "guest-private": (guest, "temporary_resources_removed", 1),
+        "disks": (inputs, "temporary_resources_removed", False),
+        "base": (inputs, "base_preserved", False),
+        "endpoint": (guest, "endpoint", None),
+        "unexpected-storage": (guest, "storage", {}),
+    }
+    if missing in cases:
+        row, key, value = cases[missing]
+        row[key] = value
+    calls = []
+
+    def observe(endpoint):
+        calls.append(copy.deepcopy(endpoint))
+        if missing == "still-listening":
+            raise storage.GuestStorageError("cleanup-endpoint-still-available")
+
+    monkeypatch.setattr(native, "endpoint_closed", observe)
+    if missing == "none":
+        native.verify_guest_cleanup(guest, inputs, storage_expected=False)
+        assert guest["endpoint"]["closed_after_cleanup"] is True
+    else:
+        with pytest.raises(storage.GuestStorageError):
+            native.verify_guest_cleanup(guest, inputs, storage_expected=False)
+        assert (guest.get("endpoint") or {}).get("closed_after_cleanup") is not True
+    assert len(calls) == int(missing in {"none", "still-listening"})
+
+
+@pytest.mark.parametrize(
     "mode",
     [
         "expected",
@@ -749,7 +794,8 @@ def test_partial_storage_fault_requires_exact_failure_and_cleanup_without_changi
             report.update(temporary_resources_removed=True, base_preserved=True)
             events.append("disks-removed")
 
-    def boot(owner, tools, digest, temporary, report, *, storage_failure):
+    def boot(owner, tools, digest, temporary, report, *, storage_failure, profile):
+        assert profile == "lifecycle"
         assert storage_failure is True and digest == "c" * 64
         assert tools == {"controlled": True} and temporary == tmp_path
         assert owner.enrollment == results[0]["enrollment"]
@@ -825,11 +871,13 @@ def test_main_cannot_pass_storage_cleanup_or_fault_failure_and_preserves_statist
         finally:
             events.append("input-cleanup")
 
-    def boot(*args):
+    def boot(*args, profile):
+        assert profile == "lifecycle"
         args[-1].update(boot_verified=True)
         events.append("boot-storage")
 
-    def cleanup(*args):
+    def cleanup(*args, storage_expected):
+        assert storage_expected is True
         events.append("cleanup-observation")
         if failure == "cleanup":
             raise storage.GuestStorageError("guest-resources-not-removed")
@@ -856,7 +904,9 @@ def test_main_cannot_pass_storage_cleanup_or_fault_failure_and_preserves_statist
         args[-1].update(status="passed", observed_successor_verified=True)
 
     monkeypatch.setattr(native, "qualify_source_successor", successor)
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == int(failure != "none")
+    assert native.main(
+        ["--github-hosted-only", "--profile", "lifecycle", "--output", str(output)]
+    ) == int(failure != "none")
     report = json.loads(output.read_text())
     assert report["status"] == ("passed" if failure == "none" else "failed")
     assert report["source_before"] == report["source_after"] == source

@@ -248,7 +248,7 @@ def test_main_retains_exact_source_scope_and_guest_input_failure(
     monkeypatch.setattr(native, "source_identity", lambda: source)
     monkeypatch.setattr(native, "provision", lambda: {"binary_sha256": "c" * 64})
     monkeypatch.setattr(native, "provision_tools", lambda *args: {})
-    monkeypatch.setattr(native, "boot_guest", lambda *args: None)
+    monkeypatch.setattr(native, "boot_guest", lambda *args, profile: None)
     monkeypatch.setattr(native, "probe_controller", lambda *args: {"fixture_only": True})
     monkeypatch.setattr(native, "controller_faults", lambda *args: None)
     monkeypatch.setattr(native, "guest_storage_faults", lambda *a: None)
@@ -258,11 +258,13 @@ def test_main_retains_exact_source_scope_and_guest_input_failure(
         "qualify_source_successor",
         lambda *a: a[-1].update(status="passed", observed_successor_verified=True),
     )
-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: None)
+    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a, storage_expected: None)
     monkeypatch.setattr(native, "run", command)
     monkeypatch.setenv("RUNNER_TEMP", str(temporary))
     output = tmp_path / "report.json"
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == int(failure)
+    assert native.main(
+        ["--github-hosted-only", "--profile", "runtime", "--output", str(output)]
+    ) == int(failure)
     report = json.loads(output.read_text())
     assert report["source_before"] == report["source_after"] == source
     assert report["guest_inputs"]["enrollment"] == report["fixture_enrollment"]

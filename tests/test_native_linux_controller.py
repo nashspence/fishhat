@@ -282,7 +282,10 @@ def test_probe_failure_is_retained_as_failed_unqualified_enrollment(tmp_path, mo
 
     monkeypatch.setattr(native, "probe_controller", failed)
     output = tmp_path / "report.json"
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == 1
+    assert (
+        native.main(["--github-hosted-only", "--profile", "lifecycle", "--output", str(output)])
+        == 1
+    )
     report = json.loads(output.read_text())
     assert report["status"] == "failed"
     assert report["problem"] == {"stage": "controller-identity", "reason": "instance-mismatch"}
@@ -508,7 +511,10 @@ def test_required_fault_failure_returns_failed_enrollment_and_original_statistic
 
     monkeypatch.setattr(native, "stop_controller", selected_failure)
     output = tmp_path / "report.json"
-    assert native.main(["--github-hosted-only", "--output", str(output)]) == 1
+    assert (
+        native.main(["--github-hosted-only", "--profile", "lifecycle", "--output", str(output)])
+        == 1
+    )
     report = json.loads(output.read_text())
     assert report["status"] == "failed"
     assert report["problem"] == {
