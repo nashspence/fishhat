@@ -975,6 +975,7 @@ def boot_guest(
                     guest.ready(guest.verify_process)
                 with stage("guest-refusals"):
                     guest.refusals()
+                report["controller_custody"] = host_custody(guest, endpoint, Deadline.after(30))
                 if profile == "runtime":
                     report["protected_inputs"] = {}
                     with stage("guest-protected-input-custody"):
@@ -1110,6 +1111,27 @@ def mark_checkpoint_resources_destroyed(guest: dict[str, Any]) -> None:
             guest[name]["resources_destroyed_with_guest"] = True
 
 
+def cleanup_custody(guest: dict[str, Any], inputs: dict[str, Any]) -> dict[str, Any]:
+    """Bind the retained controller record to the completed fixture."""
+    custody = guest.get("controller_custody")
+    if not isinstance(custody, dict) or not isinstance(custody.get("controller"), dict):
+        raise GuestStorageError("guest-controller-custody-missing")
+    if (
+        custody["controller"] != guest.get("controller_verified")
+        or not isinstance(guest.get("enrollment"), str)
+        or custody["controller"].get("instance_uuid") != guest["enrollment"]
+        or guest["enrollment"] != inputs.get("enrollment")
+        or custody.get("endpoint")
+        != {
+            "address": guest["endpoint"].get("address"),
+            "port": guest["endpoint"].get("port"),
+            "listener_owned": guest["endpoint"].get("owned_listener"),
+        }
+    ):
+        raise GuestStorageError("guest-controller-custody-changed")
+    return custody
+
+
 def verify_guest_cleanup(
     guest: dict[str, Any], inputs: dict[str, Any], *, storage_expected: bool = True
 ) -> None:
@@ -1125,6 +1147,7 @@ def verify_guest_cleanup(
         or not isinstance(guest.get("endpoint"), dict)
     ):
         raise GuestStorageError("guest-resources-not-removed")
+    custody = cleanup_custody(guest, inputs)
     observation = guest.get("observation_storage")
     if (
         any(
@@ -1147,6 +1170,7 @@ def verify_guest_cleanup(
         ):
             raise GuestStorageError("observation-storage-still-present")
         observation["independent_absence_verified"] = True
+    guest["cleanup_observation"] = observe_removed_resources(custody)
     endpoint_closed(guest["endpoint"])
     guest["endpoint"]["closed_after_cleanup"] = True
     if storage_expected:
