@@ -31,7 +31,7 @@ REPOSITORY = "nashspence/fishhat"
 WORKFLOW = ".github/workflows/performance.yml"
 CHECK = "Contractual checkpoint performance"
 PROFILE = "public-linux-x64-4cpu-prepared-ext4-v2"
-SHARED = "a10a0585cf8f7c7f4ba50e8f2131c06f25a699e2"
+SHARED = "b93cddfb0c9261ecaca033f4f698044414b8872d"
 ROOT = Path(__file__).resolve().parents[1]
 
 
