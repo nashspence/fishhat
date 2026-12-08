@@ -69,7 +69,7 @@ def test_fixed_rows_preserve_original_positions_and_complete_windows(tmp_path, c
     ]
     for separator in ("\n", "\r\n", "\u2028"):
         for raw_rows, expected in fixtures:
-            text = separator.join(raw_rows)
+            text = "\n".join(raw_rows).replace("\n", separator)
             with original(tmp_path, text, chunk_bytes) as source:
                 raw = TextLines(source)
                 view = ProcessTraceLines(raw)
