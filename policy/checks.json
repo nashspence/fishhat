@@ -11822,6 +11822,138 @@
       "purpose_sha256": "a92861d2c47f337270fc8040543099b3f322ddf9b469fb403c900eddcab062bf"
     },
     {
+      "node": "tests/test_native_evidence_writer.py::test_changed_or_unrepresentable_member_name_never_returns_an_index[directory]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_changed_or_unrepresentable_member_name_never_returns_an_index[empty]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_changed_or_unrepresentable_member_name_never_returns_an_index[integer]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_changed_or_unrepresentable_member_name_never_returns_an_index[nontext]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_changed_or_unrepresentable_member_name_never_returns_an_index[nul]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[2-bytes]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[2-members]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[32-bytes]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[32-members]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[8-bytes]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_output_and_original_verification_use_linear_bounded_work[8-members]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_complete_sequential_output_has_fixed_bytes_and_independent_member_identities",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_duplicate_names_refuse_before_consuming_the_following_member",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_empty_member_collection_is_complete_and_independently_readable",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_final_original_check_follows_output_flush",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_final_verification_rechecks_earlier_sources_after_later_members",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_implicit_member_iterators_refuse_before_writing_output[bytes]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_implicit_member_iterators_refuse_before_writing_output[text]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[closed]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[digest]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[extra]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[long]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[nonbinary]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_or_changed_original_never_returns_success[short]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[-1]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[0]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[None]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[True]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[extra]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_incomplete_output_never_supplies_a_completed_index[raise]",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_interrupted_member_collection_never_returns_a_partial_index",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_output_flush_failure_cannot_complete_an_index",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
+      "node": "tests/test_native_evidence_writer.py::test_zip64_directory_keeps_the_complete_member_collection",
+      "purpose_sha256": "236ec108728aa3291bef0027531ff381a73a41b7778ec63589d78b39361699d9"
+    },
+    {
       "node": "tests/test_native_evidence_zip_order.py::test_complete_metadata_admission_has_linear_comparisons_and_byte_work[16]",
       "purpose_sha256": "4ad18555ef332734abdffecd98d08ba50f0d8f7cba9234c40ef8b1e711e11f75"
     },
