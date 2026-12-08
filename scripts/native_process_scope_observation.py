@@ -519,14 +519,14 @@ def retirement(row: dict[str, Any], actor: dict[str, Any], c: dict[str, Any]) ->
         )
     root_pid = actor["messages"][0]["pid"]
     raw = actor["decoded_originals"][root_pid]
-    decoded = checkpoint.trace_events("\n".join(lines(raw)), path)
+    control = lines(raw)
+    decoded = checkpoint.trace_events(control, path)
     kills = [
         event
         for event in decoded["events"]
         if event["kind"] == "write" and event["path"] == path + "/cgroup.kill"
     ]
     require(len(kills) == 1 and kills[0]["data"] == b"1\n", "subtree-kill-original")
-    control = lines(raw)
     children = (
         row["launch"]["children"] if case == "prejoin" else row["launch"]["message"]["children"]
     )

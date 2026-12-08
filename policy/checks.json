@@ -11182,6 +11182,74 @@
       "purpose_sha256": "8dedb5db2e23b988b68828696776004f95b5a0c3a28955c80cdd6be51935f2b4"
     },
     {
+      "node": "tests/test_native_checkpoint_row_input.py::test_authenticated_normalized_rows_preserve_logical_event_positions[1]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_authenticated_normalized_rows_preserve_logical_event_positions[64]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_authenticated_normalized_rows_preserve_logical_event_positions[7]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_complete_long_row_and_requested_results_are_not_truncated",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_complete_text_is_not_an_implicit_row_iterator[bytes]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_complete_text_is_not_an_implicit_row_iterator[text]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_decoder_refuses_bad_row_before_requesting_the_suffix",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_decoder_work_and_live_input_rows_are_linear[16]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_decoder_work_and_live_input_rows_are_linear[256]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_decoder_work_and_live_input_rows_are_linear[64]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_incomplete_input_cannot_return_partial_results",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_original_closure_during_consumption_cannot_return_partial_results",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_row_values_must_be_text[boolean]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_row_values_must_be_text[bytes]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_row_values_must_be_text[none]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_row_values_must_be_text[number]",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
+      "node": "tests/test_native_checkpoint_row_input.py::test_single_pass_input_preserves_fixed_results_and_raw_indices",
+      "purpose_sha256": "4397fefb1044b7bb44cd2a4b58a5eccb0a5679b0ae995c6f85f927f8f42c3f4a"
+    },
+    {
       "node": "tests/test_native_checkpoint_sink.py::test_changed_or_foreign_sink_never_passes_and_preserves_foreign_state[extra]",
       "purpose_sha256": "15fc21392af393fa893a95fb05662514f3dee25663f31823e69db2f80677fc4e"
     },

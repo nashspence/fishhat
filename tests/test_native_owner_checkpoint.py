@@ -274,7 +274,7 @@ def test_record_reader_refuses_changed_custody(field):
 @pytest.mark.parametrize("initialize", [False, True])
 def test_original_publication_requires_sync_and_anchor_lock(initialize):
     value, lines = publication_trace(initialize=initialize)
-    parsed = observation.trace_events("\n".join(lines), AUTHORITY)
+    parsed = observation.trace_events(lines, AUTHORITY)
     observation._publication(parsed["events"], AUTHORITY, value, initialize=initialize)
     assert parsed["stdout"] == b"reply\n"
 
@@ -317,21 +317,21 @@ def test_publication_reader_refuses_forged_ordering(mutation):
         lines[lines.index("fsync(4) = 0")] = "fsync(4) = -1 EIO (Input/output error) (INJECTED)"
     with pytest.raises(GuestBootError):
         observation._publication(
-            observation.trace_events("\n".join(lines), AUTHORITY)["events"], AUTHORITY, value
+            observation.trace_events(lines, AUTHORITY)["events"], AUTHORITY, value
         )
 
 
 def test_pending_interruption_and_lost_reply_do_not_create_acknowledgement():
     value, lines = publication_trace(interrupted=True, reply=False)
     observation._publication(
-        observation.trace_events("\n".join(lines), AUTHORITY)["events"],
+        observation.trace_events(lines, AUTHORITY)["events"],
         AUTHORITY,
         value,
         interrupted=True,
     )
     value, lines = publication_trace(reply=False)
     observation._publication(
-        observation.trace_events("\n".join(lines), AUTHORITY)["events"],
+        observation.trace_events(lines, AUTHORITY)["events"],
         AUTHORITY,
         value,
         unacknowledged=True,
@@ -339,7 +339,7 @@ def test_pending_interruption_and_lost_reply_do_not_create_acknowledgement():
     lines.append(f"write(1, {quoted(b'ack')}, 3) = 3")
     with pytest.raises(GuestBootError):
         observation._publication(
-            observation.trace_events("\n".join(lines), AUTHORITY)["events"],
+            observation.trace_events(lines, AUTHORITY)["events"],
             AUTHORITY,
             value,
             unacknowledged=True,
@@ -368,7 +368,7 @@ def test_interrupted_publication_requires_synchronized_pending_before_replacemen
         lines.append(f"write(1, {quoted(b'ack')}, 3) = 3")
     with pytest.raises(GuestBootError):
         observation._publication(
-            observation.trace_events("\n".join(lines), AUTHORITY)["events"],
+            observation.trace_events(lines, AUTHORITY)["events"],
             AUTHORITY,
             value,
             interrupted=True,
@@ -377,7 +377,7 @@ def test_interrupted_publication_requires_synchronized_pending_before_replacemen
 
 def test_controlled_directory_error_is_not_a_successful_directory_sync():
     value, lines = publication_trace(uncertain=True)
-    events = observation.trace_events("\n".join(lines), AUTHORITY)["events"]
+    events = observation.trace_events(lines, AUTHORITY)["events"]
     observation._publication(events, AUTHORITY, value, uncertain=True)
     with pytest.raises(GuestBootError):
         observation._publication(events, AUTHORITY, value)
@@ -395,11 +395,11 @@ def test_complete_reads_follow_duplicated_directory_descriptors():
         f"read(6, {quoted(raw[10:])}, 65536) = {len(raw) - 10}",
         'read(6, "", 65536) = 0',
     ]
-    events = observation.trace_events("\n".join(lines), AUTHORITY)["events"]
+    events = observation.trace_events(lines, AUTHORITY)["events"]
     assert observation._current_reads(events, AUTHORITY) == [raw]
     with pytest.raises(GuestBootError):
         observation._current_reads(
-            observation.trace_events("\n".join(lines[:-1]), AUTHORITY)["events"], AUTHORITY
+            observation.trace_events(lines[:-1], AUTHORITY)["events"], AUTHORITY
         )
 
 
@@ -423,7 +423,7 @@ def test_trace_reader_rejects_ambiguous_or_incomplete_custody(mutation):
     else:
         lines[2] = lines[2].replace("65536", "2")
     with pytest.raises(GuestBootError):
-        observation.trace_events("\n".join(lines), AUTHORITY)
+        observation.trace_events(lines, AUTHORITY)
 
 
 def guest_fixture():
