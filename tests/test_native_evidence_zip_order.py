@@ -33,7 +33,7 @@ def test_complete_metadata_admission_has_linear_comparisons_and_byte_work(
 
     actual_sorted = sorted
 
-    def counted_sort(values, *, key, reverse):
+    def counted_sort(values, *, key, reverse=False):
         class Key:
             def __init__(self, value):
                 self.value = key(value)
