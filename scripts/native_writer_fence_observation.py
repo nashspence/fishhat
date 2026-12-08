@@ -305,7 +305,7 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
             else None
         )
         trace = inspection.traced_actor(row, c, binding["authority"], injection=injection)
-        fence_trace = checkpoint.trace_events(trace["raw"], binding["fence"])
+        fence_trace = checkpoint.trace_events(trace["raw"].splitlines(), binding["fence"])
         if not program.startswith("writer-fence-genesis-"):
             require(
                 context["library"] + "/fishhat_owner/writer_fence.py" in fence_trace["opened"],

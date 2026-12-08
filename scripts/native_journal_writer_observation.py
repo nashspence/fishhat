@@ -246,8 +246,9 @@ def custody(value: dict[str, Any], installed: dict[str, Any]) -> dict[str, Any]:
 
 
 def events(raw: str, directory: str) -> list[dict[str, Any]]:
-    result = checkpoint.trace_events(raw, directory)["events"]
-    for index, line in enumerate(raw.splitlines()):
+    rows = raw.splitlines()
+    result = checkpoint.trace_events(rows, directory)["events"]
+    for index, line in enumerate(rows):
         match = re.fullmatch(
             r'rename\(("(?:\\x[0-9a-f]{2})*"), ("(?:\\x[0-9a-f]{2})*")\)\s+=\s+0', line
         )
@@ -582,7 +583,9 @@ def actors(value: dict[str, Any], c: dict[str, Any]) -> tuple[dict[str, Any], di
             require(set(originals) == {root}, "administrative-descendants")
             continue
         installed = context["journal_writer_contexts"][name]
-        opened_paths = checkpoint.trace_events(trace["raw"], installed["authority"])["opened"]
+        opened_paths = checkpoint.trace_events(trace["raw"].splitlines(), installed["authority"])[
+            "opened"
+        ]
         require(
             all(
                 context["library"] + "/fishhat_owner/" + module + ".py" in opened_paths

@@ -108,7 +108,7 @@ def packet():
 
 def trace(lines, authority, status):
     raw = "\n".join(lines)
-    events = checkpoint.trace_events(raw, authority)["events"]
+    events = checkpoint.trace_events(raw.splitlines(), authority)["events"]
     return {
         "server": {
             "raw": raw + "\nsetsockopt(5, SOL_SOCKET, SO_PASSCRED, [1], 4) = 0",

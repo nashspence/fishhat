@@ -461,7 +461,7 @@ def traced_actor(
         "fixed-program-execution",
     )
     require(env == {b"LANG": b"C.UTF-8", b"LC_ALL": b"C.UTF-8"}, "ambient-runtime-environment")
-    decoded = checkpoint.trace_events(raw, authority)
+    decoded = checkpoint.trace_events(raw.splitlines(), authority)
     require(
         c["inputs"]["context"]["library"] + "/fishhat_owner/checkpoint_inspection.py"
         in decoded["opened"],

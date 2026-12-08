@@ -9,6 +9,7 @@ import math
 import os
 import posixpath
 import re
+from collections.abc import Iterable
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -236,8 +237,9 @@ def _relative_path(descriptors: dict[int, str], directory: str, name: str) -> st
     return posixpath.normpath(str(PurePosixPath(parent) / name))
 
 
-def trace_events(raw: str, authority: str) -> dict[str, Any]:
-    """Decode complete checkpoint file operations from one original trace."""
+def trace_events(rows: Iterable[str], authority: str) -> dict[str, Any]:
+    """Consume complete original rows once, retaining decoded results explicitly."""
+    require(not isinstance(rows, (str, bytes)), "trace-lines-required")
     descriptors: dict[int, str] = {0: "<stdin>", 1: "<stdout>", 2: "<stderr>"}
     directories: dict[int, str] = {}
     events: list[dict[str, Any]] = []
@@ -246,7 +248,8 @@ def trace_events(raw: str, authority: str) -> dict[str, Any]:
     stdout = bytearray()
 
     path: str | None
-    for number, line in enumerate(raw.splitlines()):
+    for number, line in enumerate(rows):
+        require(isinstance(line, str), "trace-line-type")
         match = _OPEN.fullmatch(line)
         if match:
             directory, name, flags, mode, result = match.groups()
@@ -1043,7 +1046,7 @@ def verify_observation(value: dict[str, Any], c: dict[str, Any]) -> None:
                     and arguments == [os.fsencode(x) for x in row["arguments"]],
                     "trace-request-changed",
                 )
-            parsed = trace_events(raw, context["cases"][request["case"]])
+            parsed = trace_events(raw.splitlines(), context["cases"][request["case"]])
             require(
                 context["library"] + "/fishhat_owner/checkpoint_store.py" in parsed["opened"],
                 "installed-backend-not-opened",
